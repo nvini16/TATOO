@@ -40,7 +40,7 @@
     color: var(--marsali-tatoo-color-white);
     border: 1px solid var(--marsali-tatoo-color-transparent-gold);
     border-radius: 12px;
-    transition: border-color 0.3s ease, transform 0.3s ease, background-color 0.3s ease, margin 0.3s ease;
+    transition: border-color 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
 }
 
 .agendamentos-admin-card:hover {
@@ -93,8 +93,22 @@
     border-left: none;
     border-right: none;
     background-color: transparent;
-    padding: 5px;
-    color: var(--marsali-tatoo-color-gold)
+    padding: 6px 10px;
+    color: var(--marsali-tatoo-color-gold);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.agendamentos-admin-card-btn button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--marsali-tatoo-color-white);
+}
+
+.agendamentos-admin-card-btn button:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
 }
 
 /* MOLDAL */
@@ -109,7 +123,6 @@
     padding: 20px;
     background: rgba(0, 0, 0, 0.72);
     overflow-y: auto;
-    
 }
 
 .agendamentos-admin-modal {
@@ -156,10 +169,15 @@
     transition: background-color 0.3s ease, color 0.3s ease, border-radius 0.3s ease;
 }
 
-.agendamentos-admin-modal-header button:hover {
+.agendamentos-admin-modal-header button:hover:not(:disabled) {
     background-color: var(--marsali-tatoo-color-gold);
     color: var(--marsali-tatoo-color-dark-green);
     border-radius: 5px;
+}
+
+.agendamentos-admin-modal-header button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .agendamentos-admin-modal-conteudo p {
@@ -191,7 +209,16 @@
     border-right: none;
     background-color: transparent;
     color: var(--marsali-tatoo-color-gold);
-    padding: 5px;
+    padding: 8px 14px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.agendamentos-admin-modal-acoes button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--marsali-tatoo-color-white);
 }
 
 /* FORMULARIOOO DE EDIÇÃO PARCEIRO */
@@ -233,8 +260,7 @@
     font-weight: 400;
 
     outline: none;
-    transition: border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .agendamentos-admin-form-edicao textarea {
@@ -277,39 +303,22 @@
     border-left: none;
     border-right: none;
     background-color: transparent;
-    padding: 5px;
-    color: var(--marsali-tatoo-color-gold)
+    padding: 8px 14px;
+    color: var(--marsali-tatoo-color-gold);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-@media (max-width: 600px) {
-    .agendamentos-admin-modal-overlay {
-        align-items: flex-start;
-        padding: 12px;
-    }
-
-    .agendamentos-admin-modal {
-        max-height: calc(100vh - 24px);
-        padding: 20px;
-        border-radius: 10px;
-    }
-
-    .agendamentos-admin-modal-header h2 {
-        font-size: 1.25rem;
-    }
+.agendamentos-admin-form-acoes button:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--marsali-tatoo-color-white);
 }
 
-@media (max-width: 600px) {
-    .agendamentos-admin-page {
-        padding: 24px 16px;
-    }
-
-    .agendamentos-admin-header h1 {
-        font-size: 2rem;
-    }
-
-    .agendamentos-admin-grid {
-        grid-template-columns: 1fr;
-    }
+.agendamentos-admin-form-acoes button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 /* LISTA DE CHAMADA */
@@ -516,32 +525,8 @@
     color: #b8edc7;
 }
 
-@media (max-width: 760px) {
-    .lista-chamada-cabecalho {
-        align-items: stretch;
-        flex-direction: column;
-    }
+/* EXCLUSÃO */
 
-    .lista-chamada-pesquisa {
-        max-width: none;
-    }
-
-    .lista-chamada-controles {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 600px) {
-    .lista-chamada {
-        padding: 20px 16px;
-    }
-
-    .lista-chamada-identificacao {
-        grid-template-columns: 1fr;
-    }
-}
-
- 
 .agendamentos-admin-botao-excluir {
     margin-left: 12px;
     color: #ff8b8b !important;
@@ -571,6 +556,12 @@
     color: #ffb0b0;
 }
 
+.agendamentos-admin-exclusao-confirmacao .agendamentos-admin-exclusao-erro {
+    margin-top: 8px;
+    color: #ffc1c1;
+    font-weight: 600;
+}
+
 .agendamentos-admin-exclusao-acoes {
     display: flex;
     justify-content: flex-end;
@@ -594,7 +585,59 @@
     cursor: not-allowed;
 }
 
+/* RESPONSIVIDADE */
+
+@media (max-width: 760px) {
+    .lista-chamada-cabecalho {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .lista-chamada-pesquisa {
+        max-width: none;
+    }
+
+    .lista-chamada-controles {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 600px) {
+    .agendamentos-admin-page {
+        padding: 24px 16px;
+    }
+
+    .agendamentos-admin-header h1 {
+        font-size: 2rem;
+    }
+
+    .agendamentos-admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .agendamentos-admin-modal-overlay {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .agendamentos-admin-modal {
+        max-height: calc(100vh - 24px);
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    .agendamentos-admin-modal-header h2 {
+        font-size: 1.25rem;
+    }
+
+    .lista-chamada {
+        padding: 20px 16px;
+    }
+
+    .lista-chamada-identificacao {
+        grid-template-columns: 1fr;
+    }
+
     .agendamentos-admin-botao-excluir {
         margin: 12px 0 0;
     }
@@ -608,8 +651,11 @@
     }
 }
 
-.agendamentos-admin-exclusao-confirmacao .agendamentos-admin-exclusao-erro {
-    margin-top: 8px;
-    color: #ffc1c1;
-    font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+    .agendamentos-admin-page *,
+    .agendamentos-admin-page *::before,
+    .agendamentos-admin-page *::after {
+        transition: none !important;
+        animation: none !important;
+    }
 }

@@ -1,12 +1,10 @@
 .hero {
-  min-height: 100vh;
-
   display: flex;
   align-items: center;
-
-  padding: 30px 40px;
-
-
+  min-height: 100vh;
+  margin-top: 0;
+  padding: 80px 40px 30px; 
+  box-sizing: border-box;
 }
 
 .hero-content {
@@ -14,11 +12,17 @@
 }
 
 .div-hero-label {
-  width: 90px;
-  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-width: 90px;
+  min-height: 40px;
 }
 
 .hero-label {
+  width: 100%;
+  margin: 0;
+  padding: 4px 0;
   color: var(--marsali-tatoo-color-gold);
   font-size: 15px;
   font-weight: 600;
@@ -26,92 +30,29 @@
   text-transform: uppercase;
   border-top: 1px solid var(--marsali-tatoo-color-gold);
   border-bottom: 1px solid var(--marsali-tatoo-color-gold);
-  width: 100%;
 }
 
 .hero h1 {
+  margin: 20px 0;
   color: var(--marsali-tatoo-color-white);
   font-size: 64px;
-  line-height: 1.05;
-  margin: 20px 0;
   font-weight: 700;
+  line-height: 1.05;
 }
 
 .hero h2 {
+  margin: 0 0 24px;
   color: var(--marsali-tatoo-color-white);
   font-size: 32px;
-  margin: 0 0 24px;
   font-weight: 500;
 }
 
 .hero-content > p:not(.hero-label) {
+  max-width: 560px;
+  margin: 0 0 32px;
   color: var(--marsali-tatoo-color-white);
   font-size: 18px;
   line-height: 1.6;
-  max-width: 560px;
-  margin: 0 0 32px;
-}
-
-.hero .hero-button {
-  background-color: transparent;
-  color: var(--marsali-tatoo-color-gold);
-  border-top: 1px solid var(--marsali-tatoo-color-gold);
-  border-bottom: 1px solid var(--marsali-tatoo-color-gold);
-
-  padding: 14px 28px;
-  text-decoration: none;
-  text-align: center;
-
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition: 
-    background-color 0.3s ease, 
-    color 0.3s ease,
-    transform 0.3s ease;
-}
-
-.hero .hero-button:hover {
-  color: var(--marsali-tatoo-color-gold);
-
-  transform: translateY(-2px);
-}
-
-.hero-secondary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 14px 28px;
-
-  background-color: transparent;
-  color: var(--marsali-tatoo-color-gold);
-
-  border-top: 1px solid var(--marsali-tatoo-color-gold);
-  border-bottom: 1px solid var(--marsali-tatoo-color-gold);
-
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-
-  text-decoration: none;
-
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease,
-    transform 0.3s ease;
-}
-
-.hero-secondary-button:hover {
-  color: var(--marsali-tatoo-color-gold);
-
-  border-color: var(--marsali-tatoo-color-gold);
-
-  transform: translateY(-2px);
 }
 
 .hero-actions {
@@ -120,41 +61,85 @@
   gap: 16px;
 }
 
+.hero .hero-button,
+.hero-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  color: var(--marsali-tatoo-color-gold);
+  background-color: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  border-top: 1px solid var(--marsali-tatoo-color-gold);
+  border-bottom: 1px solid var(--marsali-tatoo-color-gold);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+}
 
+.hero .hero-button:hover,
+.hero-secondary-button:hover {
+  color: var(--marsali-tatoo-color-gold);
+  border-color: var(--marsali-tatoo-color-gold);
+  transform: translateY(-2px);
+}
 
-
-.hero button:focus-visible {
+.hero .hero-button:focus-visible,
+.hero-secondary-button:focus-visible,
+.hero button:focus-visible,
+.hero a:focus-visible {
   outline: 2px solid var(--marsali-tatoo-color-white);
   outline-offset: 4px;
+  border-radius: 4px;
 }
 
 @media (max-width: 767px) {
+  .hero {
+    padding: 70px 24px 30px; /* acompanha os 70px do header no mobile */
+  }
+
   .hero h1 {
     font-size: 44px;
   }
-}
 
+  .hero h2 {
+    font-size: 26px;
+  }
 
-@media (max-width: 767px) {
+  .hero-content > p:not(.hero-label) {
+    font-size: 16px;
+  }
+
   .hero-actions {
     flex-direction: column;
     align-items: stretch;
   }
-    .hero .hero-button,
+
+  .hero .hero-button,
   .hero-secondary-button {
     width: 100%;
     box-sizing: border-box;
   }
 }
 
-@media (max-width: 767px) {
-  .hero h2 {
-    font-size: 26px;
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .hero *,
+  .hero *::before,
+  .hero *::after {
+    transition: none !important;
+    animation: none !important;
   }
-}
 
-@media (max-width: 767px) {
-  .hero-content > p:not(.hero-label) {
-    font-size: 16px;
+  .hero .hero-button:hover,
+  .hero-secondary-button:hover {
+    transform: none;
   }
 }

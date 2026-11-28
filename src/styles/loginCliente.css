@@ -12,7 +12,7 @@
     padding: 32px 24px;
     background-color: var(--marsali-tatoo-color-black, #101010);
     background-position: center;
-    background-size: contain;
+    background-size: cover;
     background-repeat: no-repeat;
     color: var(--marsali-tatoo-color-white, #fff);
     overflow: hidden;
@@ -101,6 +101,7 @@
     color: var(--marsali-tatoo-color-white, #fff);
     background: transparent;
     border: none;
+    border-bottom: 1px solid transparent;
     font-size: 14px;
     outline: none;
     border-radius: 2px;
@@ -113,9 +114,45 @@
     color: rgba(255, 255, 255, 0.48);
 }
 
-.login-cliente-field input:focus {
-    border-bottom: 1px solid var(--marsali-tatoo-color-gold, #c7a66a);
+.login-cliente-field input:focus,
+.login-cliente-field input:focus-visible {
+    border-bottom-color: var(--marsali-tatoo-color-gold, #c7a66a);
     background-color: rgba(255, 255, 255, 0.05);
+}
+
+.login-cliente-password-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.login-cliente-password-wrapper input {
+    padding-right: 76px;
+}
+
+.login-cliente-password-toggle {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 6px;
+    color: var(--marsali-tatoo-color-gold, #c7a66a);
+    background: transparent;
+    border: none;
+    border-radius: 2px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease;
+}
+
+.login-cliente-password-toggle:hover:not(:disabled),
+.login-cliente-password-toggle:focus-visible {
+    color: var(--marsali-tatoo-color-white, #fff);
+    background: rgba(255, 255, 255, 0.06);
+    outline: none;
 }
 
 .login-cliente-error {
@@ -131,9 +168,12 @@
     min-height: 48px;
     margin-top: 8px;
     padding: 12px 20px;
-    border: 1px solid var(--marsali-tatoo-color-green, #496b4d);
+    border-top: 1px solid var(--marsali-tatoo-color-gold);
+    border-bottom: 1px solid var(--marsali-tatoo-color-gold);
+    border-left: none;
+    border-right: none;
     border-radius: 2px;
-    background: var(--marsali-tatoo-color-green, #496b4d);
+    background: transparent;
     color: #fff;
     font: inherit;
     font-size: 0.9rem;
@@ -147,8 +187,8 @@
 }
 
 .login-cliente-button:hover:not(:disabled) {
-    border-color: var(--marsali-tatoo-color-dark-green, #304b35);
-    background: var(--marsali-tatoo-color-dark-green, #304b35);
+    border-radius: 10px;
+    background: var(--marsali-tatoo-color-gold);
 }
 
 .login-cliente-button:focus-visible {
@@ -158,7 +198,7 @@
 
 .login-cliente-button:disabled {
     opacity: 0.65;
-    cursor: wait;
+    cursor: not-allowed;
 }
 
 .login-cliente-register {
@@ -210,10 +250,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .login-cliente-home-link,
-    .login-cliente-field input,
-    .login-cliente-button,
-    .login-cliente-register a {
-        transition: none;
+    .login-cliente-page *,
+    .login-cliente-page *::before,
+    .login-cliente-page *::after {
+        transition: none !important;
+        animation: none !important;
     }
 }

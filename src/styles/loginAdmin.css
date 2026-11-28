@@ -5,7 +5,7 @@
     justify-content: center;
     align-items: center;
     padding: 24px;
-    background: 
+    background:
         radial-gradient(
             circle at center,
             var(--marsali-tatoo-color-dark-green),
@@ -14,7 +14,7 @@
 }
 
 .login-admin-page::selection {
-        background-color: var(--marsali-tatoo-color-gold);
+    background-color: var(--marsali-tatoo-color-gold);
     color: var(--marsali-tatoo-color-white);
 }
 
@@ -23,8 +23,7 @@
     max-width: 420px;
     box-sizing: border-box;
     padding: 36px;
-    border: 1px solid
-        var(--marsali-tatoo-color-green);
+    border: 1px solid var(--marsali-tatoo-color-green);
     border-radius: 8px;
     background: rgba(0, 0, 0, 0.82);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
@@ -39,7 +38,7 @@
 }
 
 .login-admin-content p {
-    margin-bottom: 28px;
+    margin: 0 0 28px;
     color: var(--marsali-tatoo-color-white);
     font-size: 17px;
     text-align: center;
@@ -67,16 +66,54 @@
     background: #f5f5f5;
     color: #111;
     font: inherit;
-    
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.login-admin-content input:focus {
+.login-admin-content input:focus,
+.login-admin-content input:focus-visible {
     border-color: var(--marsali-tatoo-color-gold);
     box-shadow: 0 0 0 2px var(--marsali-tatoo-color-transparent-gold);
-
 }
 
-.login-admin-content button {
+.login-admin-password-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.login-admin-password-wrapper input {
+    padding-right: 78px;
+}
+
+.login-admin-content form .login-admin-password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--marsali-tatoo-color-dark-green);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.login-admin-content form .login-admin-password-toggle:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.08);
+    color: var(--marsali-tatoo-color-green);
+}
+
+.login-admin-content form .login-admin-password-toggle:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
+}
+
+.login-admin-content button[type="submit"] {
     margin-top: 8px;
     padding: 13px;
     border: 1px solid var(--marsali-tatoo-color-green);
@@ -84,6 +121,19 @@
     background: var(--marsali-tatoo-color-green);
     color: var(--marsali-tatoo-color-white);
     font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.login-admin-content button[type="submit"]:hover:not(:disabled) {
+    background: var(--marsali-tatoo-color-dark-green);
+    border-color: var(--marsali-tatoo-color-gold);
+}
+
+.login-admin-content button[type="submit"]:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
 }
 
 .login-admin-content button:disabled {
@@ -91,26 +141,57 @@
     cursor: not-allowed;
 }
 
+.login-admin-content form p {
+    margin: 6px 0 0;
+    font-size: 14px;
+}
+
+.login-admin-content > p {
+    margin: 18px 0 0;
+    font-size: 15px;
+}
+
+.login-admin-link-redefinicao {
+    color: var(--marsali-tatoo-color-gold);
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.login-admin-link-redefinicao:hover,
+.login-admin-link-redefinicao:focus-visible {
+    opacity: 0.8;
+    text-decoration: underline;
+}
+
 .login-admin-content > a {
     display: block;
-    margin-top: 24px;
+    margin-top: 20px;
     color: var(--marsali-tatoo-color-white);
-    text-align:center;
+    text-align: center;
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
-.login-admin-content > a:hover {
+.login-admin-content > a:hover,
+.login-admin-content > a:focus-visible {
     color: var(--marsali-tatoo-color-gold);
 }
 
 @media (max-width: 480px) {
     .login-admin-content {
         padding: 26px 22px;
-
     }
 
     .login-admin-content h1 {
-        font-size: 26px;   
+        font-size: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-admin-page *,
+    .login-admin-page *::before,
+    .login-admin-page *::after {
+        transition: none !important;
+        animation: none !important;
     }
 }

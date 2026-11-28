@@ -6,17 +6,6 @@
     border-bottom: 3px solid var(--marsali-tatoo-color-gold);
 }
 
-.cuidados-introducao {
-    max-width: 700px;
-    margin: 0 auto 40px;
-    text-align: center;
-    color: var(--marsali-tatoo-color-gold);
-    font-size: 1.2rem;
-    font-weight: 500;
-    margin-top: 20px;
-    line-height: 1.6;
-}
-
 .cuidados h2 {
     margin: 0 0 40px;
     text-align: center;
@@ -24,20 +13,27 @@
     font-size: 2.5rem;
 }
 
+.cuidados-introducao {
+    max-width: 700px;
+    margin: 20px auto 40px;
+    text-align: center;
+    color: var(--marsali-tatoo-color-gold);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
 .trabalhos-divider {
-  width: 64px;
-  height: 4px;
-
-  margin: 20px auto 0;
-
-  background: linear-gradient(
-    90deg,
+    width: 64px;
+    height: 4px;
+    margin: 20px auto 0;
+    background: linear-gradient(
+        90deg,
         rgba(255, 255, 255, 0),
-    var(--marsali-tatoo-color-gold),
-    rgba(255, 255, 255, 0)
-  );
-
-  border-radius: 999px;
+        var(--marsali-tatoo-color-gold),
+        rgba(255, 255, 255, 0)
+    );
+    border-radius: 999px;
 }
 
 .cuidados h3 {
@@ -55,11 +51,12 @@
 
 .cuidados-card {
     flex: 1;
+    min-width: 0;
     padding: 30px;
-    background-color: var(--marsali-tatoo-color-white);
-    color: var(--marsali-tatoo-color-black);
-    border-radius: 12px;
     box-sizing: border-box;
+    color: var(--marsali-tatoo-color-black);
+    background-color: var(--marsali-tatoo-color-white);
+    border-radius: 12px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -89,38 +86,42 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     width: 100%;
     padding: 16px 20px;
-    border: none;
-    border-radius: 8px;
-    background-color: var(--marsali-tatoo-color-green);
     color: var(--marsali-tatoo-color-white);
     font-family: inherit;
     font-size: 1.1rem;
+    text-align: left;
+    background-color: var(--marsali-tatoo-color-green);
+    border: none;
+    border-radius: 8px;
     cursor: pointer;
 }
 
+.cuidado-item-titulo:focus-visible {
+    outline: 3px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
+}
+
 .cuidado-item-titulo span {
+    flex-shrink: 0;
     font-size: 2.5rem;
     font-weight: bold;
     color: var(--marsali-tatoo-color-gold);
-
-    transition: transform 0.3s ease;
     transform: rotate(0deg);
-
+    transition: transform 0.3s ease;
 }
 
 .cuidado-item-titulo.aberto span {
     transform: rotate(180deg);
-
 }
 
 .cuidado-item-conteudo {
     padding: 20px;
-    background-color: var(--marsali-tatoo-color-white);
     color: var(--marsali-tatoo-color-black);
+    background-color: var(--marsali-tatoo-color-white);
     border-radius: 0 0 8px 8px;
-
     overflow: hidden;
     animation: abrirCuidado 0.5s ease;
 }
@@ -153,15 +154,15 @@
 }
 
 .cuidado-item-imagem img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
 }
 
 .cuidado-reveal {
     opacity: 0;
-    transition: 
+    transition:
         opacity 0.6s ease,
         transform 0.6s ease;
 }
@@ -179,53 +180,27 @@
     transform: translateX(0);
 }
 
-.cuidados-card:first-child .cuidado-reveal:nth-child(1) {
+.cuidados-card .cuidado-reveal:nth-child(1) {
     transition-delay: 0s;
 }
 
-.cuidados-card:first-child .cuidado-reveal:nth-child(2) {
+.cuidados-card .cuidado-reveal:nth-child(2) {
     transition-delay: 0.1s;
 }
 
-.cuidados-card:first-child .cuidado-reveal:nth-child(3) {
+.cuidados-card .cuidado-reveal:nth-child(3) {
     transition-delay: 0.2s;
 }
 
-.cuidados-card:first-child .cuidado-reveal:nth-child(4) {
+.cuidados-card .cuidado-reveal:nth-child(4) {
     transition-delay: 0.3s;
 }
 
-.cuidados-card:first-child .cuidado-reveal:nth-child(5) {
+.cuidados-card .cuidado-reveal:nth-child(5) {
     transition-delay: 0.4s;
 }
-
-.cuidados-card:first-child .cuidado-reveal:nth-child(1) {
-    transition-delay: 0s;
-}
-
-.cuidados-card:first-child .cuidado-reveal:nth-child(2) {
-    transition-delay: 0.1s;
-}
-
-.cuidados-card:first-child .cuidado-reveal:nth-child(3) {
-    transition-delay: 0.2s;
-}
-
-.cuidados-card:first-child .cuidado-reveal:nth-child(4) {
-    transition-delay: 0.3s;
-}
-
-.cuidados-card:first-child .cuidado-reveal:nth-child(5) {
-    transition-delay: 0.4s;
-}
-
-
 
 @media (max-width: 768px) {
-    .cuidados-conteudo {
-        flex-direction: column;
-    }
-
     .cuidados {
         padding: 60px 20px;
     }
@@ -234,49 +209,34 @@
         margin-bottom: 30px;
     }
 
-    .cuidados-card:first-child .cuidado-reveal:nth-child(1) {
-    transition-delay: 0s;
+    .cuidados-conteudo {
+        flex-direction: column;
+    }
+
+    .cuidado-reveal-direita {
+        transform: translateX(-40px);
+    }
+
+    .cuidado-reveal.visible {
+        transform: translateX(0);
+    }
 }
 
- .cuidados-card:first-child .cuidado-reveal:nth-child(2) {
-    transition-delay: 0.1s;
-}
+@media (prefers-reduced-motion: reduce) {
+    .cuidados,
+    .cuidados *,
+    .cuidados *::before,
+    .cuidados *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 
- .cuidados-card:first-child .cuidado-reveal:nth-child(3) {
-    transition-delay: 0.2s;
-}
+    .cuidado-reveal {
+        opacity: 1;
+        transform: none;
+    }
 
- .cuidados-card:first-child .cuidado-reveal:nth-child(4) {
-    transition-delay: 0.3s;
-}
-
- .cuidados-card:first-child .cuidado-reveal:nth-child(5) {
-    transition-delay: 0.4s;
-}
-
- .cuidados-card:first-child .cuidado-reveal:nth-child(1) {
-    transition-delay: 0.5s;
-}
-
- .cuidados-card:first-child .cuidado-reveal:nth-child(2) {
-    transition-delay: 0.6s;
-}
-
- .cuidados-card:first-child .cuidado-reveal:nth-child(3) {
-    transition-delay: 0.7s;
-}
-
- .cuidados-card:first-child .cuidado-reveal:nth-child(4) {
-    transition-delay: 0.8s;
-}
-
- .cuidados-card:first-child .cuidado-reveal:nth-child(5) {
-    transition-delay: 0.9s;
-}
-
-.cuidado-reveal-direita {
-    transform: translateX(-40px);
-}
-
-
+    .cuidados-card:hover {
+        transform: none;
+    }
 }

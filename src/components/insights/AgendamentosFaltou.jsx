@@ -1,6 +1,6 @@
 import IndicadorCard from './IndicadorCard';
 
-function AgendamentosFaltou({ agendamentos, carregando, erro }) {
+function AgendamentosFaltou({ agendamentos = [], carregando = false, erro = '' }) {
     let valor = '_';
     let descricao = 'Nenhum dado carregado';
 
@@ -8,15 +8,17 @@ function AgendamentosFaltou({ agendamentos, carregando, erro }) {
         valor = 'Carregando...';
         descricao = 'Consultando agendamentos...';
     } else if (erro) {
+        valor = '_';
         descricao = erro;
     } else if (Array.isArray(agendamentos)) {
-        valor = agendamentos.filter((agendamento) => agendamento.status === 'faltou').length;
-
+        valor = agendamentos.filter(
+            (agendamento) => agendamento?.status === 'faltou'
+        ).length;
         descricao = 'Registros de faltas';
     }
 
     return (
-        <IndicadorCard 
+        <IndicadorCard
             titulo="Faltas"
             valor={valor}
             descricao={descricao}

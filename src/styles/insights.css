@@ -6,7 +6,7 @@
 }
 
 .insights-page::selection {
-        background-color: var(--marsali-tatoo-color-gold);
+    background-color: var(--marsali-tatoo-color-gold);
     color: var(--marsali-tatoo-color-white);
 }
 
@@ -43,7 +43,7 @@
     .insights-page {
         padding: 24px 16px 120px;
     }
-    
+
     .insights-header {
         align-items: flex-start;
         margin-bottom: 24px;
@@ -63,10 +63,8 @@
 
 .insights-card {
     padding: 24px;
-    background-color: 
-    var(--marsali-tatoo-color-dark-green);
-    border: 1px solid
-    var(--marsali-tatoo-color-transparent-gold);
+    background-color: var(--marsali-tatoo-color-dark-green);
+    border: 1px solid var(--marsali-tatoo-color-transparent-gold);
     border-radius: 12px;
     transition: border-color 0.3s ease;
 }
@@ -154,6 +152,7 @@
 }
 
 .distribuicao-status-item {
+    position: relative;
     min-width: 0;
 }
 
@@ -254,12 +253,7 @@
     }
 }
 
-
 /* DESCRICAO FLUTUANTE DOS STATUS */
-
-.distribuicao-status-item {
-    position: relative;
-}
 
 .distribuicao-status-area-botao {
     display: block;
@@ -283,12 +277,12 @@
     position: absolute;
     top: calc(100% + 10px);
     left: 0;
-    z-index: 5;
+    z-index: 20;
     width: min(360px, 100%);
     padding: 16px;
     color: var(--marsali-tatoo-color-white);
-    background-color: #123d20;
-    border: 1px solid #F2C94C;
+    background-color: var(--marsali-tatoo-color-green);
+    border: 1px solid var(--marsali-tatoo-color-gold);
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
@@ -296,7 +290,7 @@
 .distribuicao-status-descricao strong {
     display: block;
     margin-bottom: 7px;
-    color: #F2C94C;
+    color: var(--marsali-tatoo-color-gold);
     font-size: 0.9rem;
 }
 
@@ -310,5 +304,14 @@
 @media (max-width: 600px) {
     .distribuicao-status-descricao {
         width: min(320px, calc(100vw - 72px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .insights-page *,
+    .insights-page *::before,
+    .insights-page *::after {
+        transition: none !important;
+        animation: none !important;
     }
 }

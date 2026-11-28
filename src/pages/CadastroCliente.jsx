@@ -29,11 +29,41 @@ function CadastroCliente() {
             ? rotaRetorno
             : '/Agendamento';
 
+    function obterMensagemErroCadastro(error) {
+        const detalhe = `${error?.message || ''} ${error?.code || ''}`.toLowerCase();
+
+        if (
+            detalhe.includes('already registered') ||
+            detalhe.includes('already exists') ||
+            detalhe.includes('user_already_exists')
+        ) {
+            return 'Este e-mail já está cadastrado. Tente fazer login ou redefinir sua senha.';
+        }
+
+        if (detalhe.includes('rate limit') || detalhe.includes('too many requests')) {
+            return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.';
+        }
+
+        if (detalhe.includes('invalid email')) {
+            return 'Informe um endereço de e-mail válido.';
+        }
+
+        return 'Ocorreu um erro ao cadastrar o usuário. Por favor, tente novamente.';
+    }
+
     async function handleSubmit(event) {
         event.preventDefault();
 
         setMensagem('');
         setErro('');
+
+        const nomeLimpo = nome.trim();
+        const emailLimpo = email.trim();
+
+        if (!nomeLimpo) {
+            setErro('Informe seu nome antes de criar a conta.');
+            return;
+        }
 
         if (senha.length < 6) {
             setErro('A senha precisa ter pelo menos 6 caracteres.');
@@ -54,11 +84,11 @@ function CadastroCliente() {
 
         try {
             const { data, error } = await supabase.auth.signUp({
-                email: email.trim(),
+                email: emailLimpo,
                 password: senha,
                 options: {
                     data: {
-                        nome: nome.trim(),
+                        nome: nomeLimpo,
                     },
                 },
             });
@@ -76,11 +106,13 @@ function CadastroCliente() {
                 'Cadastro realizado com sucesso! Por favor, verifique seu e-mail para confirmar sua conta. Em seguida, faça login para acessar o sistema.'
             );
 
+            setNome('');
+            setEmail('');
             setSenha('');
             setConfirmarSenha('');
         } catch (error) {
             console.error('Erro ao cadastrar usuário:', error);
-            setErro('Ocorreu um erro ao cadastrar o usuário. Por favor, tente novamente.');
+            setErro(obterMensagemErroCadastro(error));
         } finally {
             setCarregando(false);
         }
@@ -92,7 +124,7 @@ function CadastroCliente() {
                 <div className="cadastro-image">
                     <img
                         src={fundoCadastro}
-                        alt="Imagem de fundo"
+                        alt=""
                         aria-hidden="true"
                     />
                 </div>
@@ -171,7 +203,7 @@ function CadastroCliente() {
                                 <button
                                     type="button"
                                     className="cadastro-password-toggle"
-                                    onClick={() => setMostrarSenha(!mostrarSenha)}
+                                    onClick={() => setMostrarSenha((prev) => !prev)}
                                     aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
                                 >
                                     {mostrarSenha ? 'Ocultar' : 'Mostrar'}
@@ -200,7 +232,7 @@ function CadastroCliente() {
                                 <button
                                     type="button"
                                     className="cadastro-password-toggle"
-                                    onClick={() => setMostrarConfirmacao(!mostrarConfirmacao)}
+                                    onClick={() => setMostrarConfirmacao((prev) => !prev)}
                                     aria-label={mostrarConfirmacao ? 'Ocultar senha' : 'Mostrar senha'}
                                 >
                                     {mostrarConfirmacao ? 'Ocultar' : 'Mostrar'}
@@ -216,13 +248,13 @@ function CadastroCliente() {
                         </button>
 
                         {mensagem && (
-                            <p className="cadastro-message" role='status'>
+                            <p className="cadastro-message" role="status">
                                 {mensagem}
                             </p>
                         )}
 
                         {erro && (
-                            <p className="cadastro-error" role='alert'>
+                            <p className="cadastro-error" role="alert">
                                 {erro}
                             </p>
                         )}

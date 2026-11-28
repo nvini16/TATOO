@@ -1,6 +1,7 @@
 .indexador-imagens {
     width: 100%;
     margin-top: 32px;
+    box-sizing: border-box;
 }
 
 .indexador-imagens h2 {
@@ -11,28 +12,27 @@
 }
 
 .indexador-imagens-area {
-    width: 100%;
-    min-height: 180px;
-    box-sizing: border-box;
-    padding: 32px;
-    border: 1px dashed var(--marsali-tatoo-color-gold);
-    border-radius: 30px;
-    background-color: rgba(245, 245, 245, 0.04);
-
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    transition: 
+    width: 100%;
+    min-height: 180px;
+    padding: 32px;
+    box-sizing: border-box;
+    background-color: rgba(245, 245, 245, 0.04);
+    border: 1px dashed var(--marsali-tatoo-color-gold);
+    border-radius: 30px;
+    transition:
         border-color 0.3s ease,
         background-color 0.3s ease,
         box-shadow 0.3s ease;
 }
 
 .indexador-imagens-area:hover {
-    border-color: var(--marsali-tatoo-color-gold);
     background-color: rgba(234, 234, 234, 0.12);
+    border-color: var(--marsali-tatoo-color-gold);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
@@ -40,20 +40,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     padding: 12px 24px;
-
-    border-radius: 8px;
-
     color: var(--marsali-tatoo-color-white);
-
-    font-size: 17px;
-    font-weight: 700;
     font-size: larger;
-
+    font-weight: 700;
+    text-align: center;
+    border-radius: 8px;
     cursor: pointer;
-
-    transition: 
+    transition:
         background-color 0.3s ease,
         color 0.3s ease,
         box-shadow 0.3s ease,
@@ -65,57 +59,66 @@
     transform: translateY(-2px);
 }
 
+.indexador-imagens-area input[type="file"]:focus-visible + label,
+.indexador-imagens-area:has(input[type="file"]:focus-visible) label,
+.indexador-imagens-area label:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 4px;
+}
+
 .indexador-imagens-area input[type="file"] {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .indexador-imagens-lista {
-    width: 100%;
-    margin-top: 24px;
-
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 20px;
+    width: 100%;
+    margin-top: 24px;
 }
 
 .indexador-imagem-card {
     position: relative;
     overflow: hidden;
-
+    background-color: var(--marsali-tatoo-color-white);
     border: 1px solid rgba(220, 190, 36, 0.35);
     border-radius: 12px;
-
-    background-color: #fff;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-
-    transition: 
+    transition:
         transform 0.3s ease,
         border-color 0.3s ease,
         box-shadow 0.3s ease;
 }
 
 .indexador-imagem-card:hover {
-    transform: translateY(-4px);
-
     border-color: var(--marsali-tatoo-color-gold);
-
-    box-shadow: 
+    transform: translateY(-4px);
+    box-shadow:
         0 12px 28px rgba(0, 0, 0, 0.18),
         0 0 12px rgba(220, 190, 36, 0.12);
 }
 
 .indexador-imagem-card img {
+    display: block;
     width: 100%;
     height: 180px;
-
     object-fit: cover;
 }
 
 .indexador-imagem-card p {
     margin: 0;
     padding: 14px 12px 6px;
-    color: #f3c008;
-    background-color: #fff;
+    color: var(--marsali-tatoo-color-dark-green);
+    background-color: var(--marsali-tatoo-color-white);
     font-size: 15px;
     font-weight: 700;
     line-height: 1.5;
@@ -126,8 +129,8 @@
 .indexador-imagem-card small {
     display: block;
     padding: 0 12px 14px;
-    color: #f3c008;
-    background-color: #fff;
+    color: var(--marsali-tatoo-color-green);
+    background-color: var(--marsali-tatoo-color-white);
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
@@ -138,47 +141,69 @@
     position: absolute;
     top: 8px;
     right: 8px;
-
-    width: 30px;
-    height: 30px;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
-
+    width: 30px;
+    height: 30px;
     padding: 0;
-
+    color: var(--marsali-tatoo-color-dark-green);
+    background-color: var(--marsali-tatoo-color-white);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
     border: 1px solid var(--marsali-tatoo-color-gold);
     border-radius: 50%;
-    background-color: var(--marsali-tatoo-color-white);
-    color: var(--marsali-tatoo-color-gold);
-
-    font-size: 14px;
-    font-weight: 700;
-
     cursor: pointer;
-
-    z-index: 2;
-
-    transition: 
+    transition:
         background-color 0.3s ease,
         color 0.3s ease,
         transform 0.3s ease,
         box-shadow 0.3s ease;
 }
 
-.indexador-imagem-remover:hover {
-    background-color: var(--marsali-tatoo-color-gold);
-    color: #806400;
-
+.indexador-imagem-remover:hover:not(:disabled) {
+    color: var(--marsali-tatoo-color-white);
+    background-color: var(--marsali-tatoo-color-green);
     transform: scale(1.08);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-@media (min-width: 768px) {
-    .indexador-imagens-area label {
-        display: flex;
-        justify-content: center;
-        align-items: center;
+.indexador-imagem-remover:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
+}
+
+.indexador-imagem-remover:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .indexador-imagens-area {
+        padding: 24px 16px;
+        border-radius: 20px;
     }
 
+    .indexador-imagens-lista {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 14px;
+    }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .indexador-imagens,
+    .indexador-imagens *,
+    .indexador-imagens *::before,
+    .indexador-imagens *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .indexador-imagens-area label:hover,
+    .indexador-imagem-card:hover,
+    .indexador-imagem-remover:hover:not(:disabled) {
+        transform: none;
+    }
+}nb

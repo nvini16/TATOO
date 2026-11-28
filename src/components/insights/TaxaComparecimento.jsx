@@ -1,6 +1,6 @@
 import IndicadorCard from './IndicadorCard';
 
-function TaxaComparecimento({ agendamentos, carregando, erro }) {
+function TaxaComparecimento({ agendamentos = [], carregando = false, erro = '' }) {
     let valor = '—';
     let descricao = 'Sem dados de atendimentos finalizados';
 
@@ -8,15 +8,19 @@ function TaxaComparecimento({ agendamentos, carregando, erro }) {
         valor = 'Carregando...';
         descricao = 'Calculando taxa de comparecimento...';
     } else if (erro) {
+        valor = '—';
         descricao = erro;
     } else if (Array.isArray(agendamentos)) {
-        const concluidos = agendamentos.filter(
-            (agendamento) => agendamento.status === 'concluido'
-        ).length;
+        let concluidos = 0;
+        let faltas = 0;
 
-        const faltas = agendamentos.filter(
-            (agendamento) => agendamento.status === 'faltou'
-        ).length;
+        for (const agendamento of agendamentos) {
+            if (agendamento?.status === 'concluido') {
+                concluidos += 1;
+            } else if (agendamento?.status === 'faltou') {
+                faltas += 1;
+            }
+        }
 
         const totalFinalizados = concluidos + faltas;
 

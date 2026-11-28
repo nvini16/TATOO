@@ -5,9 +5,101 @@ const criarAgendamento = require('../services/criarAgendamento');
 const requireAdmin = require('../middleware/requireAdmin');
 const normalizarWhatsapp = require('../utils/normalizarWhatsapp');
 const requireCliente = require('../middleware/requireCliente');
-
+const { responderIaAdministrativa } = require('../services/iaAdministrativa');
 
 const router = express.Router();
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const STATUS_ATIVOS = [
+    'aguardando_sinal',
+    'sinal_pago',
+    'aguardando_confirmacao',
+    'confirmado',
+];
+
+const STATUS_PERMITIDOS = [
+    'aguardando_sinal',
+    'sinal_pago',
+    'aguardando_confirmacao',
+    'confirmado',
+    'concluido',
+    'cancelado',
+    'faltou',
+];
+
+const HORARIOS_PERMITIDOS = [
+    '09:00',
+    '10:00',
+    '11:00',
+    '14:00',
+    '15:00',
+    '16:00',
+    '17:00',
+];
+
+function textoValido(valor, tamanhoMaximo) {
+    return (
+        typeof valor === 'string' &&
+        valor.trim().length > 0 &&
+        valor.trim().length <= tamanhoMaximo
+    );
+}
+
+function dataValida(data) {
+    if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+        return false;
+    }
+
+    const [ano, mes, dia] = data.split('-').map(Number);
+    const dataConvertida = new Date(Date.UTC(ano, mes - 1, dia));
+
+    return (
+        dataConvertida.getUTCFullYear() === ano &&
+        dataConvertida.getUTCMonth() === mes - 1 &&
+        dataConvertida.getUTCDate() === dia
+    );
+}
+
+function horarioValido(horario) {
+    return typeof horario === 'string' && HORARIOS_PERMITIDOS.includes(horario);
+}
+
+function dataHoraAtualSP() {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    }).formatToParts(new Date());
+
+    const valores = {};
+    for (const parte of partes) {
+        valores[parte.type] = parte.value;
+    }
+
+    return {
+        data: `${valores.year}-${valores.month}-${valores.day}`,
+        horario: `${valores.hour}:${valores.minute}`,
+    };
+}
+
+function agendamentoNoFuturo(data, horario) {
+    const atual = dataHoraAtualSP();
+
+    if (data < atual.data) {
+        return false;
+    }
+
+    if (data === atual.data && horario <= atual.horario) {
+        return false;
+    }
+
+    return true;
+}
 
 router.get('/cliente/perfil', requireCliente, (req, res) => {
     return res.status(200).json({
@@ -30,27 +122,27 @@ router.get('/cliente/agendamentos', requireCliente, async (req, res) => {
                 pagamento_sinal,
                 valor_sinal,
                 criado_em
-                `)
+            `)
             .eq('cliente_id', req.cliente.id)
             .order('data', { ascending: true })
             .order('horario', { ascending: true });
-        
+
         if (error) {
             console.error('Erro ao consultar agenda do cliente:', error);
 
             return res.status(500).json({
-                erro: 'Não foi possível carregar seus agendamentos.'
+                erro: 'Não foi possível carregar seus agendamentos.',
             });
         }
 
         return res.status(200).json({
-            agendamentos: data || []
+            agendamentos: data || [],
         });
     } catch (error) {
         console.error('Erro inesperado ao consultar agenda:', error);
 
         return res.status(500).json({
-            erro: 'Ocorreu um erro ao carregar sua agenda.'
+            erro: 'Ocorreu um erro ao carregar sua agenda.',
         });
     }
 });
@@ -68,13 +160,11 @@ router.get('/cliente/referencias', requireCliente, async (req, res) => {
 
         if (!agendamentos || agendamentos.length === 0) {
             return res.status(200).json({
-                referencias: []
+                referencias: [],
             });
         }
 
-        const idsAgendamentos = agendamentos.map(
-            agendamento => agendamento.id
-        );
+        const idsAgendamentos = agendamentos.map((agendamento) => agendamento.id);
 
         const { data: imagens, error: erroImagens } = await supabase
             .from('agendamento_imagens')
@@ -88,156 +178,82 @@ router.get('/cliente/referencias', requireCliente, async (req, res) => {
 
         if (!imagens || imagens.length === 0) {
             return res.status(200).json({
-                referencias: []
+                referencias: [],
             });
         }
 
         const referencias = await Promise.all(
-            imagens.map(async imagem => {
+            imagens.map(async (imagem) => {
                 const { data, error } = await supabase.storage
                     .from('agendamento-imagens')
                     .createSignedUrl(imagem.caminho, 3600);
 
-                    if (error) {
-                        throw error;
-                    }
+                if (error) {
+                    throw error;
+                }
 
-                    const agendamento = agendamentos.find(
-                        item => item.id === imagem.agendamento_id
-                    );
+                const agendamento = agendamentos.find(
+                    (item) => item.id === imagem.agendamento_id
+                );
 
-                    return {
-                        id: imagem.id,
-                        agendamento_id: imagem.agendamento_id,
-                        criado_em: imagem.criado_em,
-                        url: data.signedUrl,
-                        arte: agendamento?.arte ?? null,
-                        estilo: agendamento?.estilo ?? null,
-                        data: agendamento?.data ?? null,
-                        horario: agendamento?.horario ?? null,
-                        status: agendamento?.status ?? null
-                    };
+                return {
+                    id: imagem.id,
+                    agendamento_id: imagem.agendamento_id,
+                    criado_em: imagem.criado_em,
+                    url: data.signedUrl,
+                    arte: agendamento?.arte ?? null,
+                    estilo: agendamento?.estilo ?? null,
+                    data: agendamento?.data ?? null,
+                    horario: agendamento?.horario ?? null,
+                    status: agendamento?.status ?? null,
+                };
             })
         );
 
         return res.status(200).json({
-            referencias
+            referencias,
         });
     } catch (error) {
-        console.error(
-            'Erro ao consultar referências do cliente:', error
-        );
+        console.error('Erro ao consultar referências do cliente:', error);
 
         return res.status(500).json({
-            erro: 'Não foi possível carregar suas referências.'
+            erro: 'Não foi possível carregar suas referências.',
         });
     }
 });
 
-function textoValido(valor, tamanhoMaximo) {
-    return (
-        typeof valor === 'string' &&
-        valor.trim().length > 0 &&
-        valor.trim().length <= tamanhoMaximo
-    );
-}
-
-function dataValida(data) {
-    if (typeof data !== 'string') return false;
-
-    const formato = /^\d{4}-\d{2}-\d{2}$/;
-
-    if (!formato.test(data)) return false;
-
-    const [ano, mes, dia] = data.split('-').map(Number);
-
-    const dataConvertida = new Date(Date.UTC(ano, mes -1, dia));
-
-    return (
-        dataConvertida.getUTCFullYear() === ano &&
-        dataConvertida.getUTCMonth() === mes -1 &&
-        dataConvertida.getUTCDate() === dia
-    );
-}
-
-const HORARIOS_PERMITIDOS = [
-    '09:00',
-    '10:00',
-    '11:00',
-    '14:00',
-    '15:00',
-    '16:00',
-    '17:00'
-];
-
-function horarioValido(horario) {
-    return (
-        typeof horario === 'string' &&
-
-    HORARIOS_PERMITIDOS.includes(horario)
-    );
-}
-
-function dataHoraAtualSP() {
-    const partes = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'America/Sao_Paulo',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23'
-    }).formatToParts(new Date());
-
-    const valores = {};
-
-    for (const parte of partes) {
-        valores[parte.type] = parte.value;
-    }
-
-    return {
-        data: `${valores.year}-${valores.month}-${valores.day}`,
-        horario: `${valores.hour}:${valores.minute}`
-    };
-}
-
-function agendamentoNoFuturo(data, horario) {
-    const atual = dataHoraAtualSP();
-
-    if (data < atual.data) {
-        return false;
-    }
-
-    if (data === atual.data && horario <= atual.horario) {
-        return false;
-    }
-
-    return true;
-}
-
 router.get('/admin/verify', requireAdmin, (req, res) => {
-    res.status(200).json({
+    return res.status(200).json({
         autorizado: true,
     });
 });
 
 router.get('/', requireAdmin, async (req, res) => {
-    const { data, error } = await supabase
-        .from('clientes')
-        .select('*');
+    try {
+        const { data, error } = await supabase
+            .from('clientes')
+            .select('*');
 
-    if (error) {
-        console.error(error);
+        if (error) {
+            console.error('Erro ao consultar clientes:', error);
+
+            return res.status(500).json({
+                erro: 'Não foi possível consultar os clientes.',
+            });
+        }
+
+        return res.status(200).json(data || []);
+    } catch (error) {
+        console.error('Erro inesperado ao consultar clientes:', error);
+
         return res.status(500).json({
-            erro: error.message,
+            erro: 'Ocorreu um erro ao consultar os clientes.',
         });
     }
-
-        res.json(data);
-    });
+});
 
 router.post('/clientes', requireAdmin, async (req, res) => {
-    const { nome, whatsapp } = req.body;
+    const { nome, whatsapp } = req.body || {};
 
     if (
         typeof nome !== 'string' || !nome.trim() ||
@@ -251,171 +267,179 @@ router.post('/clientes', requireAdmin, async (req, res) => {
     const nomeLimpo = nome.trim();
 
     let whatsappLimpo;
-
     try {
         whatsappLimpo = normalizarWhatsapp(whatsapp);
     } catch (error) {
         return res.status(400).json({
-            erro: error.message
-        });
-    }
-
-    const { data, error } = await supabase
-        .from('clientes')
-        .insert({
-            nome: nomeLimpo,
-            whatsapp: whatsappLimpo,
-        })
-
-        .select()
-        .single();
-
-    if (error) {
-        console.error(error);
-
-        if (error.code === '23505') {
-            return res.status(409).json({
-                erro: 'Este cliente já está cadastrado.'
-            });
-        }
-
-        return res.status(500).json({
             erro: error.message,
         });
     }
 
-    res.status(201).json(data);
-})
+    try {
+        const { data, error } = await supabase
+            .from('clientes')
+            .insert({
+                nome: nomeLimpo,
+                whatsapp: whatsappLimpo,
+            })
+            .select()
+            .single();
 
-router.get('/agendamentos/datas-ocupadas', async (req, res) => {
-    const statusAtivos = [
-        'aguardando_sinal',
-        'sinal_pago',
-        'aguardando_confirmacao',
-        'confirmado'
-    ];
+        if (error) {
+            console.error('Erro ao cadastrar cliente:', error);
 
-    const { data, error } = await supabase
-        .from('agendamentos')
-        .select('data')
-        .in('status', statusAtivos);
+            if (error.code === '23505') {
+                return res.status(409).json({
+                    erro: 'Este cliente já está cadastrado.',
+                });
+            }
 
-    if (error) {
-        console.error('Erro ao consultar datas ocupadas:', error);
+            return res.status(500).json({
+                erro: 'Não foi possível cadastrar o cliente.',
+            });
+        }
+
+        return res.status(201).json(data);
+    } catch (error) {
+        console.error('Erro inesperado ao cadastrar cliente:', error);
 
         return res.status(500).json({
-            erro: 'Não foi possível consultar a disponibilidade do calendário.'
+            erro: 'Ocorreu um erro ao cadastrar o cliente.',
         });
     }
-
-    const datas = [...new Set(
-        (data || [])
-            .map((agendamento) => agendamento.data)
-            .filter((data) => typeof data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data))
-    )];
-
-    return res.status(200).json({ datas });
 });
 
-router.get('/agendamentos', requireAdmin, async (req, res) => { 
-    const { data, error } = await supabase
-    .from('agendamentos')
-    .select('*, clientes(id, nome, whatsapp)')
-    .order('data', { ascending: true });
+router.get('/agendamentos/datas-ocupadas', async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('agendamentos')
+            .select('data')
+            .in('status', STATUS_ATIVOS);
 
-    if (error) {
-        console.error('Erro ao consultar agendamentos:', error);
+        if (error) {
+            console.error('Erro ao consultar datas ocupadas:', error);
+
+            return res.status(500).json({
+                erro: 'Não foi possível consultar a disponibilidade do calendário.',
+            });
+        }
+
+        const datas = [...new Set(
+            (data || [])
+                .map((agendamento) => agendamento.data)
+                .filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+        )];
+
+        return res.status(200).json({ datas });
+    } catch (error) {
+        console.error('Erro inesperado ao consultar datas ocupadas:', error);
 
         return res.status(500).json({
-            erro: 'Não foi possível consultar os agendamentos.',
-        })
+            erro: 'Ocorreu um erro ao consultar a disponibilidade do calendário.',
+        });
     }
+});
 
-    res.json(data);
+router.get('/agendamentos', requireAdmin, async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('agendamentos')
+            .select('*, clientes(id, nome, whatsapp)')
+            .order('data', { ascending: true });
+
+        if (error) {
+            console.error('Erro ao consultar agendamentos:', error);
+
+            return res.status(500).json({
+                erro: 'Não foi possível consultar os agendamentos.',
+            });
+        }
+
+        return res.status(200).json(data || []);
+    } catch (error) {
+        console.error('Erro inesperado ao consultar agendamentos:', error);
+
+        return res.status(500).json({
+            erro: 'Ocorreu um erro ao consultar os agendamentos.',
+        });
+    }
 });
 
 router.get('/clientes/:id/referencias', requireAdmin, async (req, res) => {
-    const {id} = req.params;
-    const uuidValido = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const { id } = req.params;
 
-    if (!uuidValido.test(id)) {
+    if (!UUID_REGEX.test(id)) {
         return res.status(400).json({
-            erro: 'Identificador do cliente inválido.'
+            erro: 'Identificador do cliente inválido.',
         });
     }
 
     try {
-        const { data: agendamentos, error: erroAgendamentos } = await supabase 
+        const { data: agendamentos, error: erroAgendamentos } = await supabase
             .from('agendamentos')
             .select('id, arte, data, horario')
             .eq('cliente_id', id);
-        
+
         if (erroAgendamentos) {
             throw erroAgendamentos;
         }
 
-        if (!agendamentos.length) {
-            return res.json([]);
+        if (!agendamentos || agendamentos.length === 0) {
+            return res.status(200).json([]);
         }
 
-        const idsAgendamentos = agendamentos.map(
-            (agendamento) => agendamento.id
-        );
+        const idsAgendamentos = agendamentos.map((agendamento) => agendamento.id);
 
-        const {data: imagens, error: erroImagens} = await supabase
+        const { data: imagens, error: erroImagens } = await supabase
             .from('agendamento_imagens')
             .select('id, agendamento_id, caminho, criado_em')
             .in('agendamento_id', idsAgendamentos);
 
-            if (erroImagens) {
-                throw erroImagens;
-            }
+        if (erroImagens) {
+            throw erroImagens;
+        }
 
-            const imagensComUrl = await Promise.all(
-                imagens.map(async (imagem) => {
-                    const {data, error} = await supabase.storage
-                        .from('agendamento-imagens')
-                        .createSignedUrl(imagem.caminho, 3600);
+        const imagensComUrl = await Promise.all(
+            (imagens || []).map(async (imagem) => {
+                const { data, error } = await supabase.storage
+                    .from('agendamento-imagens')
+                    .createSignedUrl(imagem.caminho, 3600);
 
-                    if (error) {
-                        throw error;
-                    }
+                if (error) {
+                    throw error;
+                }
 
-                    const agendamento = agendamentos.find(
-                        (item) => item.id === imagem.agendamento_id
-                    );
+                const agendamento = agendamentos.find(
+                    (item) => item.id === imagem.agendamento_id
+                );
 
-                    return {
-                        id: imagem.id,
-                        agendamento_id: imagem.agendamento_id,
-                        caminho: imagem.caminho,
-                        criado_em: imagem.criado_em,
-                        url: data.signedUrl,
-                        arte: agendamento?.arte ?? null
-                    };
-                })
-            );
-
-            return res.json(imagensComUrl);
-    } catch (error) {
-        console.error(
-            'Erro ao consultar referências do cliente:', error
+                return {
+                    id: imagem.id,
+                    agendamento_id: imagem.agendamento_id,
+                    caminho: imagem.caminho,
+                    criado_em: imagem.criado_em,
+                    url: data.signedUrl,
+                    arte: agendamento?.arte ?? null,
+                };
+            })
         );
 
+        return res.status(200).json(imagensComUrl);
+    } catch (error) {
+        console.error('Erro ao consultar referências do cliente:', error);
+
         return res.status(500).json({
-            erro: 'Não foi possível carregar as imagens de referência.'
+            erro: 'Não foi possível carregar as imagens de referência.',
         });
     }
 });
-
-
 
 router.delete('/agendamentos/:id', requireAdmin, async (req, res) => {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id <= 0) {
         return res.status(400).json({
-            erro: 'ID do agendamento inválido.'
+            erro: 'ID do agendamento inválido.',
         });
     }
 
@@ -432,12 +456,10 @@ router.delete('/agendamentos/:id', requireAdmin, async (req, res) => {
 
         if (!agendamento) {
             return res.status(404).json({
-                erro: 'Agendamento não encontrado.'
+                erro: 'Agendamento não encontrado.',
             });
         }
 
-        // Guardamos os caminhos antes da exclusão, pois os metadados
-        // serão removidos pela chave estrangeira ON DELETE CASCADE.
         const { data: imagens, error: erroImagens } = await supabase
             .from('agendamento_imagens')
             .select('caminho')
@@ -453,8 +475,6 @@ router.delete('/agendamentos/:id', requireAdmin, async (req, res) => {
                 .filter((caminho) => typeof caminho === 'string' && caminho.trim())
         )];
 
-        // A função executa as exclusões relacionadas em uma única
-        // transação no PostgreSQL.
         const { data: removido, error: erroExclusao } = await supabase.rpc(
             'excluir_agendamento_admin',
             { p_id: id }
@@ -466,13 +486,10 @@ router.delete('/agendamentos/:id', requireAdmin, async (req, res) => {
 
         if (!removido) {
             return res.status(404).json({
-                erro: 'O agendamento não foi encontrado para exclusão.'
+                erro: 'O agendamento não foi encontrado para exclusão.',
             });
         }
 
-        // O banco já foi excluído com sucesso. Uma falha no Storage
-        // não deve transformar a exclusão do agendamento em erro,
-        // pois isso deixaria o cliente sem saber que o registro foi removido.
         let aviso = null;
 
         if (caminhos.length > 0) {
@@ -491,13 +508,13 @@ router.delete('/agendamentos/:id', requireAdmin, async (req, res) => {
                 ? 'Agendamento e dados relacionados excluídos.'
                 : 'Agendamento, histórico e imagens vinculadas excluídos com sucesso.',
             aviso,
-            id
+            id,
         });
     } catch (error) {
         console.error('Erro ao excluir agendamento:', error);
 
         return res.status(500).json({
-            erro: 'Não foi possível excluir o agendamento.'
+            erro: 'Não foi possível excluir o agendamento.',
         });
     }
 });
@@ -508,13 +525,13 @@ router.patch('/agendamentos/:id/pagamento-sinal', requireAdmin, async (req, res)
 
     if (!Number.isSafeInteger(id) || id <= 0) {
         return res.status(400).json({
-            erro: 'ID do agendamento inválido.'
+            erro: 'ID do agendamento inválido.',
         });
     }
 
     if (typeof pagamento_sinal !== 'boolean') {
         return res.status(400).json({
-            erro: 'O pagamento do sinal deve ser informado como Sim ou Não.'
+            erro: 'O pagamento do sinal deve ser informado como Sim ou Não.',
         });
     }
 
@@ -523,7 +540,7 @@ router.patch('/agendamentos/:id/pagamento-sinal', requireAdmin, async (req, res)
             .from('agendamentos')
             .update({
                 pagamento_sinal,
-                status: pagamento_sinal ? 'sinal_pago' : 'aguardando_sinal'
+                status: pagamento_sinal ? 'sinal_pago' : 'aguardando_sinal',
             })
             .eq('id', id)
             .select('*, clientes(id, nome, whatsapp)')
@@ -533,25 +550,25 @@ router.patch('/agendamentos/:id/pagamento-sinal', requireAdmin, async (req, res)
             console.error('Erro ao atualizar pagamento do sinal:', error);
 
             return res.status(500).json({
-                erro: 'Não foi possível atualizar o pagamento do sinal.'
+                erro: 'Não foi possível atualizar o pagamento do sinal.',
             });
         }
 
         if (!agendamento) {
             return res.status(404).json({
-                erro: 'Agendamento não encontrado.'
+                erro: 'Agendamento não encontrado.',
             });
         }
 
         return res.status(200).json({
             mensagem: 'Pagamento do sinal atualizado com sucesso.',
-            agendamento
+            agendamento,
         });
     } catch (error) {
         console.error('Erro inesperado ao atualizar pagamento do sinal:', error);
 
         return res.status(500).json({
-            erro: 'Ocorreu um erro inesperado ao atualizar o pagamento do sinal.'
+            erro: 'Ocorreu um erro inesperado ao atualizar o pagamento do sinal.',
         });
     }
 });
@@ -561,7 +578,7 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
 
     if (!Number.isSafeInteger(id) || id <= 0) {
         return res.status(400).json({
-            erro: 'ID do agendamento inválido.'
+            erro: 'ID do agendamento inválido.',
         });
     }
 
@@ -575,18 +592,8 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
         horario,
         status,
         pagamento_sinal,
-        valor_sinal
-    } = req.body;
-
-    const statusPermitidos = [
-        'aguardando_sinal',
-        'sinal_pago',
-        'aguardando_confirmacao',
-        'confirmado',
-        'concluido',
-        'cancelado',
-        'faltou'
-    ];
+        valor_sinal,
+    } = req.body || {};
 
     const valorInvalido =
         valor_sinal !== null &&
@@ -601,26 +608,23 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
         typeof nome !== 'string' || !nome.trim() ||
         typeof arte !== 'string' || !arte.trim() ||
         typeof estilo !== 'string' || !estilo.trim() ||
-        typeof data !== 'string' ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(data) ||
-        typeof horario !== 'string' ||
-        !/^\d{2}:\d{2}(:\d{2})?$/.test(horario) ||
-        !statusPermitidos.includes(status) ||
+        typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data) ||
+        typeof horario !== 'string' || !/^\d{2}:\d{2}(:\d{2})?$/.test(horario) ||
+        !STATUS_PERMITIDOS.includes(status) ||
         typeof pagamento_sinal !== 'boolean' ||
         valorInvalido
     ) {
         return res.status(400).json({
-            erro: 'Dados inválidos. Confira os campos e tente novamente.'
+            erro: 'Dados inválidos. Confira os campos e tente novamente.',
         });
     }
 
     let whatsappLimpo;
-
     try {
         whatsappLimpo = normalizarWhatsapp(whatsapp);
     } catch (error) {
         return res.status(400).json({
-            erro: error.message
+            erro: error.message,
         });
     }
 
@@ -641,7 +645,7 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
                 p_valor_sinal:
                     valor_sinal === '' || valor_sinal == null
                         ? null
-                        : Number(valor_sinal)
+                        : Number(valor_sinal),
             }
         );
 
@@ -650,13 +654,13 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
 
             if (error.code === '23505') {
                 return res.status(409).json({
-                    erro: 'Já existe outro agendamento ativo para essa data.'
+                    erro: 'Já existe outro agendamento ativo para essa data.',
                 });
             }
 
             if (error.message?.includes('Agendamento não encontrado')) {
                 return res.status(404).json({
-                    erro: 'Agendamento não encontrado.'
+                    erro: 'Agendamento não encontrado.',
                 });
             }
 
@@ -665,12 +669,12 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
                 error.message?.includes('ID do agendamento inválido')
             ) {
                 return res.status(400).json({
-                    erro: error.message
+                    erro: error.message,
                 });
             }
 
             return res.status(500).json({
-                erro: 'Não foi possível atualizar o agendamento.'
+                erro: 'Não foi possível atualizar o agendamento.',
             });
         }
 
@@ -688,25 +692,22 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
 
             return res.status(200).json({
                 mensagem: 'Agendamento atualizado, mas não foi possível recarregar todos os dados.',
-                agendamento: atualizado
+                agendamento: atualizado,
             });
         }
 
         return res.status(200).json({
             mensagem: 'Agendamento atualizado com sucesso.',
-            agendamento: completo
+            agendamento: completo,
         });
     } catch (error) {
         console.error('Erro inesperado ao editar agendamento:', error);
 
         return res.status(500).json({
-            erro: 'Ocorreu um erro inesperado ao editar o agendamento.'
+            erro: 'Ocorreu um erro inesperado ao editar o agendamento.',
         });
     }
 });
-
-
-
 
 router.post('/agendamentos', upload.array('imagens', 5), upload.validarConteudo, async (req, res) => {
     const {
@@ -716,31 +717,30 @@ router.post('/agendamentos', upload.array('imagens', 5), upload.validarConteudo,
         estilo,
         descricao,
         data,
-        horario
-    } = req.body;
-
+        horario,
+    } = req.body || {};
 
     if (!textoValido(nome, 50)) {
         return res.status(400).json({
-            erro: 'O nome é obrigatório e deve ter até 50 caracteres.'
+            erro: 'O nome é obrigatório e deve ter até 50 caracteres.',
         });
     }
 
     if (typeof whatsapp !== 'string' || !whatsapp.trim()) {
         return res.status(400).json({
-            erro: 'O WhatsApp é obrigatório.'
+            erro: 'O WhatsApp é obrigatório.',
         });
     }
 
     if (!textoValido(trabalho, 1000)) {
         return res.status(400).json({
-            erro: 'O trabalho é obrigatório e deve ter até 1.000 caracteres.'
+            erro: 'O trabalho é obrigatório e deve ter até 1.000 caracteres.',
         });
     }
 
     if (!textoValido(estilo, 50)) {
         return res.status(400).json({
-            erro: 'O estilo é obrigatório e deve ter até 50 caracteres.'
+            erro: 'O estilo é obrigatório e deve ter até 50 caracteres.',
         });
     }
 
@@ -750,142 +750,138 @@ router.post('/agendamentos', upload.array('imagens', 5), upload.validarConteudo,
         typeof descricao !== 'string'
     ) {
         return res.status(400).json({
-            erro: 'A descrição deve ser um texto válido.'
+            erro: 'A descrição deve ser um texto válido.',
         });
     }
 
-    if (typeof descricao === 'string' &&
-        descricao.trim().length > 1000) {
-            return res.status(400).json({
-                erro: 'A descrição deve ter até 1.000 caracteres.'
-            });
-        }
+    if (typeof descricao === 'string' && descricao.trim().length > 1000) {
+        return res.status(400).json({
+            erro: 'A descrição deve ter até 1.000 caracteres.',
+        });
+    }
 
-        const descricaoLimpa = typeof descricao === 'string' && descricao.trim()
-            ? descricao.trim() : null;
-
+    const descricaoLimpa =
+        typeof descricao === 'string' && descricao.trim()
+            ? descricao.trim()
+            : null;
 
     if (!dataValida(data)) {
         return res.status(400).json({
-            erro: 'A data informada é inválida.'
+            erro: 'A data informada é inválida.',
         });
     }
 
     if (!horarioValido(horario)) {
         return res.status(400).json({
-            erro: 'O horário informado não é permitido.'
+            erro: 'O horário informado não é permitido.',
         });
     }
 
     if (!agendamentoNoFuturo(data, horario)) {
         return res.status(400).json({
-            erro: 'O agendamento deve ser realizado para uma data e horário futuros.'
+            erro: 'O agendamento deve ser realizado para uma data e horário futuros.',
         });
     }
 
     const nomeLimpo = nome.trim();
 
     let whatsappLimpo;
-
     try {
         whatsappLimpo = normalizarWhatsapp(whatsapp);
     } catch (error) {
         return res.status(400).json({
-            erro: error.message
+            erro: error.message,
         });
-    }
-
-    const { data: agendamentoExistente, error: erroDisponibilidade } = await supabase
-        .from('agendamentos')
-        .select('id')
-        .eq('data', data)
-        .in('status', [
-            'aguardando_sinal',
-            'sinal_pago',
-            'aguardando_confirmacao',
-            'confirmado'
-        ])
-        .maybeSingle();
-
-    if (erroDisponibilidade) {
-        console.error('Erro ao verificar a disponibilidade da data:', erroDisponibilidade);
-
-        return res.status(500).json({
-            erro: 'Não foi possível verificar a disponibilidade da data.'
-        });
-    }
-
-    if (agendamentoExistente) {
-        return res.status(409).json({
-            erro: 'Já existe um agendamento ativo para essa data.'
-        });
-    }
-
-    let clienteId = null;
-
-    const authorization = req.headers.authorization;
-
-    if (authorization) {
-        if (!authorization.startsWith('Bearer ')) {
-            return res.status(401).json({
-                erro: 'Formato de autenticação inválido.'
-            });
-        }
-
-        const token = authorization.slice(7).trim();
-
-        const {
-            data: { user },
-            error: erroAuth
-        } = await supabase.auth.getUser(token);
-
-        if (erroAuth || !user) {
-            return res.status(401).json({
-                erro: 'Sessão inválida ou expirada.'
-            });
-        }
-
-        const {
-            data: cliente,
-            error: erroCliente
-        } = await supabase
-            .from('clientes')
-            .select('id')
-            .eq('auth_user_id', user.id)
-            .maybeSingle();
-
-        if (erroCliente) {
-            return res.status(500).json({
-                erro: 'Não foi possível indentificar seu perfil.'
-            });
-        }
-
-        if (!cliente) {
-            return res.status(404).json({
-                erro: 'Perfil de cliente mão encontrado.'
-            });
-        }
-
-        const { error: erroAtualizacaoWhatsapp } = await supabase
-            .from('clientes')
-            .update({ whatsapp: whatsappLimpo })
-            .eq('id', cliente.id);
-
-        if (erroAtualizacaoWhatsapp) {
-            console.error(
-                'Erro ao atualizar WhatsApp do perfil do cliente:',
-                erroAtualizacaoWhatsapp
-            );
-
-            return res.status(500).json({
-                erro: 'Não foi possível atualizar o WhatsApp do seu perfil.'
-            });
-        }
-
-        clienteId = cliente.id;
     }
 
     try {
+        const { data: agendamentoExistente, error: erroDisponibilidade } = await supabase
+            .from('agendamentos')
+            .select('id')
+            .eq('data', data)
+            .in('status', STATUS_ATIVOS)
+            .maybeSingle();
+
+        if (erroDisponibilidade) {
+            console.error('Erro ao verificar a disponibilidade da data:', erroDisponibilidade);
+
+            return res.status(500).json({
+                erro: 'Não foi possível verificar a disponibilidade da data.',
+            });
+        }
+
+        if (agendamentoExistente) {
+            return res.status(409).json({
+                erro: 'Já existe um agendamento ativo para essa data.',
+            });
+        }
+
+        let clienteId = null;
+
+        const authorization = req.headers.authorization;
+
+        if (authorization) {
+            if (!authorization.startsWith('Bearer ')) {
+                return res.status(401).json({
+                    erro: 'Formato de autenticação inválido.',
+                });
+            }
+
+            const token = authorization.slice(7).trim();
+
+            const {
+                data: { user },
+                error: erroAuth,
+            } = await supabase.auth.getUser(token);
+
+            if (erroAuth || !user) {
+                return res.status(401).json({
+                    erro: 'Sessão inválida ou expirada.',
+                });
+            }
+
+            const {
+                data: cliente,
+                error: erroCliente,
+            } = await supabase
+                .from('clientes')
+                .select('id')
+                .eq('auth_user_id', user.id)
+                .maybeSingle();
+
+            if (erroCliente) {
+                console.error('Erro ao consultar perfil do cliente:', erroCliente);
+
+                return res.status(500).json({
+                    erro: 'Não foi possível identificar seu perfil.',
+                });
+            }
+
+            if (!cliente) {
+                return res.status(404).json({
+                    erro: 'Perfil de cliente não encontrado.',
+                });
+            }
+
+            const { error: erroAtualizacaoWhatsapp } = await supabase
+                .from('clientes')
+                .update({ whatsapp: whatsappLimpo })
+                .eq('id', cliente.id);
+
+            if (erroAtualizacaoWhatsapp) {
+                console.error(
+                    'Erro ao atualizar WhatsApp do perfil do cliente:',
+                    erroAtualizacaoWhatsapp
+                );
+
+                return res.status(500).json({
+                    erro: 'Não foi possível atualizar o WhatsApp do seu perfil.',
+                });
+            }
+
+            clienteId = cliente.id;
+        }
+
         const agendamento = await criarAgendamento({
             nome: nomeLimpo,
             whatsapp: whatsappLimpo,
@@ -895,14 +891,13 @@ router.post('/agendamentos', upload.array('imagens', 5), upload.validarConteudo,
             data,
             horario,
             arquivos: req.files || [],
-            clienteId
+            clienteId,
         });
 
         return res.status(201).json({
             mensagem: 'Agendamento criado com sucesso.',
-            agendamento
+            agendamento,
         });
-
     } catch (error) {
         console.error(
             error.contexto || 'Erro inesperado ao criar agendamento:',
@@ -912,11 +907,34 @@ router.post('/agendamentos', upload.array('imagens', 5), upload.validarConteudo,
         return res.status(error.statusCode || 500).json({
             erro: error.statusCode
                 ? error.message
-                : 'Ocorreu um erro interno ao criar o agendamento.'
+                : 'Ocorreu um erro interno ao criar o agendamento.',
         });
     }
 });
 
+router.post('/ia/admin', requireAdmin, async (req, res) => {
+    const { pergunta, clienteId = null, modo = 'livre' } = req.body || {};
 
+    try {
+        const resultado = await responderIaAdministrativa({
+            pergunta,
+            clienteId,
+            modo,
+        });
+
+        return res.status(200).json(resultado);
+    } catch (error) {
+        console.error(
+            error.contexto || 'Erro na rota POST /ia/admin:',
+            error.originalError || error
+        );
+
+        return res.status(error.statusCode || 500).json({
+            erro: error.statusCode
+                ? error.message
+                : 'Não foi possível processar a solicitação da IA administrativa.',
+        });
+    }
+});
 
 module.exports = router;

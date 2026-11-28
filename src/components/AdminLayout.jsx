@@ -11,14 +11,18 @@ function AdminLayout({ children }) {
                 menuAberto ? 'menu-expandido' : 'menu-recolhido'
             }`}
         >
+            <a href="#conteudo-principal" className="admin-skip-link">
+                Pular para o conteúdo principal
+            </a>
+
             <AdminMenu
                 menuAberto={menuAberto}
                 setMenuAberto={setMenuAberto}
             />
 
-            <div className="admin-layout-content">
+            <main id="conteudo-principal" className="admin-layout-content">
                 {children}
-            </div>
+            </main>
         </div>
     );
 }

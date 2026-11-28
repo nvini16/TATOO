@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
     CalendarDays,
-    Image,
+    Image as ImageIcon,
     UserRound,
     CalendarClock,
     Clock3,
@@ -16,23 +16,11 @@ import { supabase } from '../lib/supabase';
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 const abas = [
-    {
-        id: 'inicio', nome: 'Inicio', Icone: LayoutDashboard
-    },
-
-    {
-        id: 'agenda', nome: 'Agenda', Icone: CalendarDays
-    },
-
-    {
-        id: 'referencias', nome: 'Referências', Icone: Image
-    },
-
-    {
-        id: 'perfil', nome: 'Perfil', Icone: UserRound
-    }
+    { id: 'inicio', nome: 'Inicio', Icone: LayoutDashboard },
+    { id: 'agenda', nome: 'Agenda', Icone: CalendarDays },
+    { id: 'referencias', nome: 'Referências', Icone: ImageIcon },
+    { id: 'perfil', nome: 'Perfil', Icone: UserRound }
 ];
-
 
 const STATUS_REFERENCIA_LABELS = {
     aguardando_sinal: 'Aguardando sinal',
@@ -134,6 +122,14 @@ function referenciaAtendeBusca(item, texto) {
         .every(termo => referenciaAtendeTermo(item, termo));
 }
 
+function formatarDataBr(data) {
+    if (!data) return 'Data não informada';
+    const partes = String(data).slice(0, 10).split('-');
+    if (partes.length !== 3) return 'Data não informada';
+    const [ano, mes, dia] = partes;
+    return `${dia}/${mes}/${ano}`;
+}
+
 function MarsaliUser() {
     const [perfil, setPerfil] = useState(null);
     const [carregando, setCarregando] = useState(true);
@@ -147,7 +143,6 @@ function MarsaliUser() {
     const [carregandoAgenda, setCarregandoAgenda] = useState(false);
     const [erroAgenda, setErroAgenda] = useState('');
     const [agendaCarregada, setAgendaCarregada] = useState(false);
-
     const [tentativaAgenda, setTentativaAgenda] = useState(0);
 
     const [referencias, setReferencias] = useState([]);
@@ -164,8 +159,9 @@ function MarsaliUser() {
     const [dataAtendimentoReferencia, setDataAtendimentoReferencia] = useState('');
     const [ordemReferencias, setOrdemReferencias] = useState('recentes');
 
-
     useEffect(() => {
+        let ativo = true;
+
         async function carregarPerfil() {
             try {
                 const {
@@ -176,12 +172,15 @@ function MarsaliUser() {
                 if (erroSessao) throw erroSessao;
 
                 if (!session?.access_token) {
-                    setErro('Você precisa entrar na sua conta para aceder a esta área.');
+                    if (ativo) {
+                        setErro('Você precisa entrar na sua conta para aceder a esta área.');
+                    }
                     return;
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/cliente/perfil`, {
+                    `${API_URL}/api/cliente/perfil`,
+                    {
                         headers: {
                             Authorization: `Bearer ${session.access_token}`
                         }
@@ -196,19 +195,29 @@ function MarsaliUser() {
                     );
                 }
 
-                setPerfil(resultado.cliente);
-            } catch (erro) {
-                console.error('Erro ao carregar MarsaliUser:', erro);
+                if (ativo) {
+                    setPerfil(resultado.cliente || null);
+                }
+            } catch (erroCarga) {
+                console.error('Erro ao carregar MarsaliUser:', erroCarga);
 
-                setErro(
-                    erro.message || 'Ocorreu um erro ao carregar sua conta.'
-                );
+                if (ativo) {
+                    setErro(
+                        erroCarga.message || 'Ocorreu um erro ao carregar sua conta.'
+                    );
+                }
             } finally {
-                setCarregando(false);
+                if (ativo) {
+                    setCarregando(false);
+                }
             }
         }
 
-        carregarPerfil();
+        void carregarPerfil();
+
+        return () => {
+            ativo = false;
+        };
     }, []);
 
     useEffect(() => {
@@ -233,7 +242,8 @@ function MarsaliUser() {
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/cliente/agendamentos`, {
+                    `${API_URL}/api/cliente/agendamentos`,
+                    {
                         headers: {
                             Authorization: `Bearer ${session.access_token}`
                         }
@@ -249,16 +259,15 @@ function MarsaliUser() {
                 }
 
                 if (ativo) {
-                    setAgendamentos(resultado.agendamentos || []);
-
+                    setAgendamentos(Array.isArray(resultado.agendamentos) ? resultado.agendamentos : []);
                     setAgendaCarregada(true);
                 }
-            } catch (erro) {
-                console.error('Erro ao carregar agenda:', erro);
+            } catch (erroCargaAgenda) {
+                console.error('Erro ao carregar agenda:', erroCargaAgenda);
 
                 if (ativo) {
                     setErroAgenda(
-                        erro.message || 'Ocorreu um arro ao consultar sua agenda.'
+                        erroCargaAgenda.message || 'Ocorreu um erro ao consultar sua agenda.'
                     );
                 }
             } finally {
@@ -268,7 +277,7 @@ function MarsaliUser() {
             }
         }
 
-        carregarAgenda();
+        void carregarAgenda();
 
         return () => {
             ativo = false;
@@ -297,7 +306,8 @@ function MarsaliUser() {
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/cliente/referencias`, {
+                    `${API_URL}/api/cliente/referencias`,
+                    {
                         headers: {
                             Authorization: `Bearer ${session.access_token}`
                         }
@@ -313,15 +323,15 @@ function MarsaliUser() {
                 }
 
                 if (ativo) {
-                    setReferencias(resultado.referencias || []);
+                    setReferencias(Array.isArray(resultado.referencias) ? resultado.referencias : []);
                     setReferenciasCarregadas(true);
                 }
-            } catch (erro) {
-                console.error('Erro ao carregar referências:', erro);
+            } catch (erroCargaRef) {
+                console.error('Erro ao carregar referências:', erroCargaRef);
 
                 if (ativo) {
                     setErroReferencias(
-                        erro.message || 'Ocorreu um erro ao carregar suas imagens.'
+                        erroCargaRef.message || 'Ocorreu um erro ao carregar suas imagens.'
                     );
                 }
             } finally {
@@ -331,12 +341,25 @@ function MarsaliUser() {
             }
         }
 
-        carregarReferencias();
+        void carregarReferencias();
 
         return () => {
             ativo = false;
         };
     }, [abaAtiva, referenciasCarregadas, tentativasReferencias]);
+
+    useEffect(() => {
+        if (!referenciaSelecionada) return;
+
+        function aoPressionarTecla(evento) {
+            if (evento.key === 'Escape') {
+                setReferenciaSelecionada(null);
+            }
+        }
+
+        window.addEventListener('keydown', aoPressionarTecla);
+        return () => window.removeEventListener('keydown', aoPressionarTecla);
+    }, [referenciaSelecionada]);
 
     const estilosReferencia = useMemo(() => [...new Set(
         referencias.map(item => item.estilo).filter(Boolean)
@@ -397,7 +420,7 @@ function MarsaliUser() {
     if (carregando) {
         return (
             <main className="marsali-user-page">
-                <p>Carregando seu estúdio...</p>
+                <p role="status">Carregando seu estúdio...</p>
             </main>
         );
     }
@@ -424,7 +447,7 @@ function MarsaliUser() {
         );
     }
 
-    const primeiroNome = perfil.nome?.trim().split('')[0] || 'Cliente';
+    const primeiroNome = perfil.nome?.trim().split(/\s+/)[0] || 'Cliente';
 
     const iniciais = perfil.nome
         ?.trim()
@@ -434,7 +457,6 @@ function MarsaliUser() {
         .join('')
         .toUpperCase() || 'C';
 
-
     async function sairDaConta() {
         setSaindo(true);
         setErroSaida('');
@@ -443,8 +465,8 @@ function MarsaliUser() {
             const { error } = await supabase.auth.signOut({ scope: 'local' });
             if (error) throw error;
             navigate('/', { replace: true });
-        } catch (erro) {
-            console.error('Erro ao sair da conta:', erro);
+        } catch (erroSaidaConta) {
+            console.error('Erro ao sair da conta:', erroSaidaConta);
             setErroSaida('Não foi possível encerrar sua sessão. Tente novamente.');
             setSaindo(false);
         }
@@ -483,27 +505,9 @@ function MarsaliUser() {
                     item => !statusAtivos.includes(item.status)
                 );
 
-                const nomesStatus = {
-                    aguardando_sinal: 'Aguardando sinal',
-                    sinal_pago: 'Sinal pago',
-                    aguardando_confirmacao: 'Aguardando confirmação',
-                    confirmado: 'Confirmado',
-                    concluido: 'Concluído',
-                    cancelado: 'Cancelado',
-                    faltou: 'Não compareceu'
-                };
-
-                function formatarData(data) {
-                    if (!data) return 'Data não informada';
-
-                    const [ano, mes, dia] = data.split('-');
-
-                    return `${dia}/${mes}/${ano}`;
-                }
-
                 function renderizarAgendamento(item) {
                     return (
-                        <article 
+                        <article
                             className="mu-profile-card"
                             key={item.id}
                         >
@@ -519,8 +523,7 @@ function MarsaliUser() {
 
                             <div className="mu-profile-field">
                                 <span>Data</span>
-
-                                <strong>{formatarData(item.data)}</strong>
+                                <strong>{formatarDataBr(item.data)}</strong>
                             </div>
 
                             <div className="mu-profile-field">
@@ -530,17 +533,17 @@ function MarsaliUser() {
 
                             <div className="mu-profile-field">
                                 <span>Status</span>
-                                <strong>{nomesStatus[item.status] || 'Status desconhecido'}</strong>
+                                <strong>{STATUS_REFERENCIA_LABELS[item.status] || 'Status desconhecido'}</strong>
                             </div>
                         </article>
                     );
                 }
+
                 return (
                     <section className="mu-section">
                         <div className="mu-section-heading">
                             <div>
                                 <span className="mu-eyebrow">SEU ATENDIMENTO</span>
-                                
                                 <h2>Minha agenda</h2>
                             </div>
 
@@ -548,7 +551,7 @@ function MarsaliUser() {
                         </div>
 
                         {carregandoAgenda && (
-                            <p>Carregando seus agendamentos...</p>
+                            <p role="status">Carregando seus agendamentos...</p>
                         )}
 
                         {erroAgenda && (
@@ -567,8 +570,10 @@ function MarsaliUser() {
                         {!carregandoAgenda && !erroAgenda && agendaCarregada && (
                             <>
                                 <h3>Próximos atendimentos</h3>
-                                
-                                {proximosAtendimentos.length > 0 ? (proximosAtendimentos.map(renderizarAgendamento)) : (
+
+                                {proximosAtendimentos.length > 0 ? (
+                                    proximosAtendimentos.map(renderizarAgendamento)
+                                ) : (
                                     <div className="mu-empty-state">
                                         <CalendarClock />
                                         <p>Você não possuí próximos agendamentos.</p>
@@ -577,7 +582,9 @@ function MarsaliUser() {
 
                                 <h3>Histórico</h3>
 
-                                {historico.length > 0 ? (historico.map(renderizarAgendamento)) : (
+                                {historico.length > 0 ? (
+                                    historico.map(renderizarAgendamento)
+                                ) : (
                                     <div className="mu-empty-state">
                                         <Clock3 />
                                         <p>Seus atendimentos anteriores aparecerão aqui.</p>
@@ -589,384 +596,400 @@ function MarsaliUser() {
                 );
             }
 
-                case 'referencias':
-    return (
-        <section className="mu-section">
-            <div className="mu-section-heading">
-                <div>
-                    <span className="mu-eyebrow">SUA COLEÇÃO</span>
-                    <h2>Minhas referências</h2>
-                </div>
-
-                <Image />
-            </div>
-
-            {carregandoReferencias && (
-                <p>Carregando suas referências...</p>
-            )}
-
-            {erroReferencias && (
-                <div role="alert">
-                    <p>{erroReferencias}</p>
-
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setReferenciasCarregadas(false);
-                            setTentativasReferencias(atual => atual + 1);
-                        }}
-                    >
-                        Tentar novamente
-                    </button>
-                </div>
-            )}
-
-            {!carregandoReferencias &&
-                !erroReferencias &&
-                referenciasCarregadas && (
-                    <>
-                        <div className="mu-reference-filters">
-                            <label className="mu-reference-search">
-                                <span>Buscar referências</span>
-                                <input
-                                    type="search"
-                                    value={buscaReferencias}
-                                    onChange={evento => setBuscaReferencias(evento.target.value)}
-                                    placeholder="Ex.: dragão/old school/confirmado"
-                                />
-                            </label>
-
-                            <div className="mu-reference-filter-grid">
-                                <label>
-                                    <span>Estilo</span>
-                                    <select
-                                        value={estiloReferencia}
-                                        onChange={evento => setEstiloReferencia(evento.target.value)}
-                                    >
-                                        <option value="">Todos os estilos</option>
-                                        {estilosReferencia.map(estilo => (
-                                            <option key={estilo} value={estilo}>{estilo}</option>
-                                        ))}
-                                    </select>
-                                </label>
-
-                                <label>
-                                    <span>Status</span>
-                                    <select
-                                        value={statusReferencia}
-                                        onChange={evento => setStatusReferencia(evento.target.value)}
-                                    >
-                                        <option value="">Todos os status</option>
-                                        {statusReferenciaDisponiveis.map(status => (
-                                            <option key={status} value={status}>
-                                                {STATUS_REFERENCIA_LABELS[status] || status}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
-
-                                <fieldset className="mu-reference-period">
-                                    <legend>Período de envio</legend>
-                                    <label>
-                                        <span>De</span>
-                                        <input
-                                            type="date"
-                                            value={envioInicio}
-                                            max={envioFim || undefined}
-                                            onChange={evento => setEnvioInicio(evento.target.value)}
-                                        />
-                                    </label>
-                                    <label>
-                                        <span>Até</span>
-                                        <input
-                                            type="date"
-                                            value={envioFim}
-                                            min={envioInicio || undefined}
-                                            onChange={evento => setEnvioFim(evento.target.value)}
-                                        />
-                                    </label>
-                                </fieldset>
-
-                                <label>
-                                    <span>Data do atendimento</span>
-                                    <input
-                                        type="date"
-                                        value={dataAtendimentoReferencia}
-                                        onChange={evento => setDataAtendimentoReferencia(evento.target.value)}
-                                    />
-                                </label>
+            case 'referencias':
+                return (
+                    <section className="mu-section">
+                        <div className="mu-section-heading">
+                            <div>
+                                <span className="mu-eyebrow">SUA COLEÇÃO</span>
+                                <h2>Minhas referências</h2>
                             </div>
 
-                            <div className="mu-reference-filter-actions">
-                                <label>
-                                    <span>Ordenar por envio</span>
-                                    <select
-                                        value={ordemReferencias}
-                                        onChange={evento => setOrdemReferencias(evento.target.value)}
-                                    >
-                                        <option value="recentes">Mais recentes primeiro</option>
-                                        <option value="antigas">Mais antigas primeiro</option>
-                                    </select>
-                                </label>
+                            <ImageIcon />
+                        </div>
+
+                        {carregandoReferencias && (
+                            <p role="status">Carregando suas referências...</p>
+                        )}
+
+                        {erroReferencias && (
+                            <div role="alert">
+                                <p>{erroReferencias}</p>
 
                                 <button
                                     type="button"
-                                    onClick={limparFiltrosReferencias}
-                                    disabled={
-                                        !buscaReferencias &&
-                                        !estiloReferencia &&
-                                        !statusReferencia &&
-                                        !envioInicio &&
-                                        !envioFim &&
-                                        !dataAtendimentoReferencia &&
-                                        ordemReferencias === 'recentes'
-                                    }
+                                    onClick={() => {
+                                        setReferenciasCarregadas(false);
+                                        setTentativasReferencias(atual => atual + 1);
+                                    }}
                                 >
-                                    Limpar filtros
+                                    Tentar novamente
                                 </button>
                             </div>
-                        </div>
+                        )}
 
-                        {referencias.length > 0 ? (
-                            referenciasFiltradas.length > 0 ? (
+                        {!carregandoReferencias &&
+                            !erroReferencias &&
+                            referenciasCarregadas && (
                                 <>
-                                    <p className="mu-reference-count" aria-live="polite">
-                                        {referenciasFiltradas.length === 1
-                                            ? '1 referência encontrada'
-                                            : `${referenciasFiltradas.length} referências encontradas`}
-                                    </p>
-                                    <div className="mu-reference-grid">
-                                        {referenciasFiltradas.map(item => (
+                                    <div className="mu-reference-filters">
+                                        <label className="mu-reference-search">
+                                            <span>Buscar referências</span>
+                                            <input
+                                                type="search"
+                                                value={buscaReferencias}
+                                                onChange={evento => setBuscaReferencias(evento.target.value)}
+                                                placeholder="Ex.: dragão/old school/confirmado"
+                                            />
+                                        </label>
+
+                                        <div className="mu-reference-filter-grid">
+                                            <label>
+                                                <span>Estilo</span>
+                                                <select
+                                                    value={estiloReferencia}
+                                                    onChange={evento => setEstiloReferencia(evento.target.value)}
+                                                >
+                                                    <option value="">Todos os estilos</option>
+                                                    {estilosReferencia.map(estilo => (
+                                                        <option key={estilo} value={estilo}>{estilo}</option>
+                                                    ))}
+                                                </select>
+                                            </label>
+
+                                            <label>
+                                                <span>Status</span>
+                                                <select
+                                                    value={statusReferencia}
+                                                    onChange={evento => setStatusReferencia(evento.target.value)}
+                                                >
+                                                    <option value="">Todos os status</option>
+                                                    {statusReferenciaDisponiveis.map(status => (
+                                                        <option key={status} value={status}>
+                                                            {STATUS_REFERENCIA_LABELS[status] || status}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </label>
+
+                                            <fieldset className="mu-reference-period">
+                                                <legend>Período de envio</legend>
+                                                <label>
+                                                    <span>De</span>
+                                                    <input
+                                                        type="date"
+                                                        value={envioInicio}
+                                                        max={envioFim || undefined}
+                                                        onChange={evento => setEnvioInicio(evento.target.value)}
+                                                    />
+                                                </label>
+                                                <label>
+                                                    <span>Até</span>
+                                                    <input
+                                                        type="date"
+                                                        value={envioFim}
+                                                        min={envioInicio || undefined}
+                                                        onChange={evento => setEnvioFim(evento.target.value)}
+                                                    />
+                                                </label>
+                                            </fieldset>
+
+                                            <label>
+                                                <span>Data do atendimento</span>
+                                                <input
+                                                    type="date"
+                                                    value={dataAtendimentoReferencia}
+                                                    onChange={evento => setDataAtendimentoReferencia(evento.target.value)}
+                                                />
+                                            </label>
+                                        </div>
+
+                                        <div className="mu-reference-filter-actions">
+                                            <label>
+                                                <span>Ordenar por envio</span>
+                                                <select
+                                                    value={ordemReferencias}
+                                                    onChange={evento => setOrdemReferencias(evento.target.value)}
+                                                >
+                                                    <option value="recentes">Mais recentes primeiro</option>
+                                                    <option value="antigas">Mais antigas primeiro</option>
+                                                </select>
+                                            </label>
+
                                             <button
                                                 type="button"
-                                                className="mu-reference-item"
-                                                key={item.id}
-                                                onClick={() => setReferenciaSelecionada(item)}
-                                                aria-label={`Visualizar referência: ${item.arte || 'Imagem'}`}
+                                                onClick={limparFiltrosReferencias}
+                                                disabled={
+                                                    !buscaReferencias &&
+                                                    !estiloReferencia &&
+                                                    !statusReferencia &&
+                                                    !envioInicio &&
+                                                    !envioFim &&
+                                                    !dataAtendimentoReferencia &&
+                                                    ordemReferencias === 'recentes'
+                                                }
                                             >
-                                                <img
-                                                    src={item.url}
-                                                    alt={item.arte || 'Imagem de referência'}
-                                                    loading="lazy"
-                                                />
+                                                Limpar filtros
                                             </button>
-                                        ))}
-                                    </div>
-                                </>
-                            ) : (
-                                <div className="mu-reference-no-results" role="status">
-                                    Nenhuma referência corresponde aos critérios informados.
-                                </div>
-                            )
-                        ) : (
-                            <div className="mu-empty-state">
-                                <Image />
-                                <h3>Suas imagens</h3>
-                                <p>
-                                    Suas imagens de referência aparecerão aqui
-                                    quando você realizar um agendamento com anexos.
-                                </p>
-                            </div>
-                        )}
-                    </>
-                )}
-
-            {referenciaSelecionada && (
-                <div className="mu-reference-overlay">
-                    <section
-                        className="mu-reference-viewer"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Detalhes da referência"
-                    >
-                        <button
-                            type="button"
-                            className="mu-reference-close"
-                            onClick={() => setReferenciaSelecionada(null)}
-                            aria-label="Fechar visualização"
-                        >
-                            ×
-                        </button>
-
-                        <img
-                            src={referenciaSelecionada.url}
-                            alt={referenciaSelecionada.arte || 'Imagem de referência'}
-                        />
-
-                        <div className="mu-reference-details">
-                            <h3>
-                                {referenciaSelecionada.arte || 'Sem título'}
-                            </h3>
-
-                            <p>
-                                <strong>Enviada em:</strong>{' '}
-                                {referenciaSelecionada.criado_em
-                                    ? new Date(referenciaSelecionada.criado_em)
-                                        .toLocaleString('pt-BR')
-                                    : 'Não informado'}
-                            </p>
-
-                            <p>
-                                <strong>Estilo:</strong>{' '}
-                                {referenciaSelecionada.estilo || 'Não informado'}
-                            </p>
-
-                            <p>
-                                <strong>Data do atendimento:</strong>{' '}
-                                {referenciaSelecionada.data
-                                    ? referenciaSelecionada.data.split('-').reverse().join('/')
-                                    : 'Não informado'}
-                            </p>
-
-                            <p>
-                                <strong>Horário:</strong>{' '}
-                                {referenciaSelecionada.horario?.slice(0, 5) || 'Não informado'}
-                            </p>
-
-                            <p>
-                                <strong>Status:</strong>{' '}
-                                {({
-                                    aguardando_sinal: 'Aguardando sinal',
-                                    sinal_pago: 'Sinal pago',
-                                    aguardando_confirmacao: 'Aguardando confirmação',
-                                    confirmado: 'Confirmado',
-                                    concluido: 'Concluído',
-                                    cancelado: 'Cancelado',
-                                    faltou: 'Não compareceu'
-                                })[referenciaSelecionada.status] || 'Não informado'}
-                            </p>
-                        </div>
-                    </section>
-                </div>
-            )}
-        </section>
-    );
-
-
-
-                    case 'perfil':
-                        return (
-                            <section className="mu-section">
-                                <div className="mu-section-heading">
-                                    <div>
-                                        <span className="mu-eyebrow">SUA CONTA</span>
-                                        <h2>Seus dados</h2>
+                                        </div>
                                     </div>
 
-                                    <Settings />
-                                </div>
-
-                                <div className="mu-profile-card">
-                                    <div className="mu-profile-field">
-                                        <span>Nome</span>
-                                        <strong>{perfil.nome}</strong>
-                                    </div>
-
-                                    <div className="mu-profile-field">
-                                        <span>WhatsApp</span>
-                                        <strong>{perfil.whatsapp || 'Não informado'}</strong>
-                                    </div>
-
-                                    {erroSaida && (
-                                        <p className="mu-logout-error" role="alert">{erroSaida}</p>
+                                    {referencias.length > 0 ? (
+                                        referenciasFiltradas.length > 0 ? (
+                                            <>
+                                                <p className="mu-reference-count" aria-live="polite">
+                                                    {referenciasFiltradas.length === 1
+                                                        ? '1 referência encontrada'
+                                                        : `${referenciasFiltradas.length} referências encontradas`}
+                                                </p>
+                                                <div className="mu-reference-grid">
+                                                    {referenciasFiltradas.map(item => (
+                                                        <button
+                                                            type="button"
+                                                            className="mu-reference-item"
+                                                            key={item.id}
+                                                            onClick={() => setReferenciaSelecionada(item)}
+                                                            aria-label={`Visualizar referência: ${item.arte || 'Imagem'}`}
+                                                        >
+                                                            <img
+                                                                src={item.url}
+                                                                alt={item.arte || 'Imagem de referência'}
+                                                                loading="lazy"
+                                                            />
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <div className="mu-reference-no-results" role="status">
+                                                Nenhuma referência corresponde aos critérios informados.
+                                            </div>
+                                        )
+                                    ) : (
+                                        <div className="mu-empty-state">
+                                            <ImageIcon />
+                                            <h3>Suas imagens</h3>
+                                            <p>
+                                                Suas imagens de referência aparecerão aqui
+                                                quando você realizar um agendamento com anexos.
+                                            </p>
+                                        </div>
                                     )}
+                                </>
+                            )}
 
+                        {referenciaSelecionada && (
+                            <div
+                                className="mu-reference-overlay"
+                                onClick={(evento) => {
+                                    if (evento.target === evento.currentTarget) {
+                                        setReferenciaSelecionada(null);
+                                    }
+                                }}
+                            >
+                                <section
+                                    className="mu-reference-viewer"
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-label="Detalhes da referência"
+                                >
                                     <button
                                         type="button"
-                                        className="mu-logout-button"
-                                        onClick={sairDaConta}
-                                        disabled={saindo}
+                                        className="mu-reference-close"
+                                        onClick={() => setReferenciaSelecionada(null)}
+                                        aria-label="Fechar visualização"
                                     >
-                                        {saindo ? 'Saindo...' : 'Sair da conta'}
-                                    </button>
-                                </div>
-                            </section>
-                        );
-
-                        default: 
-                        return (
-                            <section className="mu-section">
-                                <div className="mu-welcome">
-                                    <span className="mu-eyebrow">ÁREA DO CLIENTE</span>
-
-                                    <h2>Olá, {primeiroNome}!</h2>
-                                    <p>
-                                        Acompanhe seus atendimentos e organize suas referências em um só lugar.
-                                    </p>
-                                </div>
-
-                                <div className="mu-dashboard-grid">
-                                    <button className="mu-dashboard-card" onClick={() => abrirAba('agenda')}>
-                                        <span className="mu-card-icon">
-                                            <CalendarDays />
-                                        </span>
-
-                                        <span className="mu-card-title">
-                                            Minha agenda
-                                        </span>
-
-                                        <span className="mu-card-description">
-                                            Consulte seus atendimentos
-                                        </span>
-
-                                        <ChevronRight className="mu-card-arrow" />
+                                        ×
                                     </button>
 
-                                    <button className="mu-dashboard-card" onClick={() => abrirAba('agenda')}>
-                                        <span className="mu-card-icon">
-                                            <Clock3 />
-                                        </span>
+                                    <img
+                                        src={referenciaSelecionada.url}
+                                        alt={referenciaSelecionada.arte || 'Imagem de referência'}
+                                    />
 
-                                        <span className="mu-card-title">
-                                            Próximo atendimento
-                                        </span>
+                                    <div className="mu-reference-details">
+                                        <h3>
+                                            {referenciaSelecionada.arte || 'Sem título'}
+                                        </h3>
 
-                                        <span className="mu-card-description">
-                                            Acompanhe seu próximo orário
-                                        </span>
+                                        <p>
+                                            <strong>Enviada em:</strong>{' '}
+                                            {referenciaSelecionada.criado_em
+                                                ? new Date(referenciaSelecionada.criado_em)
+                                                    .toLocaleString('pt-BR')
+                                                : 'Não informado'}
+                                        </p>
 
-                                        <ChevronRight className="mu-card-arrow" />
-                                    </button>
+                                        <p>
+                                            <strong>Estilo:</strong>{' '}
+                                            {referenciaSelecionada.estilo || 'Não informado'}
+                                        </p>
 
-                                    <button className="mu-dashboard-card" onClick={() => abrirAba('referencias')}>
-                                        <span className="mu-card-icon">
-                                            <Image />
-                                        </span>
+                                        <p>
+                                            <strong>Data do atendimento:</strong>{' '}
+                                            {referenciaSelecionada.data
+                                                ? formatarDataBr(referenciaSelecionada.data)
+                                                : 'Não informado'}
+                                        </p>
 
-                                        <span className="mu-card-title">
-                                            Referências
-                                        </span>
+                                        <p>
+                                            <strong>Horário:</strong>{' '}
+                                            {referenciaSelecionada.horario?.slice(0, 5) || 'Não informado'}
+                                        </p>
 
-                                        <span className="mu-card-description">
-                                            Suas imagens e inspirações
-                                        </span>
-                                        <ChevronRight className="mu-card-arrow"/>
-                                    </button>
+                                        <p>
+                                            <strong>Status:</strong>{' '}
+                                            {STATUS_REFERENCIA_LABELS[referenciaSelecionada.status] || 'Não informado'}
+                                        </p>
+                                    </div>
+                                </section>
+                            </div>
+                        )}
+                    </section>
+                );
 
-                                    <button className="mu-dashboard-card" onClick={() => abrirAba('perfil')}>
-                                        <span className="mu-card-icon">
-                                            <UserRound />
-                                        </span>
+            case 'perfil':
+                return (
+                    <section className="mu-section">
+                        <div className="mu-section-heading">
+                            <div>
+                                <span className="mu-eyebrow">SUA CONTA</span>
+                                <h2>Seus dados</h2>
+                            </div>
 
-                                        <span className="mu-card-title">Meu perfil</span>
-                                    </button>
+                            <Settings />
+                        </div>
 
-                                    <span className="mu-card-description">
-                                        Consulte seus dados pessoais
-                                        </span>
-                                    <ChevronRight className="mu-card-arrow" />
-                                </div>
-                            </section>
-                        );
+                        <div className="mu-profile-card">
+                            <div className="mu-profile-field">
+                                <span>Nome</span>
+                                <strong>{perfil.nome}</strong>
+                            </div>
+
+                            <div className="mu-profile-field">
+                                <span>WhatsApp</span>
+                                <strong>{perfil.whatsapp || 'Não informado'}</strong>
+                            </div>
+
+                            {erroSaida && (
+                                <p className="mu-logout-error" role="alert">{erroSaida}</p>
+                            )}
+
+                            <button
+                                type="button"
+                                className="mu-logout-button"
+                                onClick={sairDaConta}
+                                disabled={saindo}
+                            >
+                                {saindo ? 'Saindo...' : 'Sair da conta'}
+                            </button>
+                        </div>
+                    </section>
+                );
+
+            default:
+                return (
+                    <section className="mu-section">
+                        <div className="mu-welcome">
+                            <span className="mu-eyebrow">ÁREA DO CLIENTE</span>
+
+                            <h2>Olá, {primeiroNome}!</h2>
+                            <p>
+                                Acompanhe seus atendimentos e organize suas referências em um só lugar.
+                            </p>
+                        </div>
+
+                        <div className="mu-dashboard-grid">
+                            <button
+                                type="button"
+                                className="mu-dashboard-card"
+                                onClick={() => abrirAba('agenda')}
+                            >
+                                <span className="mu-card-icon">
+                                    <CalendarDays />
+                                </span>
+
+                                <span className="mu-card-title">
+                                    Minha agenda
+                                </span>
+
+                                <span className="mu-card-description">
+                                    Consulte seus atendimentos
+                                </span>
+
+                                <ChevronRight className="mu-card-arrow" />
+                            </button>
+
+                            <button
+                                type="button"
+                                className="mu-dashboard-card"
+                                onClick={() => abrirAba('agenda')}
+                            >
+                                <span className="mu-card-icon">
+                                    <Clock3 />
+                                </span>
+
+                                <span className="mu-card-title">
+                                    Próximo atendimento
+                                </span>
+
+                                <span className="mu-card-description">
+                                    Acompanhe seu próximo horário
+                                </span>
+
+                                <ChevronRight className="mu-card-arrow" />
+                            </button>
+
+                            <button
+                                type="button"
+                                className="mu-dashboard-card"
+                                onClick={() => abrirAba('referencias')}
+                            >
+                                <span className="mu-card-icon">
+                                    <ImageIcon />
+                                </span>
+
+                                <span className="mu-card-title">
+                                    Referências
+                                </span>
+
+                                <span className="mu-card-description">
+                                    Suas imagens e inspirações
+                                </span>
+
+                                <ChevronRight className="mu-card-arrow" />
+                            </button>
+
+                            <button
+                                type="button"
+                                className="mu-dashboard-card"
+                                onClick={() => abrirAba('perfil')}
+                            >
+                                <span className="mu-card-icon">
+                                    <UserRound />
+                                </span>
+
+                                <span className="mu-card-title">
+                                    Meu perfil
+                                </span>
+
+                                <span className="mu-card-description">
+                                    Consulte seus dados pessoais
+                                </span>
+
+                                <ChevronRight className="mu-card-arrow" />
+                            </button>
+                        </div>
+                    </section>
+                );
         }
     }
 
     return (
-        <>
         <main className="marsali-user-page">
             <header className="mu-header">
-                    <div className="mu-header-content">
-                    <div className="mu-avatar" aria-label={`Avatar de ${perfil.nome}`}>
+                <div className="mu-header-content">
+                    <div className="mu-avatar" aria-hidden="true">
                         {iniciais}
                     </div>
 
@@ -978,20 +1001,19 @@ function MarsaliUser() {
                 </div>
 
                 <div className="mu-header-link">
-                    <Link to="/">Iníco</Link>
+                    <Link to="/">Início</Link>
                 </div>
-
             </header>
 
             <div className="mu-container">
                 <nav className="mu-tabs" aria-label="Sessão da área do cliente">
-                    {abas.map(({ id, nome, Icone}) => (
+                    {abas.map(({ id, nome, Icone }) => (
                         <button
                             key={id}
                             type="button"
                             className={`mu-tab ${abaAtiva === id ? 'active' : ''}`}
                             onClick={() => abrirAba(id)}
-                            aria-pressed={abaAtiva === id}
+                            aria-current={abaAtiva === id ? 'page' : undefined}
                         >
                             <Icone />
 
@@ -1000,20 +1022,17 @@ function MarsaliUser() {
                     ))}
                 </nav>
 
-                <div 
+                <div
                     className="mu-content"
                     key={abaAtiva}
                 >
                     {renderizarConteudo()}
                 </div>
 
-                <footer className="mu-footer">
-                </footer>
+                <footer className="mu-footer" />
             </div>
         </main>
-        </>
     );
 }
-
 
 export default MarsaliUser;

@@ -1,13 +1,13 @@
 .calendario-agendamento {
     width: 100%;
     max-width: 420px;
+    margin-bottom: 30px;
     padding: 24px;
-    border: 1px solid var(--marsali-tatoo-color-gold);
-    border-radius: 16px;
-    background-color: #ffffff26;
     box-sizing: border-box;
     color: var(--marsali-tatoo-color-gold);
-    margin-bottom: 30px;
+    background-color: #ffffff26;
+    border: 1px solid var(--marsali-tatoo-color-gold);
+    border-radius: 16px;
 }
 
 .calendario-agendamento .rdp-root {
@@ -37,26 +37,34 @@
     color: var(--marsali-tatoo-color-gold);
     border: 1px solid transparent;
     border-radius: 8px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .calendario-agendamento .rdp-button_previous:hover,
 .calendario-agendamento .rdp-button_next:hover {
-    border-color: var(--marsali-tatoo-color-white);
     width: 36px;
     height: 36px;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    border-color: var(--marsali-tatoo-color-white);
 }
 
-/* Dias  */
+.calendario-agendamento .rdp-button_previous:focus-visible,
+.calendario-agendamento .rdp-button_next:focus-visible,
+.calendario-agendamento .rdp-day_button:focus-visible,
+.calendario-agendamento .calendario-tentar-novamente:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
+}
+
+/* Dias */
 .calendario-agendamento .rdp-day_button {
     color: var(--marsali-tatoo-color-white);
     border-radius: 8px;
 }
 
 .calendario-agendamento .rdp-selected .rdp-day_button {
-    background: var(--marsali-tatoo-color-gold);
     color: var(--marsali-tatoo-color-black);
     font-weight: 700;
+    background: var(--marsali-tatoo-color-gold);
     transition: color 0.5s ease, background-color 0.5s ease;
 }
 
@@ -65,13 +73,18 @@
 }
 
 .calendario-agendamento .rdp-disabled .rdp-day_button {
-    color: rgb(255, 255, 255);
+    color: rgb(255 255 255 / 45%);
     cursor: not-allowed;
 }
 
 @media (max-width: 480px) {
     .calendario-agendamento {
         padding: 16px;
+    }
+
+    .calendario-agendamento .rdp-root {
+        --rdp-day_button-width: 36px;
+        --rdp-day_button-height: 36px;
     }
 
     .calendario-agendamento .rdp-day_button {
@@ -106,12 +119,12 @@
 .calendario-agendamento .calendario-erro {
     margin-bottom: 16px;
     padding: 12px;
-    border: 1px solid #d66a6a;
-    border-radius: 8px;
     color: var(--marsali-tatoo-color-white);
-    background: rgb(143 48 48 / 18%);
     font-size: 14px;
     line-height: 1.5;
+    background: rgb(143 48 48 / 18%);
+    border: 1px solid #d66a6a;
+    border-radius: 8px;
 }
 
 .calendario-agendamento .calendario-erro p {
@@ -120,11 +133,12 @@
 
 .calendario-agendamento .calendario-tentar-novamente {
     padding: 8px 12px;
-    border: 1px solid var(--marsali-tatoo-color-gold);
-    border-radius: 6px;
     color: var(--marsali-tatoo-color-gold);
     background: transparent;
+    border: 1px solid var(--marsali-tatoo-color-gold);
+    border-radius: 6px;
     cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .calendario-agendamento .calendario-tentar-novamente:hover {
@@ -149,12 +163,12 @@
 
 .calendario-agendamento .calendario-legenda-marcador {
     display: inline-block;
+    flex: 0 0 12px;
     width: 12px;
     height: 12px;
-    flex: 0 0 12px;
+    box-sizing: border-box;
     border: 1px solid var(--marsali-tatoo-color-gold);
     border-radius: 3px;
-    box-sizing: border-box;
 }
 
 .calendario-agendamento .calendario-legenda-marcador.ocupado {
@@ -170,3 +184,12 @@
     background: var(--marsali-tatoo-color-gold);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .calendario-agendamento,
+    .calendario-agendamento *,
+    .calendario-agendamento *::before,
+    .calendario-agendamento *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

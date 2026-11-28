@@ -1,0 +1,402 @@
+.ia-admin-painel {
+  margin: 28px 0;
+  padding: 24px;
+  background-color: var(--marsali-tatoo-color-dark-green);
+  color: var(--marsali-tatoo-color-white);
+  border: 1px solid var(--marsali-tatoo-color-transparent-gold);
+  border-radius: 12px;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ia-admin-painel:hover {
+  border-color: var(--marsali-tatoo-color-gold);
+}
+
+.ia-admin-painel ::selection {
+  background-color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-dark-green);
+}
+
+.ia-admin-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--marsali-tatoo-color-transparent-gold);
+}
+
+.ia-admin-cabecalho h2 {
+  margin: 0 0 6px;
+  color: var(--marsali-tatoo-color-gold);
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.ia-admin-subtitulo {
+  margin: 0;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.ia-admin-subtitulo strong {
+  color: var(--marsali-tatoo-color-gold);
+}
+
+.ia-admin-modo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--marsali-tatoo-color-gold);
+}
+
+.ia-admin-modo select {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--marsali-tatoo-color-gold);
+  background-color: rgba(0, 0, 0, 0.28);
+  color: var(--marsali-tatoo-color-white);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ia-admin-modo select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
+}
+
+.ia-admin-modo select option {
+  background-color: var(--marsali-tatoo-color-dark-green);
+  color: var(--marsali-tatoo-color-white);
+}
+
+.ia-admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ia-admin-form textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--marsali-tatoo-color-gold);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--marsali-tatoo-color-white);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+  caret-color: var(--marsali-tatoo-color-gold);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.ia-admin-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.ia-admin-form textarea:focus {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
+}
+
+.ia-admin-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ia-admin-acoes small {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.85rem;
+}
+
+.ia-admin-acoes button,
+.ia-admin-resposta-topo button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--marsali-tatoo-color-gold);
+  background-color: transparent;
+  color: var(--marsali-tatoo-color-gold);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.ia-admin-acoes button:hover:not(:disabled),
+.ia-admin-resposta-topo button:hover:not(:disabled) {
+  background-color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-dark-green);
+  transform: translateY(-1px);
+}
+
+.ia-admin-acoes button:disabled,
+.ia-admin-modo select:disabled,
+.ia-admin-form textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ia-admin-erro {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 107, 107, 0.55);
+  background-color: rgba(180, 35, 24, 0.22);
+  color: #ffd6d6;
+  font-size: 0.92rem;
+}
+
+.ia-admin-resposta {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 10px;
+  background-color: var(--marsali-tatoo-color-green);
+  border: 1px solid var(--marsali-tatoo-color-transparent-gold);
+}
+
+.ia-admin-resposta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--marsali-tatoo-color-transparent-gold);
+}
+
+.ia-admin-resposta-topo strong {
+  color: var(--marsali-tatoo-color-gold);
+  font-size: 1rem;
+}
+
+.ia-admin-resposta-topo button {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+
+.ia-admin-resposta-conteudo {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  font-size: 0.96rem;
+  color: var(--marsali-tatoo-color-white);
+  overflow-wrap: anywhere;
+}
+
+.ia-admin-meta {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+@media (max-width: 768px) {
+  .ia-admin-painel {
+    padding: 18px;
+    margin: 20px 0;
+  }
+
+  .ia-admin-cabecalho {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ia-admin-modo {
+    justify-content: space-between;
+  }
+
+  .ia-admin-acoes {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ia-admin-acoes button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-admin-painel,
+  .ia-admin-painel *,
+  .ia-admin-painel *::before,
+  .ia-admin-painel *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.ia-admin-page {
+  min-height: 100vh;
+  padding: 40px;
+  background-color: var(--marsali-tatoo-color-white);
+  color: var(--marsali-tatoo-color-dark-green);
+}
+
+.ia-admin-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--marsali-tatoo-color-gold);
+}
+
+.ia-admin-page-header h1 {
+  margin: 0 0 8px;
+  color: var(--marsali-tatoo-color-gold);
+  font-size: 2.2rem;
+}
+
+.ia-admin-page-header p {
+  margin: 0;
+  color: #555;
+  line-height: 1.5;
+}
+
+.ia-admin-seletor-cliente {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--marsali-tatoo-color-dark-green);
+}
+
+.ia-admin-seletor-cliente select {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--marsali-tatoo-color-gold);
+  background-color: var(--marsali-tatoo-color-dark-green);
+  color: var(--marsali-tatoo-color-white);
+  font-size: 0.92rem;
+}
+
+.ia-admin-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 100px;
+  z-index: 1050;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--marsali-tatoo-color-gold);
+  background-color: var(--marsali-tatoo-color-dark-green);
+  color: var(--marsali-tatoo-color-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.ia-admin-fab:hover {
+  background-color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-dark-green);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.ia-admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 24px 24px 96px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.ia-admin-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 14px;
+  background-color: var(--marsali-tatoo-color-dark-green);
+  border: 1px solid var(--marsali-tatoo-color-gold);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.ia-admin-modal .ia-admin-painel {
+  margin: 0;
+  padding: 8px;
+  border: none;
+}
+
+.ia-admin-modal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--marsali-tatoo-color-transparent-gold);
+}
+
+.ia-admin-abrir-pagina {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--marsali-tatoo-color-gold);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ia-admin-abrir-pagina:hover {
+  text-decoration: underline;
+}
+
+.ia-admin-modal-fechar {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--marsali-tatoo-color-gold);
+  background: transparent;
+  color: var(--marsali-tatoo-color-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ia-admin-modal-fechar:hover {
+  background-color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-dark-green);
+}
+
+@media (max-width: 768px) {
+  .ia-admin-page {
+    padding: 20px;
+  }
+
+  .ia-admin-fab {
+    right: 16px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .ia-admin-modal-overlay {
+    padding: 16px 16px 84px;
+  }
+}

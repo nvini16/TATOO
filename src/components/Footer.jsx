@@ -2,84 +2,92 @@ import { Link } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import logo from '../assets/logo/marsali-tatoo-logo-fundo-none.png';
 
+const LINKS_NAVEGACAO = [
+    { rotulo: 'Início', destino: '/#inicio' },
+    { rotulo: 'Galeria de trabalhos', destino: '/#trabalhos' },
+    { rotulo: 'Cuidados', destino: '/#cuidados' },
+    { rotulo: 'Sobre', destino: '/#sobre' },
+    { rotulo: 'Agendar horário', destino: '/Agendamento' },
+];
+
 function Footer() {
-  const anoAtual = new Date().getFullYear();
+    const anoAtual = new Date().getFullYear();
 
-  return (
-    <footer className="footer">
-      <div className="footer-conteudo">
-        <section className="footer-marca">
-          <div className="footer-marca-alinhar">
-            <img
-              src={logo}
-              alt="Marsali Tattoo Studio"
-              className="footer-logo"
-            />
+    return (
+        <footer className="footer">
+            <div className="footer-conteudo">
+                <section className="footer-marca" aria-label="Marca">
+                    <div className="footer-marca-alinhar">
+                        <img
+                            src={logo}
+                            alt="Marsali Tattoo Studio"
+                            className="footer-logo"
+                        />
 
-            <h2>Marsali Tattoo</h2>
-          </div>
-        </section>
+                        <p className="footer-marca-titulo">Marsali Tattoo</p>
+                    </div>
+                </section>
 
-        <nav className="footer-navegacao" aria-label="Navegação do rodapé">
-          <h3>Navegação</h3>
+                <nav className="footer-navegacao" aria-label="Navegação do rodapé">
+                    <p className="footer-secao-titulo">Navegação</p>
 
-          <Link to="/#inicio">Início</Link>
-          <Link to="/#trabalhos">Galeria de trabalhos</Link>
-          <Link to="/#cuidados">Cuidados</Link>
-          <Link to="/#sobre">Sobre</Link>
-          <Link to="/Agendamento">Agendar horário</Link>
-        </nav>
+                    {LINKS_NAVEGACAO.map((item) => (
+                        <Link key={item.destino} to={item.destino}>
+                            {item.rotulo}
+                        </Link>
+                    ))}
+                </nav>
 
-        <section className="footer-contato">
-          <h3>Contato e redes sociais</h3>
+                <section className="footer-contato" aria-label="Contato e redes sociais">
+                    <p className="footer-secao-titulo">Contato e redes sociais</p>
 
-          <a
-            className="footer-contato-item"
-            href="https://wa.me/5513997429761"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Conversar com a Marsali Tattoo pelo WhatsApp em uma nova aba"
-          >
-            <MessageCircle size={20} aria-hidden="true" />
-            <span>WhatsApp</span>
-          </a>
+                    <a
+                        className="footer-contato-item"
+                        href="https://wa.me/5513997429761"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Conversar com a Marsali Tattoo pelo WhatsApp em uma nova aba"
+                    >
+                        <MessageCircle size={20} aria-hidden="true" />
+                        <span>WhatsApp</span>
+                    </a>
 
-          <a
-            className="footer-contato-item"
-            href="https://www.instagram.com/marsalitattoo/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Abrir Instagram da Marsali Tattoo em uma nova aba"
-          >
-            <svg
-              className="footer-instagram-icone"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="5" />
-              <circle cx="12" cy="12" r="4" />
-              <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
-            </svg>
-            <span>@marsalitattoo</span>
-          </a>
-        </section>
-      </div>
+                    <a
+                        className="footer-contato-item"
+                        href="https://www.instagram.com/marsalitattoo/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Abrir Instagram da Marsali Tattoo em uma nova aba"
+                    >
+                        <svg
+                            className="footer-instagram-icone"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <rect x="3" y="3" width="18" height="18" rx="5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+                        </svg>
+                        <span>@marsalitattoo</span>
+                    </a>
+                </section>
+            </div>
 
-      <div className="footer-direitos">
-        <p>
-          © {anoAtual} Marsali Tattoo. Todos os direitos reservados.
-        </p>
-      </div>
-    </footer>
-  );
+            <div className="footer-direitos">
+                <p>
+                    © {anoAtual} Marsali Tattoo. Todos os direitos reservados.
+                </p>
+            </div>
+        </footer>
+    );
 }
 
 export default Footer;

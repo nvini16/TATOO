@@ -10,6 +10,7 @@ import logoMarsali from '../assets/logo/marsali-tatoo-logo-fundo-none.png';
 function LoginCliente() {
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
+    const [mostrarSenha, setMostrarSenha] = useState(false);
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState('');
 
@@ -27,13 +28,15 @@ function LoginCliente() {
     async function handleSubmit(event) {
         event.preventDefault();
 
+        if (carregando) return;
+
         setErro('');
         setCarregando(true);
 
         try {
             const { error } = await supabase.auth.signInWithPassword({
                 email: email.trim(),
-                password: senha
+                password: senha,
             });
 
             if (error) {
@@ -56,7 +59,7 @@ function LoginCliente() {
             className="login-cliente-page"
             style={{ backgroundImage: `url(${fundoLogin})` }}
         >
-            <div className="login-cliente-overlay"></div>
+            <div className="login-cliente-overlay" aria-hidden="true" />
 
             <Link to="/" className="login-cliente-home-link">
                 Voltar ao início
@@ -97,15 +100,26 @@ function LoginCliente() {
                             Senha
                         </label>
 
-                        <input
-                            id="login-cliente-senha"
-                            type="password"
-                            value={senha}
-                            onChange={(event) => setSenha(event.target.value)}
-                            placeholder="Sua senha"
-                            autoComplete="current-password"
-                            required
-                        />
+                        <div className="login-cliente-password-wrapper">
+                            <input
+                                id="login-cliente-senha"
+                                type={mostrarSenha ? 'text' : 'password'}
+                                value={senha}
+                                onChange={(event) => setSenha(event.target.value)}
+                                placeholder="Sua senha"
+                                autoComplete="current-password"
+                                required
+                            />
+
+                            <button
+                                type="button"
+                                className="login-cliente-password-toggle"
+                                onClick={() => setMostrarSenha((prev) => !prev)}
+                                aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                            >
+                                {mostrarSenha ? 'Ocultar' : 'Mostrar'}
+                            </button>
+                        </div>
                     </div>
 
                     {erro && (

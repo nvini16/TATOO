@@ -1,12 +1,25 @@
+import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 
-function AdminMenu({menuAberto, setMenuAberto}) {
+const PAGINAS = [
+    { nome: 'Insights', rota: '/Insights', icone: '◉' },
+    { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: '▦' },
+    { nome: 'Clientes', rota: '/ClientesAdmin', icone: '♙' },
+];
 
-    const paginas = [
-        { nome: 'Insights', rota: '/Insights', icone: '◉' },
-        { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: '▦' },
-        { nome: 'Clientes', rota: '/ClientesAdmin', icone: '♙' },
-    ];
+function AdminMenu({ menuAberto = false, setMenuAberto }) {
+    useEffect(() => {
+        if (!menuAberto) return;
+
+        function aoPressionarTecla(evento) {
+            if (evento.key === 'Escape') {
+                setMenuAberto?.(false);
+            }
+        }
+
+        window.addEventListener('keydown', aoPressionarTecla);
+        return () => window.removeEventListener('keydown', aoPressionarTecla);
+    }, [menuAberto, setMenuAberto]);
 
     return (
         <aside
@@ -15,7 +28,7 @@ function AdminMenu({menuAberto, setMenuAberto}) {
             <button
                 type="button"
                 className="admin-menu-toggle"
-                onClick={() => setMenuAberto(!menuAberto)}
+                onClick={() => setMenuAberto?.((atual) => !atual)}
                 aria-label={menuAberto ? 'Recolher menu' : 'Expandir menu'}
                 aria-expanded={menuAberto}
             >
@@ -26,7 +39,7 @@ function AdminMenu({menuAberto, setMenuAberto}) {
                 className="admin-menu-links"
                 aria-label="Menu administrativo"
             >
-                {paginas.map((pagina) => (
+                {PAGINAS.map((pagina) => (
                     <NavLink
                         key={pagina.rota}
                         to={pagina.rota}
@@ -35,7 +48,7 @@ function AdminMenu({menuAberto, setMenuAberto}) {
                         }
                         onClick={() => {
                             if (window.innerWidth <= 768) {
-                                setMenuAberto(false);
+                                setMenuAberto?.(false);
                             }
                         }}
                         title={pagina.nome}

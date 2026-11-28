@@ -1,6 +1,13 @@
 import IndicadorCard from './IndicadorCard';
 
-function AgendamentosAtivos({ agendamentos, carregando, erro }) {
+const STATUS_ATIVOS = new Set([
+    'aguardando_sinal',
+    'sinal_pago',
+    'aguardando_confirmacao',
+    'confirmado',
+]);
+
+function AgendamentosAtivos({ agendamentos = [], carregando = false, erro = '' }) {
     let valor = '_';
     let descricao = 'Nenhum dado carregado';
 
@@ -8,21 +15,17 @@ function AgendamentosAtivos({ agendamentos, carregando, erro }) {
         valor = 'Carregando...';
         descricao = 'Consultando agendamentos...';
     } else if (erro) {
+        valor = '_';
         descricao = erro;
     } else if (Array.isArray(agendamentos)) {
-        const statusAtivos = [
-            'aguardando_sinal',
-            'sinal_pago',
-            'aguardando_confirmacao',
-            'confirmado',
-        ];
-
-        valor = agendamentos.filter((agendamento) => statusAtivos.includes(agendamento.status)).length;
+        valor = agendamentos.filter((agendamento) =>
+            STATUS_ATIVOS.has(agendamento?.status)
+        ).length;
         descricao = 'Agendamentos em andamento';
     }
 
     return (
-        <IndicadorCard 
+        <IndicadorCard
             titulo="Agendamentos ativos"
             valor={valor}
             descricao={descricao}

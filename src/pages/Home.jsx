@@ -13,29 +13,48 @@ function Home() {
   useEffect(() => {
     if (!hash) return;
 
-    const id = decodeURIComponent(hash.slice(1));
-    const section = document.getElementById(id);
-
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    let id = '';
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      id = hash.slice(1);
     }
+
+    if (!id) return;
+
+    const reduzMovimento =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const frameId = window.requestAnimationFrame(() => {
+      const section = document.getElementById(id);
+      if (section) {
+        section.scrollIntoView({
+          behavior: reduzMovimento ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
   }, [hash]);
 
   return (
-    <main>
+    <>
       <Header />
-      
-      <Hero />
-      
-      <Trabalhos />
-      
-      <Cuidados />
-      
-      <Sobre />
-      
+
+      <main>
+        <Hero />
+
+        <Trabalhos />
+
+        <Cuidados />
+
+        <Sobre />
+      </main>
+
       <Footer />
-      
-    </main>
+    </>
   );
 }
 

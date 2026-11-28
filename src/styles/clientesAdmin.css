@@ -1,4 +1,3 @@
-
 .clientes-admin-page {
     min-height: 100vh;
     padding: 40px;
@@ -8,7 +7,7 @@
 }
 
 .clientes-admin-page::selection {
-        background-color: var(--marsali-tatoo-color-gold);
+    background-color: var(--marsali-tatoo-color-gold);
     color: var(--marsali-tatoo-color-white);
 }
 
@@ -204,6 +203,11 @@
     color: var(--marsali-tatoo-color-dark-green);
 }
 
+.clientes-admin-card button:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
+}
+
 .clientes-admin-card button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
@@ -229,11 +233,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .clientes-admin-indicador,
-    .clientes-admin-barra span,
-    .clientes-admin-card,
-    .clientes-admin-card button {
-        transition: none;
+    .clientes-admin-page *,
+    .clientes-admin-page *::before,
+    .clientes-admin-page *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .clientes-admin-indicador:hover,
+    .clientes-admin-card:hover {
+        transform: none;
     }
 }
-

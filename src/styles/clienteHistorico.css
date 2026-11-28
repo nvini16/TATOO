@@ -1,11 +1,10 @@
-
 .cliente-historico {
   margin-top: 36px;
 }
 
 .cliente-historico::selection {
-      background-color: var(--marsali-tatoo-color-gold);
-    color: var(--marsali-tatoo-color-white);
+  background-color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-white);
 }
 
 .cliente-historico > h2 {
@@ -62,7 +61,7 @@
 
 @media (max-width: 768px) {
   .cliente-historico {
-    margin: 28px;
+    margin-top: 28px;
   }
 
   .cliente-historico > h2 {
@@ -75,12 +74,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cliente-historico-item {
-    transition: none;
+  .cliente-historico *,
+  .cliente-historico *::before,
+  .cliente-historico *::after {
+    transition: none !important;
+    animation: none !important;
   }
 
   .cliente-historico-item:hover {
     transform: none;
   }
 }
-

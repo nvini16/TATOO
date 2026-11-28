@@ -6,56 +6,46 @@
 }
 
 .alert {
-    padding: 16px;
-    border: 1px solid var(--marsali-tatoo-color-gold);
-    border-radius: 12px;
-    box-sizing: border-box;
-
-    background: rgb(255, 254, 254);
-    color: var(--marsali-tatoo-color-gold);
-
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    z-index: 1000;
     display: flex;
     align-items: flex-start;
     gap: 20px;
-
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    
-    width: calc(100% -32px);
+    width: calc(100% - 32px);
     max-width: 520px;
     margin: 0;
-     z-index: 1000;
-    position: fixed;
-
-    animation: alert-entrar 0.3s ease-out;
-    
+    padding: 16px 44px 16px 16px;
+    box-sizing: border-box;
+    background: rgb(255, 254, 254);
+    color: var(--marsali-tatoo-color-gold);
     border: 1px solid var(--marsali-tatoo-color-gold);
-
+    border-radius: 12px;
+    transform: translateX(-50%);
+    animation: alert-entrar 0.3s ease-out;
 }
 
 .alert strong {
     display: block;
     margin-bottom: 6px;
-
     color: var(--marsali-tatoo-color-gold);
     font-size: 18px;
 }
 
 .alert p {
     margin: 0;
-
     color: var(--marsali-tatoo-color-gold);
-    line-height: 1.5;
     font-weight: bold;
+    line-height: 1.5;
 }
 
 .alert-sucesso {
-    border-color: var(--marsali-tatoo-color-gold);
+    border-color: var(--marsali-alert-sucesso);
 }
 
 .alert-sucesso strong {
-    color: var(--marsali-tatoo-color-gold);
+    color: var(--marsali-alert-sucesso);
 }
 
 .alert-erro {
@@ -79,52 +69,58 @@
 }
 
 .alert-info strong {
-    color: var(--marsali-alert-info) ;
+    color: var(--marsali-alert-info);
 }
 
 .alert > svg {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
+    margin-top: 2px;
 }
 
 .alert-content {
     flex: 1;
+    min-width: 0;
 }
 
-.alert > button {
+.alert > button,
+.alert-close {
     position: absolute;
     top: 12px;
     right: 12px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 28px;
     height: 28px;
     padding: 0;
-
+    color: var(--marsali-tatoo-color-gold);
+    background-color: transparent;
     border: 1px solid transparent;
     border-radius: 6px;
-
-    background-color: transparent;
-    color: var(--marsali-tatoo-color-gold);
-
     cursor: pointer;
-
-    transition: 
+    transition:
         color 0.2s ease,
         background-color 0.2s ease,
-        border-color 0.2s ease;
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
-.alert > button:hover {
+.alert > button:hover,
+.alert-close:hover {
     color: var(--marsali-tatoo-color-gold);
-    transform: translateY(-2px);    
+    transform: translateY(-2px);
 }
 
-.alert > button svg {
+.alert > button:focus-visible,
+.alert-close:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 2px;
+}
+
+.alert > button svg,
+.alert-close svg {
     width: 18px;
     height: 18px;
 }
@@ -132,21 +128,19 @@
 @keyframes alert-entrar {
     from {
         opacity: 0;
-        transform: translate(-50%, 0);
-
+        transform: translate(-50%, -8px);
     }
 
     to {
         opacity: 1;
         transform: translate(-50%, 0);
     }
-
 }
 
-@media(max-width: 480px) {
+@media (max-width: 480px) {
     .alert {
-        width: calc(100% -32px);
-        padding: 12px;
+        width: calc(100% - 32px);
+        padding: 12px 40px 12px 12px;
     }
 
     .alert strong {
@@ -155,5 +149,20 @@
 
     .alert p {
         font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .alert,
+    .alert *,
+    .alert *::before,
+    .alert *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .alert > button:hover,
+    .alert-close:hover {
+        transform: none;
     }
 }

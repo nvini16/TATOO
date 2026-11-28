@@ -1,12 +1,13 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import AdminLayout from '../components/AdminLayout';
+import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 function ClientesAdmin() {
   const navigate = useNavigate();
-  const API_URL = import.meta.env.VITE_API_URL || '';
 
   const [clientes, setClientes] = useState([]);
   const [agendamentos, setAgendamentos] = useState([]);
@@ -29,7 +30,7 @@ function ClientesAdmin() {
 
         if (erroSessao || !session) {
           await supabase.auth.signOut();
-          navigate('/LoginAdmin', { replace: true });
+          if (ativo) navigate('/LoginAdmin', { replace: true });
           return;
         }
 
@@ -50,7 +51,7 @@ function ClientesAdmin() {
           respostaAgendamentos.status === 403
         ) {
           await supabase.auth.signOut();
-          navigate('/LoginAdmin', { replace: true });
+          if (ativo) navigate('/LoginAdmin', { replace: true });
           return;
         }
 
@@ -95,10 +96,20 @@ function ClientesAdmin() {
   }, [navigate]);
 
   const clientesComIndicadores = useMemo(() => {
+    const contagemPorCliente = new Map();
+
+    for (const agendamento of agendamentos) {
+      const chaveCliente = String(agendamento?.cliente_id ?? '');
+      if (!chaveCliente) continue;
+      contagemPorCliente.set(
+        chaveCliente,
+        (contagemPorCliente.get(chaveCliente) || 0) + 1
+      );
+    }
+
     return clientes.map((cliente) => {
-      const totalAgendamentos = agendamentos.filter(
-        (agendamento) => agendamento.cliente_id === cliente.id
-      ).length;
+      const totalAgendamentos =
+        contagemPorCliente.get(String(cliente?.id ?? '')) || 0;
 
       return {
         ...cliente,
@@ -116,13 +127,27 @@ function ClientesAdmin() {
 
   const totalNovos = totalClientes - totalRecorrentes;
 
-  const clientesFiltrados = clientesComIndicadores.filter((cliente) => {
-    const termo = busca.trim().toLocaleLowerCase('pt-BR');
+  const termoTexto = busca.trim().toLocaleLowerCase('pt-BR');
+  const termoDigitos = busca.replace(/\D/g, '');
 
-    return (
-      cliente.nome?.toLocaleLowerCase('pt-BR').includes(termo) ||
-      cliente.whatsapp?.includes(busca.trim())
-    );
+  const clientesFiltrados = clientesComIndicadores.filter((cliente) => {
+    if (!termoTexto && !termoDigitos) return true;
+
+    const nomeCombina =
+      Boolean(termoTexto) &&
+      Boolean(cliente.nome?.toLocaleLowerCase('pt-BR').includes(termoTexto));
+
+    const whatsappTextoCombina =
+      Boolean(termoTexto) &&
+      Boolean(cliente.whatsapp?.toLocaleLowerCase('pt-BR').includes(termoTexto));
+
+    const whatsappDigitosCombina =
+      Boolean(termoDigitos) &&
+      String(cliente.whatsapp || '')
+        .replace(/\D/g, '')
+        .includes(termoDigitos);
+
+    return nomeCombina || whatsappTextoCombina || whatsappDigitosCombina;
   });
 
   function percentual(valor) {
@@ -297,9 +322,11 @@ function ClientesAdmin() {
           </>
         )}
       </main>
+
+        <IaAdminBotaoFlutuante modoInicial="livre" />
+
     </AdminLayout>
   );
 }
 
 export default ClientesAdmin;
-

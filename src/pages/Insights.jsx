@@ -9,17 +9,34 @@ import AgendamentosFaltou from '../components/insights/AgendamentosFaltou';
 import TaxaComparecimento from '../components/insights/TaxaComparecimento';
 import DistribuicaoStatus from '../components/insights/DistribuicaoStatus';
 import AdminLayout from '../components/AdminLayout';
+import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 function Insights() {
     const navigate = useNavigate();
     const [agendamentos, setAgendamentos] = useState(null);
-    const [carregando, setCarregando] = useState(false);
+    const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(null);
 
     useEffect(() => {
+        let ativo = true;
+
+        async function redirecionarParaLogin() {
+            try {
+                await supabase.auth.signOut();
+            } finally {
+                if (ativo) {
+                    navigate('/LoginAdmin', { replace: true });
+                }
+            }
+        }
+
         async function carregarAgendamentos() {
-            setCarregando(true);
-            setErro(null);
+            if (ativo) {
+                setCarregando(true);
+                setErro(null);
+            }
 
             try {
                 const {
@@ -28,16 +45,10 @@ function Insights() {
                 } = await supabase.auth.getSession();
 
                 if (erroSessao || !session) {
-                    try {
-                        await supabase.auth.signOut();
-                    } finally {
-                        navigate('/LoginAdmin', { replace: true });
-                    }
-
+                    await redirecionarParaLogin();
                     return;
                 }
 
-                const API_URL = import.meta.env.VITE_API_URL || '';
                 const resposta = await fetch(
                     `${API_URL}/api/agendamentos`,
                     {
@@ -49,12 +60,7 @@ function Insights() {
 
                 if (!resposta.ok) {
                     if (resposta.status === 401 || resposta.status === 403) {
-                        try {
-                            await supabase.auth.signOut();
-                        } finally {
-                            navigate('/LoginAdmin', { replace: true });
-                        }
-
+                        await redirecionarParaLogin();
                         return;
                     }
 
@@ -71,15 +77,25 @@ function Insights() {
                     );
                 }
 
-                setAgendamentos(dadosAgendamentos);
+                if (ativo) {
+                    setAgendamentos(dadosAgendamentos);
+                }
             } catch (error) {
-                setErro(error.message);
+                if (ativo) {
+                    setErro(error.message);
+                }
             } finally {
-                setCarregando(false);
+                if (ativo) {
+                    setCarregando(false);
+                }
             }
         }
 
         carregarAgendamentos();
+
+        return () => {
+            ativo = false;
+        };
     }, [navigate]);
 
     return (
@@ -141,6 +157,9 @@ function Insights() {
                     erro={erro}
                 />
             </main>
+
+        <IaAdminBotaoFlutuante modoInicial="resumo" />
+
         </AdminLayout>
     );
 }

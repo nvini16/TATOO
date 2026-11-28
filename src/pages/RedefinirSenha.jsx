@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react';
-import {Link} from 'react-router-dom';
-import {supabase} from '../lib/supabase';
+import { Link } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
 
 function RedefinirSenha() {
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
     const [confirmarSenha, setConfirmarSenha] = useState('');
+    const [mostrarSenha, setMostrarSenha] = useState(false);
+    const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false);
     const [modoRedefinicao, setModoRedefinicao] = useState(false);
     const [carregando, setCarregando] = useState(false);
     const [mensagem, setMensagem] = useState('');
     const [erro, setErro] = useState('');
 
     useEffect(() => {
+        let ativo = true;
+
         const {
-            data: {subscription},
+            data: { subscription },
         } = supabase.auth.onAuthStateChange((evento) => {
+            if (!ativo) return;
+
             if (evento === 'PASSWORD_RECOVERY') {
                 setModoRedefinicao(true);
                 setErro('');
@@ -23,6 +29,7 @@ function RedefinirSenha() {
         });
 
         return () => {
+            ativo = false;
             subscription.unsubscribe();
         };
     }, []);
@@ -30,17 +37,17 @@ function RedefinirSenha() {
     async function solicitarRecuperacao(event) {
         event.preventDefault();
 
+        if (carregando) return;
+
         setCarregando(true);
         setMensagem('');
         setErro('');
 
         try {
-            const redirectUrl = new URL(
-                'RedefinirSenha',
-                window.location.origin + import.meta.env.BASE_URL
-            ).toString();
+            const baseUrl = new URL(import.meta.env.BASE_URL || '/', window.location.origin);
+            const redirectUrl = new URL('RedefinirSenha', baseUrl).toString();
 
-            const {error} = await supabase.auth.resetPasswordForEmail(
+            const { error } = await supabase.auth.resetPasswordForEmail(
                 email.trim(),
                 {
                     redirectTo: redirectUrl,
@@ -52,7 +59,7 @@ function RedefinirSenha() {
             }
 
             setMensagem(
-                'Se o e-mail estiver cadastrado, você receberá as intruções para redefinir sua senha.'
+                'Se o e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.'
             );
         } catch (error) {
             console.error('Erro ao solicitar recuperação de senha:', error);
@@ -67,6 +74,8 @@ function RedefinirSenha() {
 
     async function salvarNovaSenha(event) {
         event.preventDefault();
+
+        if (carregando) return;
 
         setMensagem('');
         setErro('');
@@ -84,7 +93,7 @@ function RedefinirSenha() {
         setCarregando(true);
 
         try {
-            const {error} = await supabase.auth.updateUser({
+            const { error } = await supabase.auth.updateUser({
                 password: senha,
             });
 
@@ -93,11 +102,13 @@ function RedefinirSenha() {
             }
 
             setMensagem(
-                'Senha redefinida com sucesso. Você já pode aceder ao painel administravo.'
+                'Senha redefinida com sucesso. Você já pode acessar o painel administrativo.'
             );
 
             setSenha('');
             setConfirmarSenha('');
+            setMostrarSenha(false);
+            setMostrarConfirmacao(false);
             setModoRedefinicao(false);
 
             await supabase.auth.signOut();
@@ -111,6 +122,7 @@ function RedefinirSenha() {
             setCarregando(false);
         }
     }
+
     return (
         <main className="login-admin-page">
             <section className="login-admin-content">
@@ -127,8 +139,8 @@ function RedefinirSenha() {
                                 E-mail
                             </label>
 
-                            <input 
-                                type="email" 
+                            <input
+                                type="email"
                                 id="recuperacao-email"
                                 value={email}
                                 onChange={(event) => setEmail(event.target.value)}
@@ -136,7 +148,7 @@ function RedefinirSenha() {
                                 autoComplete="email"
                                 required
                             />
-                            
+
                             <button type="submit" disabled={carregando}>
                                 {carregando ? 'Enviando...' : 'Enviar e-mail de recuperação'}
                             </button>
@@ -145,7 +157,7 @@ function RedefinirSenha() {
                 ) : (
                     <>
                         <p>
-                            Cadastre sua nova senha para aceder ao painel.
+                            Cadastre sua nova senha para acessar o painel.
                         </p>
 
                         <form onSubmit={salvarNovaSenha}>
@@ -153,31 +165,57 @@ function RedefinirSenha() {
                                 Nova senha
                             </label>
 
-                            <input 
-                                type="password"
-                                id="nova-senha"
-                                value={senha}
-                                onChange={(event) => setSenha(event.target.value)}
-                                autoComplete="new-password"
-                                minLength={6}
-                                required
-                            />
+                            <div className="login-admin-password-wrapper">
+                                <input
+                                    type={mostrarSenha ? 'text' : 'password'}
+                                    id="nova-senha"
+                                    value={senha}
+                                    onChange={(event) => setSenha(event.target.value)}
+                                    autoComplete="new-password"
+                                    minLength={6}
+                                    required
+                                />
+
+                                <button
+                                    type="button"
+                                    className="login-admin-password-toggle"
+                                    onClick={() => setMostrarSenha((prev) => !prev)}
+                                    aria-label={mostrarSenha ? 'Ocultar nova senha' : 'Mostrar nova senha'}
+                                >
+                                    {mostrarSenha ? 'Ocultar' : 'Mostrar'}
+                                </button>
+                            </div>
 
                             <label htmlFor="confirmar-senha">
                                 Confirmar nova senha
                             </label>
 
-                            <input 
-                                type="password"
-                                id="confirmar-senha"
-                                value={confirmarSenha}
-                                onChange={(event) => setConfirmarSenha(event.target.value)}
-                                autoComplete="new-password"
-                                minLength={6}
-                                required 
-                            />
+                            <div className="login-admin-password-wrapper">
+                                <input
+                                    type={mostrarConfirmacao ? 'text' : 'password'}
+                                    id="confirmar-senha"
+                                    value={confirmarSenha}
+                                    onChange={(event) => setConfirmarSenha(event.target.value)}
+                                    autoComplete="new-password"
+                                    minLength={6}
+                                    required
+                                />
 
-                            <button 
+                                <button
+                                    type="button"
+                                    className="login-admin-password-toggle"
+                                    onClick={() => setMostrarConfirmacao((prev) => !prev)}
+                                    aria-label={
+                                        mostrarConfirmacao
+                                            ? 'Ocultar confirmação de senha'
+                                            : 'Mostrar confirmação de senha'
+                                    }
+                                >
+                                    {mostrarConfirmacao ? 'Ocultar' : 'Mostrar'}
+                                </button>
+                            </div>
+
+                            <button
                                 type="submit"
                                 disabled={carregando}
                             >
@@ -196,7 +234,8 @@ function RedefinirSenha() {
                 )}
 
                 <Link to="/LoginAdmin">
-                Voltar para login</Link>
+                    Voltar para login
+                </Link>
             </section>
         </main>
     );

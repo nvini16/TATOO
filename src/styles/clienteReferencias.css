@@ -3,8 +3,8 @@
 }
 
 .cliente-referencias::selection {
-      background-color: var(--marsali-tatoo-color-gold);
-    color: var(--marsali-tatoo-color-white);
+  background-color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-white);
 }
 
 .cliente-referencias > h2 {
@@ -36,6 +36,11 @@
   cursor: pointer;
   text-align: left;
   -webkit-tap-highlight-color: transparent;
+  transition: border-color 220ms ease;
+}
+
+.cliente-referencia-card:hover {
+  border-color: var(--marsali-tatoo-color-gold);
 }
 
 .cliente-referencia-card:focus-visible {
@@ -139,8 +144,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cliente-referencia-imagem,
-  .cliente-referencia-degrade {
-    transition: none;
+  .cliente-referencias *,
+  .cliente-referencias *::before,
+  .cliente-referencias *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .cliente-referencia-card--ativa .cliente-referencia-imagem {
+    transform: none;
   }
 }

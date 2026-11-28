@@ -1,5 +1,6 @@
 const supabase = require('../lib/supabase');
 const crypto = require('crypto');
+const path = require('path');
 
 function criarErro(statusCode, mensagem, contexto, erroOriginal = null) {
     const erro = new Error(mensagem);
@@ -11,6 +12,23 @@ function criarErro(statusCode, mensagem, contexto, erroOriginal = null) {
     return erro;
 }
 
+function sanitizarNomeArquivo(originalname) {
+    const parsed = path.parse(originalname || 'imagem');
+    const baseLimpa = (parsed.name || 'imagem')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'imagem';
+
+    const extLimpa = (parsed.ext || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9.]/g, '')
+        .slice(0, 10);
+
+    return `${baseLimpa}${extLimpa}`;
+}
+
 async function criarAgendamento({
     nome,
     whatsapp,
@@ -20,17 +38,16 @@ async function criarAgendamento({
     data,
     horario,
     arquivos = [],
-    clienteId = null
+    clienteId = null,
 }, supabaseClient = supabase) {
-    
     let cliente;
 
-    // Cliente autenticado: utilizar o perfil indentificado pela sessão. 
+    // 1. Cliente autenticado: utilizar o perfil identificado pela sessão.
     if (clienteId) {
         cliente = { id: clienteId };
     } else {
-        // Visitante público: manter o comportamento addUncaughtExceptionCaptureCallback. 
-        const { data: clienteExistente, error: erroBusca} = await supabaseClient
+        // 2. Visitante público: reaproveitar cadastro público existente ou criar novo.
+        const { data: clienteExistente, error: erroBusca } = await supabaseClient
             .from('clientes')
             .select('id, nome, whatsapp')
             .eq('nome', nome)
@@ -41,8 +58,8 @@ async function criarAgendamento({
         if (erroBusca) {
             throw criarErro(
                 500,
-                'Não foi possível verificar o cadastro do cliete.',
-                'Erro ao buscar clinete:',
+                'Não foi possível verificar o cadastro do cliente.',
+                'Erro ao buscar cliente:',
                 erroBusca
             );
         }
@@ -52,20 +69,41 @@ async function criarAgendamento({
         if (!cliente) {
             const { data: novoCliente, error: erroCadastro } = await supabaseClient
                 .from('clientes')
-                .insert({nome, whatsapp})
+                .insert({ nome, whatsapp })
                 .select('id, nome, whatsapp')
                 .single();
 
             if (erroCadastro) {
-                throw criarErro(
-                    500,
-                    'Não foi possível cadastrar o cliente.',
-                    'Erro ao cadastrar cliente:',
-                    erroCadastro
-                );
-            }
+                if (erroCadastro.code === '23505') {
+                    const { data: clienteRecuperado, error: erroRebusca } = await supabaseClient
+                        .from('clientes')
+                        .select('id, nome, whatsapp')
+                        .eq('nome', nome)
+                        .eq('whatsapp', whatsapp)
+                        .is('auth_user_id', null)
+                        .maybeSingle();
 
-            cliente = novoCliente;
+                    if (!erroRebusca && clienteRecuperado) {
+                        cliente = clienteRecuperado;
+                    } else {
+                        throw criarErro(
+                            500,
+                            'Não foi possível cadastrar o cliente.',
+                            'Erro ao cadastrar cliente:',
+                            erroCadastro
+                        );
+                    }
+                } else {
+                    throw criarErro(
+                        500,
+                        'Não foi possível cadastrar o cliente.',
+                        'Erro ao cadastrar cliente:',
+                        erroCadastro
+                    );
+                }
+            } else {
+                cliente = novoCliente;
+            }
         }
     }
 
@@ -78,7 +116,7 @@ async function criarAgendamento({
             estilo,
             descricao,
             data,
-            horario
+            horario,
         })
         .select()
         .single();
@@ -87,7 +125,7 @@ async function criarAgendamento({
         if (erroAgendamento.code === '23505') {
             throw criarErro(
                 409,
-                'Já existe um agendamento ativo para essa data',
+                'Já existe um agendamento ativo para essa data.',
                 'Conflito ao criar agendamento:',
                 erroAgendamento
             );
@@ -106,14 +144,15 @@ async function criarAgendamento({
 
     try {
         for (const arquivo of arquivos) {
-            const nomeUnico = `${crypto.randomUUID()}-${arquivo.originalname}`;
+            const nomeSeguro = sanitizarNomeArquivo(arquivo.originalname);
+            const nomeUnico = `${crypto.randomUUID()}-${nomeSeguro}`;
             const caminho = `${agendamento.id}/${nomeUnico}`;
 
             const { error: erroUpload } = await supabaseClient.storage
                 .from('agendamento-imagens')
                 .upload(caminho, arquivo.buffer, {
                     contentType: arquivo.mimetype,
-                    upsert: false
+                    upsert: false,
                 });
 
             if (erroUpload) {
@@ -132,7 +171,7 @@ async function criarAgendamento({
                 .from('agendamento_imagens')
                 .insert({
                     agendamento_id: agendamento.id,
-                    caminho
+                    caminho,
                 });
 
             if (erroRegistroImagem) {
@@ -147,7 +186,6 @@ async function criarAgendamento({
 
         // 5. Retornar agendamento criado.
         return agendamento;
-
     } catch (erroOriginal) {
         const falhasCompensacao = [];
 
@@ -162,14 +200,14 @@ async function criarAgendamento({
                 falhasCompensacao.push({
                     etapa: 'remover referências das imagens',
                     agendamentoId: agendamento.id,
-                    erro: error
+                    erro: error,
                 });
             }
         } catch (error) {
             falhasCompensacao.push({
                 etapa: 'remover referências das imagens',
                 agendamentoId: agendamento.id,
-                erro: error
+                erro: error,
             });
         }
 
@@ -185,7 +223,7 @@ async function criarAgendamento({
                         etapa: 'remover arquivos do Storage',
                         agendamentoId: agendamento.id,
                         caminhos: caminhosEnviados,
-                        erro: error
+                        erro: error,
                     });
                 }
             } catch (error) {
@@ -193,7 +231,7 @@ async function criarAgendamento({
                     etapa: 'remover arquivos do Storage',
                     agendamentoId: agendamento.id,
                     caminhos: caminhosEnviados,
-                    erro: error
+                    erro: error,
                 });
             }
         }
@@ -209,14 +247,14 @@ async function criarAgendamento({
                 falhasCompensacao.push({
                     etapa: 'excluir agendamento recém-criado',
                     agendamentoId: agendamento.id,
-                    erro: error
+                    erro: error,
                 });
             }
         } catch (error) {
             falhasCompensacao.push({
                 etapa: 'excluir agendamento recém-criado',
                 agendamentoId: agendamento.id,
-                erro: error
+                erro: error,
             });
         }
 
@@ -226,7 +264,7 @@ async function criarAgendamento({
                 {
                     agendamentoId: agendamento.id,
                     caminhosEnviados,
-                    falhas: falhasCompensacao
+                    falhas: falhasCompensacao,
                 }
             );
         }

@@ -1,5 +1,27 @@
 .admin-layout {
+    position: relative;
     min-height: 100vh;
+    overflow-x: clip;
+}
+
+.admin-skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: var(--marsali-tatoo-color-dark-green, #244c3d);
+    color: var(--marsali-tatoo-color-gold, #b89655);
+    font-weight: 600;
+    text-decoration: none;
+    transition: top 0.2s ease;
+}
+
+.admin-skip-link:focus-visible {
+    top: 16px;
+    outline: 2px solid var(--marsali-tatoo-color-gold, #b89655);
+    outline-offset: 2px;
 }
 
 .admin-layout-content {
@@ -18,5 +40,14 @@
     .admin-layout-content,
     .admin-layout.menu-recolhido .admin-layout-content {
         margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-layout *,
+    .admin-layout *::before,
+    .admin-layout *::after {
+        transition: none !important;
+        animation: none !important;
     }
 }

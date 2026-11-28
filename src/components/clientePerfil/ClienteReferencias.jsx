@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
-function ClienteReferencias({ clienteId }) {
-    const API_URL = import.meta.env.VITE_API_URL || '';
+const API_URL = import.meta.env.VITE_API_URL || '';
 
+function ClienteReferencias({ clienteId }) {
     const [referencias, setReferencias] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
@@ -13,10 +13,12 @@ function ClienteReferencias({ clienteId }) {
         let ativo = true;
 
         async function carregarReferencias() {
-            setCarregando(true);
-            setErro('');
-            setReferencias([]);
-            setReferenciaAtiva(null);
+            if (ativo) {
+                setCarregando(true);
+                setErro('');
+                setReferencias([]);
+                setReferenciaAtiva(null);
+            }
 
             try {
                 const {
@@ -67,16 +69,33 @@ function ClienteReferencias({ clienteId }) {
         }
 
         if (clienteId) {
-            carregarReferencias();
+            void carregarReferencias();
         } else {
-            setCarregando(false);
-            setErro('Identificador do cliente não informado.');
+            if (ativo) {
+                setReferencias([]);
+                setReferenciaAtiva(null);
+                setCarregando(false);
+                setErro('Identificador do cliente não informado.');
+            }
         }
 
         return () => {
             ativo = false;
         };
-    }, [clienteId, API_URL]);
+    }, [clienteId]);
+
+    useEffect(() => {
+        if (referenciaAtiva === null) return;
+
+        function aoPressionarTecla(evento) {
+            if (evento.key === 'Escape') {
+                setReferenciaAtiva(null);
+            }
+        }
+
+        window.addEventListener('keydown', aoPressionarTecla);
+        return () => window.removeEventListener('keydown', aoPressionarTecla);
+    }, [referenciaAtiva]);
 
     function formatarDataHora(criadoEm) {
         if (!criadoEm) return null;
@@ -118,18 +137,19 @@ function ClienteReferencias({ clienteId }) {
             {!carregando && !erro && referencias.length > 0 && (
                 <>
                     <div className="cliente-referencias-lista">
-                        {referencias.map((referencia) => {
-                            const ativa = referenciaAtiva === referencia.id;
+                        {referencias.map((referencia, index) => {
+                            const chave = referencia.id ?? `referencia-${index}`;
+                            const ativa = referenciaAtiva === chave;
                             const dataHora = formatarDataHora(referencia.criado_em);
 
                             return (
                                 <button
                                     className={`cliente-referencia-card${ativa ? ' cliente-referencia-card--ativa' : ''}`}
-                                    key={referencia.id}
+                                    key={chave}
                                     type="button"
                                     aria-pressed={ativa}
                                     aria-label={`Mostrar informações da referência ${referencia.arte || 'do agendamento'}`}
-                                    onClick={() => alternarReferencia(referencia.id)}
+                                    onClick={() => alternarReferencia(chave)}
                                 >
                                     <img
                                         className="cliente-referencia-imagem"

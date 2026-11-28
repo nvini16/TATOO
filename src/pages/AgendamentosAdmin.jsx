@@ -1,9 +1,11 @@
-
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import AdminLayout from '../components/AdminLayout';
 import '../styles/adminAgendamentos.css';
+import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 function formatarData(data) {
     if (!data) return 'Data não informada';
@@ -15,8 +17,6 @@ function formatarData(data) {
 
 function AgendamentosAdmin() {
     const navigate = useNavigate();
-
-    const API_URL = import.meta.env.VITE_API_URL || '';
 
     const [agendamentos, setAgendamentos] = useState([]);
     const [carregando, setCarregando] = useState(true);
@@ -31,6 +31,7 @@ function AgendamentosAdmin() {
 
     const [editando, setEditando] = useState(false);
     const [salvando, setSalvando] = useState(false);
+    const [erroEdicao, setErroEdicao] = useState('');
     const [etapaExclusao, setEtapaExclusao] = useState(0);
     const [salvandoExclusao, setSalvandoExclusao] = useState(false);
     const [erroExclusao, setErroExclusao] = useState('');
@@ -47,19 +48,42 @@ function AgendamentosAdmin() {
         valor_sinal: '',
     });
 
+    function fecharModal() {
+        if (salvando || salvandoExclusao) return;
+        setAgendamentoSelecionado(null);
+        setEtapaExclusao(0);
+        setEditando(false);
+        setErroEdicao('');
+        setErroExclusao('');
+    }
+
+    useEffect(() => {
+        if (!agendamentoSelecionado) return;
+
+        function aoPressionarTecla(event) {
+            if (event.key === 'Escape') {
+                fecharModal();
+            }
+        }
+
+        window.addEventListener('keydown', aoPressionarTecla);
+        return () => window.removeEventListener('keydown', aoPressionarTecla);
+    });
+
     function iniciarEdicao() {
         if (!agendamentoSelecionado) return;
 
+        setErroEdicao('');
         setFormEdicao({
             nome: agendamentoSelecionado.clientes?.nome ?? '',
             whatsapp: agendamentoSelecionado.clientes?.whatsapp ?? '',
             arte: agendamentoSelecionado.arte ?? '',
             estilo: agendamentoSelecionado.estilo ?? '',
             descricao: agendamentoSelecionado.descricao ?? '',
-            data: agendamentoSelecionado.data?.slice(0,10) ?? '',
-            horario: agendamentoSelecionado.horario?.slice(0,5) ?? '',
+            data: agendamentoSelecionado.data?.slice(0, 10) ?? '',
+            horario: agendamentoSelecionado.horario?.slice(0, 5) ?? '',
             status: agendamentoSelecionado.status ?? 'aguardando_sinal',
-            pagamento_sinal: agendamentoSelecionado.pagamento_sinal ?? false,
+            pagamento_sinal: Boolean(agendamentoSelecionado.pagamento_sinal),
             valor_sinal: agendamentoSelecionado.valor_sinal ?? '',
         });
 
@@ -75,65 +99,80 @@ function AgendamentosAdmin() {
         }));
     }
 
-    
-async function salvarEdicao() {
-  if (!agendamentoSelecionado || salvando) return;
+    async function salvarEdicao() {
+        if (!agendamentoSelecionado || salvando) return;
 
-  setSalvando(true);
-  setErro(null);
+        setSalvando(true);
+        setErroEdicao('');
 
-  try {
-    const { data: { session }, error: erroSessao } =
-      await supabase.auth.getSession();
+        try {
+            const {
+                data: { session },
+                error: erroSessao,
+            } = await supabase.auth.getSession();
 
-    if (erroSessao || !session) {
-      throw new Error('Sua sessão expirou. Entre novamente.');
+            if (erroSessao || !session) {
+                throw new Error('Sua sessão expirou. Entre novamente.');
+            }
+
+            let valorSinalNormalizado = null;
+            if (formEdicao.valor_sinal !== '' && formEdicao.valor_sinal !== null) {
+                const convertido = Number(formEdicao.valor_sinal);
+                if (!Number.isFinite(convertido) || convertido < 0) {
+                    throw new Error('Informe um valor de sinal válido.');
+                }
+                valorSinalNormalizado = convertido;
+            }
+
+            const resposta = await fetch(
+                `${API_URL}/api/agendamentos/${agendamentoSelecionado.id}`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${session.access_token}`,
+                    },
+                    body: JSON.stringify({
+                        ...formEdicao,
+                        valor_sinal: valorSinalNormalizado,
+                    }),
+                }
+            );
+
+            const resultado = await resposta.json().catch(() => ({}));
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.erro ||
+                    resultado.mensagem ||
+                    'Não foi possível atualizar o agendamento.'
+                );
+            }
+
+            const atualizado = resultado.agendamento || {
+                ...agendamentoSelecionado,
+                ...formEdicao,
+                valor_sinal: valorSinalNormalizado,
+            };
+
+            setAgendamentos((anteriores) =>
+                anteriores.map((item) =>
+                    item.id === atualizado.id ? atualizado : item
+                )
+            );
+
+            if (agendamentoChamadaSelecionado?.id === atualizado.id) {
+                setAgendamentoChamadaSelecionado(atualizado);
+            }
+
+            setAgendamentoSelecionado(atualizado);
+            setEditando(false);
+        } catch (erro) {
+            setErroEdicao(erro.message || 'Erro ao salvar as alterações.');
+        } finally {
+            setSalvando(false);
+        }
     }
-
-    const resposta = await fetch(
-      `${API_URL}/api/agendamentos/${agendamentoSelecionado.id}`,
-      {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          ...formEdicao,
-          valor_sinal:
-            formEdicao.valor_sinal === ''
-              ? null
-              : Number(formEdicao.valor_sinal),
-        }),
-      }
-    );
-
-    const resultado = await resposta.json();
-
-    if (!resposta.ok) {
-      throw new Error(
-        resultado.erro ||
-        resultado.mensagem ||
-        'Não foi possível atualizar o agendamento.'
-      );
-    }
-
-    const atualizado = resultado.agendamento;
-
-    setAgendamentos((anteriores) =>
-      anteriores.map((item) =>
-        item.id === atualizado.id ? atualizado : item
-      )
-    );
-
-    setAgendamentoSelecionado(atualizado);
-    setEditando(false);
-  } catch (erro) {
-    setErro(erro.message || 'Erro ao salvar as alterações.');
-  } finally {
-    setSalvando(false);
-  }
-}
 
     async function excluirAgendamento() {
         if (!agendamentoSelecionado || salvandoExclusao || etapaExclusao !== 2) return;
@@ -163,7 +202,7 @@ async function salvarEdicao() {
                 }
             );
 
-            const resultado = await resposta.json();
+            const resultado = await resposta.json().catch(() => ({}));
 
             if (resposta.status === 401 || resposta.status === 403) {
                 await supabase.auth.signOut();
@@ -198,10 +237,6 @@ async function salvarEdicao() {
             setSalvandoExclusao(false);
         }
     }
-
-
-
-
 
     const termoNormalizado = termoBuscaChamada.trim().toLocaleLowerCase('pt-BR');
     const termoNumerico = termoBuscaChamada.replace(/\D/g, '');
@@ -265,7 +300,7 @@ async function salvarEdicao() {
                 }
             );
 
-            const resultado = await resposta.json();
+            const resultado = await resposta.json().catch(() => ({}));
 
             if (resposta.status === 401 || resposta.status === 403) {
                 await supabase.auth.signOut();
@@ -282,9 +317,14 @@ async function salvarEdicao() {
             const atualizado = resultado.agendamento;
 
             setAgendamentos((anteriores) =>
-                anteriores.map((item) => item.id === atualizado.id ? atualizado : item)
+                anteriores.map((item) => (item.id === atualizado.id ? atualizado : item))
             );
             setAgendamentoChamadaSelecionado(atualizado);
+
+            if (agendamentoSelecionado?.id === atualizado.id) {
+                setAgendamentoSelecionado(atualizado);
+            }
+
             setSucessoChamada('Pagamento do sinal atualizado.');
         } catch (error) {
             setErroChamada(error.message || 'Erro ao atualizar o pagamento do sinal.');
@@ -294,6 +334,8 @@ async function salvarEdicao() {
     }
 
     useEffect(() => {
+        let ativo = true;
+
         async function carregarAgendamentos() {
             setCarregando(true);
             setErro(null);
@@ -306,7 +348,7 @@ async function salvarEdicao() {
 
                 if (erroSessao || !session) {
                     await supabase.auth.signOut();
-                    navigate('/LoginAdmin', { replace: true });
+                    if (ativo) navigate('/LoginAdmin', { replace: true });
                     return;
                 }
 
@@ -321,7 +363,7 @@ async function salvarEdicao() {
 
                 if (resposta.status === 401 || resposta.status === 403) {
                     await supabase.auth.signOut();
-                    navigate('/LoginAdmin', { replace: true });
+                    if (ativo) navigate('/LoginAdmin', { replace: true });
                     return;
                 }
 
@@ -339,15 +381,25 @@ async function salvarEdicao() {
                     );
                 }
 
-                setAgendamentos(dados);
+                if (ativo) {
+                    setAgendamentos(dados);
+                }
             } catch (error) {
-                setErro(error.message);
+                if (ativo) {
+                    setErro(error.message);
+                }
             } finally {
-                setCarregando(false);
+                if (ativo) {
+                    setCarregando(false);
+                }
             }
         }
 
         carregarAgendamentos();
+
+        return () => {
+            ativo = false;
+        };
     }, [navigate]);
 
     return (
@@ -492,12 +544,11 @@ async function salvarEdicao() {
                                 className="agendamentos-admin-card"
                                 key={agendamento.id}
                             >
-                                
                                 <div className="agendamentos-admin-card-topo">
                                     <h2>{formatarData(agendamento.data)}</h2>
 
                                     <span className="agendamentos-admin-horario">
-                                        {agendamento.horario?.slice(0,5) || '--:--'}
+                                        {agendamento.horario?.slice(0, 5) || '--:--'}
                                     </span>
                                 </div>
 
@@ -516,341 +567,358 @@ async function salvarEdicao() {
                                     {agendamento.status}
                                 </p>
 
-                               <div className="agendamentos-admin-card-btn">
-                                 <button
-                                    type="button"
-                                    onClick={() => {
-                                        setEditando(false);
-                                        setErro(null);
-
-                                        setAgendamentoSelecionado(agendamento);
-                                    }}
-                                >
-                                    Mais detalhes
-                                </button>
-                               </div>
+                                <div className="agendamentos-admin-card-btn">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setEditando(false);
+                                            setErroEdicao('');
+                                            setEtapaExclusao(0);
+                                            setAgendamentoSelecionado(agendamento);
+                                        }}
+                                    >
+                                        Mais detalhes
+                                    </button>
+                                </div>
                             </article>
                         ))}
                     </section>
-
-                    
                 )}
 
-                
-{agendamentoSelecionado && (
-    <div
-        className="agendamentos-admin-modal-overlay"
-        onClick={() => {
-            if (salvandoExclusao) return;
-            setAgendamentoSelecionado(null);
-            setEtapaExclusao(0);
-        }}
-    >
-        <section
-            className="agendamentos-admin-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="agendamento-modal-titulo"
-            onClick={(event) => event.stopPropagation()}
-        >
-            <header className="agendamentos-admin-modal-header">
-                <h2 id="agendamento-modal-titulo">
-                    {etapaExclusao === 0 ? 'Detalhes do agendamento' : 'Excluir agendamento'}
-                </h2>
+                {agendamentoSelecionado && (
+                    <div
+                        className="agendamentos-admin-modal-overlay"
+                        onClick={fecharModal}
+                    >
+                        <section
+                            className="agendamentos-admin-modal"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="agendamento-modal-titulo"
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            <header className="agendamentos-admin-modal-header">
+                                <h2 id="agendamento-modal-titulo">
+                                    {etapaExclusao === 0 ? 'Detalhes do agendamento' : 'Excluir agendamento'}
+                                </h2>
 
-                <button
-                    type="button"
-                    aria-label="Fechar detalhes"
-                    onClick={() => {
-                        if (salvandoExclusao) return;
-                        setAgendamentoSelecionado(null);
-                        setEtapaExclusao(0);
-                    }}
-                    disabled={salvandoExclusao}
-                >
-                    ×
-                </button>
-            </header>
+                                <button
+                                    type="button"
+                                    aria-label="Fechar detalhes"
+                                    onClick={fecharModal}
+                                    disabled={salvando || salvandoExclusao}
+                                >
+                                    ×
+                                </button>
+                            </header>
 
-            <div className="agendamentos-admin-modal-conteudo">
-                {etapaExclusao > 0 && (
-                    <div className="agendamentos-admin-exclusao-confirmacao">
-                        <p>
-                            {etapaExclusao === 1
-                                ? 'Você está prestes a excluir permanentemente este agendamento:'
-                                : 'Confirme pela segunda vez: esta exclusão é permanente e não poderá ser desfeita.'}
-                        </p>
-                        <p><strong>Cliente:</strong> {agendamentoSelecionado.clientes?.nome || 'Não informado'}</p>
-                        <p><strong>Data:</strong> {formatarData(agendamentoSelecionado.data)}</p>
-                        <p><strong>Horário:</strong> {agendamentoSelecionado.horario?.slice(0, 5) || 'Não informado'}</p>
-                        <p><strong>ID:</strong> #{agendamentoSelecionado.id}</p>
-                        {erroExclusao && (
-                            <p className="agendamentos-admin-exclusao-erro" role="alert">
-                                {erroExclusao}
-                            </p>
-                        )}
-                        {etapaExclusao === 2 && (
-                            <p className="agendamentos-admin-exclusao-alerta">
-                                As imagens de referência deste agendamento também serão removidas. O perfil do cliente e os demais agendamentos serão preservados.
-                            </p>
-                        )}
+                            <div className="agendamentos-admin-modal-conteudo">
+                                {etapaExclusao > 0 && (
+                                    <div className="agendamentos-admin-exclusao-confirmacao">
+                                        <p>
+                                            {etapaExclusao === 1
+                                                ? 'Você está prestes a excluir permanentemente este agendamento:'
+                                                : 'Confirme pela segunda vez: esta exclusão é permanente e não poderá ser desfeita.'}
+                                        </p>
+                                        <p><strong>Cliente:</strong> {agendamentoSelecionado.clientes?.nome || 'Não informado'}</p>
+                                        <p><strong>Data:</strong> {formatarData(agendamentoSelecionado.data)}</p>
+                                        <p><strong>Horário:</strong> {agendamentoSelecionado.horario?.slice(0, 5) || 'Não informado'}</p>
+                                        <p><strong>ID:</strong> #{agendamentoSelecionado.id}</p>
+                                        {erroExclusao && (
+                                            <p className="agendamentos-admin-exclusao-erro" role="alert">
+                                                {erroExclusao}
+                                            </p>
+                                        )}
+                                        {etapaExclusao === 2 && (
+                                            <p className="agendamentos-admin-exclusao-alerta">
+                                                As imagens de referência deste agendamento também serão removidas. O perfil do cliente e os demais agendamentos serão preservados.
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+
+                                {etapaExclusao === 0 && editando && (
+                                    <form
+                                        className="agendamentos-admin-form-edicao"
+                                        onSubmit={(event) => {
+                                            event.preventDefault();
+                                            salvarEdicao();
+                                        }}
+                                    >
+                                        {erroEdicao && (
+                                            <p className="agendamentos-admin-exclusao-erro" role="alert">
+                                                {erroEdicao}
+                                            </p>
+                                        )}
+
+                                        <label>
+                                            Nome do cliente
+                                            <input
+                                                name="nome"
+                                                value={formEdicao.nome}
+                                                onChange={atualizarCampo}
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            WhatsApp
+                                            <input
+                                                name="whatsapp"
+                                                value={formEdicao.whatsapp}
+                                                onChange={atualizarCampo}
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            Arte
+                                            <input
+                                                name="arte"
+                                                value={formEdicao.arte}
+                                                onChange={atualizarCampo}
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            Estilo
+                                            <input
+                                                name="estilo"
+                                                value={formEdicao.estilo}
+                                                onChange={atualizarCampo}
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            Descrição
+                                            <input
+                                                name="descricao"
+                                                value={formEdicao.descricao}
+                                                onChange={atualizarCampo}
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            Data
+                                            <input
+                                                name="data"
+                                                type="date"
+                                                value={formEdicao.data}
+                                                onChange={atualizarCampo}
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            Horário
+                                            <input
+                                                name="horario"
+                                                type="time"
+                                                value={formEdicao.horario}
+                                                onChange={atualizarCampo}
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            Status
+                                            <select
+                                                name="status"
+                                                value={formEdicao.status}
+                                                onChange={atualizarCampo}
+                                            >
+                                                <option value="aguardando_sinal">Aguardando sinal</option>
+                                                <option value="confirmado">Confirmado</option>
+                                                <option value="concluido">Concluído</option>
+                                                <option value="faltou">Faltou</option>
+                                                <option value="cancelado">Cancelado</option>
+                                            </select>
+                                        </label>
+
+                                        <label>
+                                            Valor do sinal (R$)
+                                            <input
+                                                name="valor_sinal"
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={formEdicao.valor_sinal}
+                                                onChange={atualizarCampo}
+                                            />
+                                        </label>
+
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                name="pagamento_sinal"
+                                                checked={Boolean(formEdicao.pagamento_sinal)}
+                                                onChange={atualizarCampo}
+                                            />
+                                            Sinal pago
+                                        </label>
+
+                                        <div className="agendamentos-admin-form-acoes">
+                                            <button
+                                                type="submit"
+                                                disabled={salvando}
+                                            >
+                                                {salvando ? 'Salvando...' : 'Salvar alterações'}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setErroEdicao('');
+                                                    setEditando(false);
+                                                }}
+                                                disabled={salvando}
+                                            >
+                                                Cancelar
+                                            </button>
+                                        </div>
+                                    </form>
+                                )}
+
+                                {etapaExclusao === 0 && !editando && (
+                                    <>
+                                        <p>
+                                            <strong>Data:</strong>{' '}
+                                            {formatarData(agendamentoSelecionado.data)}
+                                        </p>
+
+                                        <p>
+                                            <strong>Horário:</strong>{' '}
+                                            {agendamentoSelecionado.horario?.slice(0, 5) || 'Não informado'}
+                                        </p>
+
+                                        <p>
+                                            <strong>Cliente:</strong>{' '}
+                                            {agendamentoSelecionado.clientes?.nome || 'Não informado'}
+                                        </p>
+
+                                        <p>
+                                            <strong>WhatsApp:</strong>{' '}
+                                            {agendamentoSelecionado.clientes?.whatsapp || 'Não informado'}
+                                        </p>
+
+                                        <p>
+                                            <strong>Arte:</strong>{' '}
+                                            {agendamentoSelecionado.arte || 'Não informada'}
+                                        </p>
+
+                                        <p>
+                                            <strong>Estilo:</strong>{' '}
+                                            {agendamentoSelecionado.estilo || 'Não informado'}
+                                        </p>
+
+                                        <p>
+                                            <strong>Descrição:</strong>{' '}
+                                            {agendamentoSelecionado.descricao || 'Sem descrição'}
+                                        </p>
+
+                                        <p>
+                                            <strong>Status:</strong>{' '}
+                                            {agendamentoSelecionado.status}
+                                        </p>
+
+                                        <p>
+                                            <strong>Sinal pago:</strong>{' '}
+                                            {agendamentoSelecionado.pagamento_sinal ? 'Sim' : 'Não'}
+                                        </p>
+
+                                        <p>
+                                            <strong>Valor do sinal:</strong>{' '}
+                                            {agendamentoSelecionado.valor_sinal != null
+                                                ? Number(agendamentoSelecionado.valor_sinal)
+                                                    .toLocaleString('pt-BR', {
+                                                        style: 'currency',
+                                                        currency: 'BRL',
+                                                    })
+                                                : 'Não informado'}
+                                        </p>
+                                    </>
+                                )}
+                            </div>
+
+                            {etapaExclusao === 0 && !editando && (
+                                <div className="agendamentos-admin-modal-acoes">
+                                    <button
+                                        type="button"
+                                        onClick={iniciarEdicao}
+                                    >
+                                        Editar agendamento
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="agendamentos-admin-botao-excluir"
+                                        onClick={() => {
+                                            setErroExclusao('');
+                                            setEtapaExclusao(1);
+                                        }}
+                                    >
+                                        Excluir agendamento
+                                    </button>
+                                </div>
+                            )}
+
+                            {etapaExclusao > 0 && (
+                                <div className="agendamentos-admin-exclusao-acoes">
+                                    {etapaExclusao === 1 ? (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() => setEtapaExclusao(0)}
+                                                disabled={salvandoExclusao}
+                                            >
+                                                Cancelar
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setErroExclusao('');
+                                                    setEtapaExclusao(2);
+                                                }}
+                                                disabled={salvandoExclusao}
+                                            >
+                                                Continuar
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setErroExclusao('');
+                                                    setEtapaExclusao(1);
+                                                }}
+                                                disabled={salvandoExclusao}
+                                            >
+                                                Voltar
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="agendamentos-admin-botao-excluir"
+                                                onClick={excluirAgendamento}
+                                                disabled={salvandoExclusao}
+                                            >
+                                                {salvandoExclusao ? 'Excluindo...' : 'Excluir definitivamente'}
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                        </section>
                     </div>
                 )}
-
-                {etapaExclusao === 0 && editando && (
-                    <form
-                        className="agendamentos-admin-form-edicao"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            salvarEdicao();
-                        }}
-                    >
-                        <label>
-                            Nome do cliente
-
-                            <input
-                                name="nome"
-                                value={formEdicao.nome}
-                                onChange={atualizarCampo}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            WhatsApp
-
-                            <input 
-                                name="whatsapp"
-                                value={formEdicao.whatsapp}
-                                onChange={atualizarCampo}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Arte
-
-                            <input 
-                                name="arte"
-                                value={formEdicao.arte}
-                                onChange={atualizarCampo}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Estilo
-
-                            <input 
-                                name="estilo"
-                                value={formEdicao.estilo}
-                                onChange={atualizarCampo}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Descrição
-
-                            <input 
-                                name="descricao"
-                                value={formEdicao.descricao}
-                                onChange={atualizarCampo}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Data
-
-                            <input 
-                                name="data"
-                                type="date"
-                                value={formEdicao.data}
-                                onChange={atualizarCampo}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Horario
-
-                            <input 
-                                   name="horario"
-                                type="time"
-                                value={formEdicao.horario}
-                                onChange={atualizarCampo}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Valor do sinal (R$)
-
-                            <input 
-                                name="valor_sinal"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={formEdicao.valor_sinal}
-                                onChange={atualizarCampo}
-                            />
-                        </label>
-
-                        <div
-                            className="agendamentos-admin-form-acoes"
-                        >
-                            <button
-                                type="submit"
-                                disabled={salvando}
-                            >
-                                {salvando ? 'Salvando...' : 'Salvar alterações'}
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => setEditando(false)}
-                                disabled={salvando}
-                            >
-                                Cancelar
-                            </button>
-                        </div>
-
-                    </form>
-                )}
-
-                {etapaExclusao === 0 && !editando && (
-                    <>
-
-                <p>
-                    <strong>Data:</strong>{' '}
-                    {formatarData(agendamentoSelecionado.data)}
-                </p>
-
-                <p>
-                    <strong>Horário:</strong>{' '}
-                    {agendamentoSelecionado.horario?.slice(0, 5) || 'Não informado'}
-                </p>
-
-                <p>
-                    <strong>Cliente:</strong>{' '}
-                    {agendamentoSelecionado.clientes?.nome || 'Não informado'}
-                </p>
-
-                <p>
-                    <strong>WhatsApp:</strong>{' '}
-                    {agendamentoSelecionado.clientes?.whatsapp || 'Não informado'}
-                </p>
-
-                <p>
-                    <strong>Arte:</strong>{' '}
-                    {agendamentoSelecionado.arte || 'Não informada'}
-                </p>
-
-                <p>
-                    <strong>Estilo:</strong>{' '}
-                    {agendamentoSelecionado.estilo || 'Não informado'}
-                </p>
-
-                <p>
-                    <strong>Descrição:</strong>{' '}
-                    {agendamentoSelecionado.descricao || 'Sem descrição'}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>{' '}
-                    {agendamentoSelecionado.status}
-                </p>
-
-                <p>
-                    <strong>Sinal pago:</strong>{' '}
-                    {agendamentoSelecionado.pagamento_sinal ? 'Sim' : 'Não'}
-                </p>
-
-                <p>
-                    <strong>Valor do sinal:</strong>{' '}
-                    {agendamentoSelecionado.valor_sinal != null
-                        ? Number(agendamentoSelecionado.valor_sinal)
-                        .toLocaleString('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL',
-                        })
-                        : 'Não informado'}
-                </p>
-                        </>
-                    )}
-            </div>
-
-            {etapaExclusao === 0 && !editando && (
-                <div className="agendamentos-admin-modal-acoes">
-                    <button
-                        type="button"
-                        onClick={iniciarEdicao}
-                    >
-                        Editar agendamento
-                    </button>
-                    <button
-                        type="button"
-                        className="agendamentos-admin-botao-excluir"
-                        onClick={() => {
-                            setErroExclusao('');
-                            setEtapaExclusao(1);
-                        }}
-                    >
-                        Excluir agendamento
-                    </button>
-                </div>
-            )}
-
-            {etapaExclusao > 0 && (
-                <div className="agendamentos-admin-exclusao-acoes">
-                    {etapaExclusao === 1 ? (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => setEtapaExclusao(0)}
-                            >
-                                Cancelar
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setEtapaExclusao(2)}
-                            >
-                                Continuar
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => setEtapaExclusao(1)}
-                                disabled={salvandoExclusao}
-                            >
-                                Voltar
-                            </button>
-                            <button
-                                type="button"
-                                className="agendamentos-admin-botao-excluir"
-                                onClick={excluirAgendamento}
-                                disabled={salvandoExclusao}
-                            >
-                                {salvandoExclusao ? 'Excluindo...' : 'Excluir definitivamente'}
-                            </button>
-                        </>
-                    )}
-                </div>
-            )}
-        </section>
-    </div>
-)}
-
-
-
-                
             </main>
+
+                <IaAdminBotaoFlutuante modoInicial="resumo" />
+
         </AdminLayout>
     );
 }
 
 export default AgendamentosAdmin;
-

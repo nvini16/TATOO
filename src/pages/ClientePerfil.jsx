@@ -5,11 +5,13 @@ import { supabase } from '../lib/supabase';
 import AdminLayout from '../components/AdminLayout';
 import ClienteHistorico from '../components/clientePerfil/ClienteHistorico';
 import ClienteReferencias from '../components/clientePerfil/ClienteReferencias';
+import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 function ClientePerfil() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const API_URL = import.meta.env.VITE_API_URL || '';
 
   const [cliente, setCliente] = useState(null);
   const [agendamentos, setAgendamentos] = useState([]);
@@ -31,7 +33,7 @@ function ClientePerfil() {
 
         if (erroSessao || !session) {
           await supabase.auth.signOut();
-          navigate('/LoginAdmin', { replace: true });
+          if (ativo) navigate('/LoginAdmin', { replace: true });
           return;
         }
 
@@ -50,7 +52,7 @@ function ClientePerfil() {
           [401, 403].includes(respostaAgendamentos.status)
         ) {
           await supabase.auth.signOut();
-          navigate('/LoginAdmin', { replace: true });
+          if (ativo) navigate('/LoginAdmin', { replace: true });
           return;
         }
 
@@ -68,17 +70,19 @@ function ClientePerfil() {
           throw new Error('A API retornou dados em formato inválido.');
         }
 
+        const idAlvo = String(id || '');
+
         const clienteEncontrado = dadosClientes.find(
-          (item) => item.id === id
+          (item) => String(item?.id ?? '') === idAlvo
+        );
+
+        const agendamentosCliente = dadosAgendamentos.filter(
+          (item) => String(item?.cliente_id ?? '') === idAlvo
         );
 
         if (ativo) {
           setCliente(clienteEncontrado || null);
-          setAgendamentos(
-            dadosAgendamentos.filter(
-              (item) => item.cliente_id === id
-            )
-          );
+          setAgendamentos(agendamentosCliente);
 
           if (!clienteEncontrado) {
             setErro('Cliente não encontrado.');
@@ -105,13 +109,18 @@ function ClientePerfil() {
   }, [id, navigate]);
 
   const numeroWhatsApp = String(cliente?.whatsapp || '').replace(/\D/g, '');
-  const numeroInternacional = numeroWhatsApp.startsWith('55')
+  const temCodigoPais =
+    numeroWhatsApp.startsWith('55') &&
+    (numeroWhatsApp.length === 12 || numeroWhatsApp.length === 13);
+  const semCodigoPais =
+    numeroWhatsApp.length === 10 || numeroWhatsApp.length === 11;
+
+  const whatsappValido = temCodigoPais || semCodigoPais;
+  const numeroInternacional = temCodigoPais
     ? numeroWhatsApp
-    : `55${numeroWhatsApp}`;
-  const whatsappValido =
-    (numeroWhatsApp.length === 10 || numeroWhatsApp.length === 11) ||
-    (numeroWhatsApp.startsWith('55') &&
-      (numeroWhatsApp.length === 12 || numeroWhatsApp.length === 13));
+    : semCodigoPais
+      ? `55${numeroWhatsApp}`
+      : '';
 
   const agora = new Date();
 
@@ -121,19 +130,19 @@ function ClientePerfil() {
         return false;
       }
 
-      if (!agendamento.data || !agendamento.horario) {
+      const dataStr = String(agendamento.data || '').slice(0, 10);
+      const horarioStr = String(agendamento.horario || '').slice(0, 5);
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dataStr) || !/^\d{2}:\d{2}$/.test(horarioStr)) {
         return false;
       }
 
-      const dataHora = new Date(
-        `${agendamento.data}T${agendamento.horario}`
-      );
-
+      const dataHora = new Date(`${dataStr}T${horarioStr}:00`);
       return !Number.isNaN(dataHora.getTime()) && dataHora > agora;
     })
     .sort((a, b) => {
-      const dataA = `${a.data}T${a.horario}`;
-      const dataB = `${b.data}T${b.horario}`;
+      const dataA = `${String(a.data || '').slice(0, 10)}T${String(a.horario || '').slice(0, 5)}`;
+      const dataB = `${String(b.data || '').slice(0, 10)}T${String(b.horario || '').slice(0, 5)}`;
 
       return dataA.localeCompare(dataB);
     })[0];
@@ -147,9 +156,9 @@ Aqui é a Letícia, da Marsali Tattoo. Gostaria de conversar com você.
 Podemos conversar por aqui?`;
 
   if (proximoAgendamento) {
-    const [ano, mes, dia] = proximoAgendamento.data.split('-');
+    const [ano, mes, dia] = String(proximoAgendamento.data).slice(0, 10).split('-');
     const dataFormatada = `${dia}/${mes}/${ano}`;
-    const horarioFormatado = proximoAgendamento.horario.slice(0, 5);
+    const horarioFormatado = String(proximoAgendamento.horario).slice(0, 5);
 
     mensagem = `Olá, ${nomeCliente}! Tudo bem?
 
@@ -222,6 +231,14 @@ Podemos conversar por aqui?`;
           <MessageCircle size={22} aria-hidden="true" />
           <span>Falar com cliente</span>
         </a>
+      )}
+
+      {!carregando && !erro && cliente && (
+        <IaAdminBotaoFlutuante
+          clienteId={cliente.id}
+          nomeCliente={cliente.nome}
+          modoInicial="cliente"
+        />
       )}
     </AdminLayout>
   );

@@ -1,6 +1,6 @@
-import IndicadorCard from './IndicadorCard'
+import IndicadorCard from './IndicadorCard';
 
-function TotalAgendamentos({ agendamentos, carregando, erro }) {
+function TotalAgendamentos({ agendamentos = [], carregando = false, erro = '' }) {
     let valor = '_';
     let descricao = 'Nenhum dado carregado';
 
@@ -8,6 +8,7 @@ function TotalAgendamentos({ agendamentos, carregando, erro }) {
         valor = 'Carregando...';
         descricao = 'Consultando agendamentos...';
     } else if (erro) {
+        valor = '_';
         descricao = erro;
     } else if (Array.isArray(agendamentos)) {
         valor = agendamentos.length;
@@ -19,8 +20,8 @@ function TotalAgendamentos({ agendamentos, carregando, erro }) {
             titulo="Total de agendamentos"
             valor={valor}
             descricao={descricao}
-         />
+        />
     );
 }
 
-export default TotalAgendamentos; 
+export default TotalAgendamentos;

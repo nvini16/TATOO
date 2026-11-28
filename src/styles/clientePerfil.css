@@ -1,15 +1,14 @@
-
 .cliente-perfil-page {
   min-height: 100vh;
-  padding: 40px;
+  padding: 40px 40px 104px;
   box-sizing: border-box;
   background-color: var(--marsali-tatoo-color-white);
   color: var(--marsali-tatoo-color-dark-green);
 }
 
 .cliente-perfil-page::selection {
-      background-color: var(--marsali-tatoo-color-gold);
-    color: var(--marsali-tatoo-color-white);
+  background-color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-white);
 }
 
 .cliente-perfil-page > h1 {
@@ -20,9 +19,12 @@
   border-bottom: 1px solid var(--marsali-tatoo-color-gold);
 }
 
-.cliente-perfil-page > section,
-.cliente-perfil-page > section:not(.cliente-historico) {
+.cliente-perfil-page > section {
   margin-bottom: 28px;
+}
+
+.cliente-perfil-page > section:last-child {
+  margin-bottom: 0;
 }
 
 .cliente-perfil-page > section:not(.cliente-historico) {
@@ -55,7 +57,7 @@
 
 @media (max-width: 768px) {
   .cliente-perfil-page {
-    padding: 24px 16px;
+    padding: 24px 16px 96px;
   }
 
   .cliente-perfil-page > h1 {
@@ -67,13 +69,11 @@
   }
 }
 
-
-
 /* Ação de contato sempre acessível no perfil do cliente */
 .cliente-perfil-contato-fixo {
   position: fixed;
   right: 28px;
-  bottom: 28px;
+  bottom: 30px;
   z-index: 1100;
   display: inline-flex;
   align-items: center;
@@ -94,6 +94,7 @@
 .cliente-perfil-contato-fixo svg {
   flex-shrink: 0;
   color: var(--marsali-tatoo-color-gold);
+  transition: color 0.2s ease;
 }
 
 .cliente-perfil-contato-fixo:hover,
@@ -101,6 +102,11 @@
   background: var(--marsali-tatoo-color-gold);
   color: var(--marsali-tatoo-color-dark-green);
   transform: translateY(-2px);
+}
+
+.cliente-perfil-contato-fixo:focus-visible {
+  outline: 3px solid var(--marsali-tatoo-color-gold);
+  outline-offset: 3px;
 }
 
 .cliente-perfil-contato-fixo:hover svg,
@@ -111,7 +117,7 @@
 @media (max-width: 768px) {
   .cliente-perfil-contato-fixo {
     right: 16px;
-    bottom: 24px;
+    bottom: 70px;
     min-height: 52px;
     padding: 0 16px;
     font-size: 0.95rem;
@@ -119,8 +125,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cliente-perfil-contato-fixo {
-    transition: none;
+  .cliente-perfil-contato-fixo,
+  .cliente-perfil-contato-fixo svg {
+    transition: none !important;
+    animation: none !important;
   }
 
   .cliente-perfil-contato-fixo:hover,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DayPicker } from 'react-day-picker';
 import { ptBR } from 'date-fns/locale';
 import 'react-day-picker/src/style.css';
@@ -19,10 +19,24 @@ function formatarDataLocal(data) {
     return `${ano}-${mes}-${dia}`;
 }
 
+function obterInicioDiaLocal(referencia = new Date()) {
+    return new Date(
+        referencia.getFullYear(),
+        referencia.getMonth(),
+        referencia.getDate()
+    );
+}
+
 function CalendarioAgendamento({ dataSelecionada, onSelecionarData }) {
     const [datasOcupadas, setDatasOcupadas] = useState([]);
     const [estadoDisponibilidade, setEstadoDisponibilidade] = useState('carregando');
     const [tentativa, setTentativa] = useState(0);
+
+    const onSelecionarDataRef = useRef(onSelecionarData);
+
+    useEffect(() => {
+        onSelecionarDataRef.current = onSelecionarData;
+    }, [onSelecionarData]);
 
     useEffect(() => {
         const controlador = new AbortController();
@@ -35,7 +49,7 @@ function CalendarioAgendamento({ dataSelecionada, onSelecionarData }) {
                     `${API_URL}/api/agendamentos/datas-ocupadas`,
                     {
                         signal: controlador.signal,
-                        cache: 'no-store'
+                        cache: 'no-store',
                     }
                 );
 
@@ -60,14 +74,14 @@ function CalendarioAgendamento({ dataSelecionada, onSelecionarData }) {
                 );
                 setEstadoDisponibilidade('pronto');
             } catch (erro) {
-                if (erro.name === 'AbortError') return;
+                if (erro?.name === 'AbortError') return;
 
                 console.error('Erro ao carregar datas ocupadas:', erro);
                 setEstadoDisponibilidade('erro');
             }
         }
 
-        carregarDatasOcupadas();
+        void carregarDatasOcupadas();
 
         return () => controlador.abort();
     }, [tentativa]);
@@ -80,25 +94,21 @@ function CalendarioAgendamento({ dataSelecionada, onSelecionarData }) {
     useEffect(() => {
         if (
             estadoDisponibilidade === 'pronto' &&
-            dataSelecionada &&
+            dataSelecionada instanceof Date &&
+            !Number.isNaN(dataSelecionada.getTime()) &&
             chavesDatasOcupadas.has(formatarDataLocal(dataSelecionada))
         ) {
-            onSelecionarData(undefined);
+            onSelecionarDataRef.current?.(undefined);
         }
-    }, [
-        estadoDisponibilidade,
-        dataSelecionada,
-        chavesDatasOcupadas,
-        onSelecionarData
-    ]);
+    }, [estadoDisponibilidade, dataSelecionada, chavesDatasOcupadas]);
+
+    const inicioHoje = obterInicioDiaLocal();
 
     const desabilitarData = (data) => {
         if (estadoDisponibilidade !== 'pronto') return true;
+        if (!(data instanceof Date) || Number.isNaN(data.getTime())) return true;
 
-        const hoje = new Date();
-        hoje.setHours(0, 0, 0, 0);
-
-        return data < hoje || chavesDatasOcupadas.has(formatarDataLocal(data));
+        return data < inicioHoje || chavesDatasOcupadas.has(formatarDataLocal(data));
     };
 
     return (

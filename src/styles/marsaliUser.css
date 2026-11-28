@@ -5,13 +5,14 @@
     font-family: inherit;
 }
 
-
 .mu-header {
-    /* width: 100%; */
     background: var(--marsali-tatoo-color-dark-green);
     color: var(--marsali-tatoo-color-white);
     padding: 30px 24px;
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
 }
 
 .mu-header-content {
@@ -25,17 +26,20 @@
 
 .mu-header-link {
     display: flex;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .mu-header-link a {
-    text-decoration: none;
     color: var(--marsali-tatoo-color-white);
     font-size: 15px;
     text-decoration: none;
-    transition: 0.2s ease;
+    white-space: nowrap;
+    transition: color 0.2s ease;
 }
 
-.mu-header-link a:hover {
+.mu-header-link a:hover,
+.mu-header-link a:focus-visible {
     color: var(--marsali-tatoo-color-gold);
     text-decoration: underline;
 }
@@ -86,7 +90,6 @@
     color: var(--marsali-tatoo-color-transparent-white);
     font-size: 13px;
 }
-
 
 .mu-container {
     width: 100%;
@@ -142,7 +145,6 @@
     opacity: 1;
     font-weight: 650;
 }
-
 
 .mu-content {
     padding-top: 28px;
@@ -247,11 +249,10 @@
 .mu-card-icon {
     width: 40px;
     height: 40px;
-    margin: 0;
+    margin: 0 0 13px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 13px;
     border-radius: 9px;
     background: var(--marsali-tatoo-color-transparent-gold);
     color: var(--marsali-tatoo-color-green);
@@ -378,14 +379,6 @@
     text-align: center;
 }
 
-/* .mu-footer a {
-    
-} */
-
-/* .mu-footer a:hover {
-    
-} */
-
 /* Acessibilidade */
 
 .mu-tab:focus-visible,
@@ -404,6 +397,10 @@
 
     .mu-header-content {
         gap: 14px;
+    }
+
+    .mu-header-link a {
+        font-size: 13px;
     }
 
     .mu-avatar {
@@ -490,19 +487,6 @@
         min-height: 135px;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .mu-content {
-        animation: none;
-    }
-
-    .mu-dashboard-card,
-    .mu-tab,
-    .mu-footer a {
-        transition: none;
-    }
-}
-
 
 /* Galeria de referências */
 
@@ -673,17 +657,6 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .mu-reference-item img,
-    .mu-reference-close {
-        transition: none;
-    }
-
-    .mu-reference-viewer {
-        animation: none;
-    }
-}
-
 /* Busca avançada da aba Referências do cliente */
 .mu-reference-filters {
     display: flex;
@@ -826,7 +799,6 @@
     }
 }
 
-
 /* Encerramento da sessão do cliente */
 .mu-logout-button {
     display: inline-flex;
@@ -856,7 +828,7 @@
 }
 
 .mu-logout-button:disabled {
-    cursor: wait;
+    cursor: not-allowed;
     opacity: 0.6;
 }
 
@@ -864,4 +836,21 @@
     margin: 16px 0 0;
     color: #8b3d36;
     font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marsali-user-page *,
+    .marsali-user-page *::before,
+    .marsali-user-page *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .mu-dashboard-card:hover {
+        transform: none;
+    }
+
+    .mu-reference-item:hover img {
+        transform: none;
+    }
 }

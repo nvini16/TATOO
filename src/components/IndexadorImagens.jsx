@@ -105,6 +105,7 @@ function IndexadorImagens({ onImagensChange }) {
     const [erro, setErro] = useState('');
     const imagensRef = useRef([]);
     const processamentoRef = useRef(false);
+    const desmontadoRef = useRef(false);
 
     useEffect(() => {
         onImagensChange(imagens);
@@ -115,13 +116,15 @@ function IndexadorImagens({ onImagensChange }) {
     }, [imagens]);
 
     useEffect(() => {
+        desmontadoRef.current = false;
         return () => {
+            desmontadoRef.current = true;
             imagensRef.current.forEach((imagem) => URL.revokeObjectURL(imagem.url));
         };
     }, []);
 
     const adicionarArquivos = async (arquivosRecebidos) => {
-        if (processamentoRef.current) return;
+        if (processamentoRef.current || desmontadoRef.current) return;
 
         const arquivosImagem = arquivosRecebidos.filter((arquivo) => arquivo.type.startsWith('image/'));
         const arquivosInvalidos = arquivosRecebidos.length - arquivosImagem.length;
@@ -153,43 +156,62 @@ function IndexadorImagens({ onImagensChange }) {
         const novasImagens = [];
         const falhas = [];
 
-        for (let indice = 0; indice < arquivos.length; indice += 1) {
-            const arquivoOriginal = arquivos[indice];
-            setMensagem(`Otimizando imagem ${indice + 1} de ${arquivos.length}...`);
+        try {
+            for (let indice = 0; indice < arquivos.length; indice += 1) {
+                if (desmontadoRef.current) break;
 
-            try {
-                const arquivo = await otimizarImagem(arquivoOriginal);
-                novasImagens.push({
-                    arquivo,
-                    url: URL.createObjectURL(arquivo),
-                    tamanhoOriginal: arquivoOriginal.size,
-                    tamanhoFinal: arquivo.size,
-                });
-            } catch (erroOtimizacao) {
-                falhas.push(`${arquivoOriginal.name}: ${erroOtimizacao.message}`);
+                const arquivoOriginal = arquivos[indice];
+                setMensagem(`Otimizando imagem ${indice + 1} de ${arquivos.length}...`);
+
+                try {
+                    const arquivo = await otimizarImagem(arquivoOriginal);
+                    const url = URL.createObjectURL(arquivo);
+
+                    if (desmontadoRef.current) {
+                        URL.revokeObjectURL(url);
+                        break;
+                    }
+
+                    novasImagens.push({
+                        arquivo,
+                        url,
+                        tamanhoOriginal: arquivoOriginal.size,
+                        tamanhoFinal: arquivo.size,
+                    });
+                } catch (erroOtimizacao) {
+                    falhas.push(`${arquivoOriginal.name}: ${erroOtimizacao.message}`);
+                }
             }
-        }
 
-        const imagensAtualizadas = [...imagensRef.current, ...novasImagens];
-        imagensRef.current = imagensAtualizadas;
-        setImagens(imagensAtualizadas);
-        processamentoRef.current = false;
-        setOtimizando(false);
+            if (desmontadoRef.current) {
+                novasImagens.forEach((imagem) => URL.revokeObjectURL(imagem.url));
+                return;
+            }
 
-        if (falhas.length > 0) {
-            setErro(falhas.join(' '));
-        }
+            const imagensAtualizadas = [...imagensRef.current, ...novasImagens];
+            imagensRef.current = imagensAtualizadas;
+            setImagens(imagensAtualizadas);
 
-        if (novasImagens.length > 0) {
-            const bytesAntes = novasImagens.reduce((total, imagem) => total + imagem.tamanhoOriginal, 0);
-            const bytesDepois = novasImagens.reduce((total, imagem) => total + imagem.tamanhoFinal, 0);
-            const economizados = bytesAntes - bytesDepois;
+            if (falhas.length > 0) {
+                setErro(falhas.join(' '));
+            }
 
-            setMensagem(economizados > 0
-                ? `Pronto: ${novasImagens.length} imagem(ns) processada(s). Economia de ${formatarTamanho(economizados)}.`
-                : `${novasImagens.length} imagem(ns) pronta(s) para envio.`);
-        } else if (falhas.length === 0) {
-            setMensagem('');
+            if (novasImagens.length > 0) {
+                const bytesAntes = novasImagens.reduce((total, imagem) => total + imagem.tamanhoOriginal, 0);
+                const bytesDepois = novasImagens.reduce((total, imagem) => total + imagem.tamanhoFinal, 0);
+                const economizados = bytesAntes - bytesDepois;
+
+                setMensagem(economizados > 0
+                    ? `Pronto: ${novasImagens.length} imagem(ns) processada(s). Economia de ${formatarTamanho(economizados)}.`
+                    : `${novasImagens.length} imagem(ns) pronta(s) para envio.`);
+            } else if (falhas.length === 0) {
+                setMensagem('');
+            }
+        } finally {
+            processamentoRef.current = false;
+            if (!desmontadoRef.current) {
+                setOtimizando(false);
+            }
         }
     };
 
@@ -213,10 +235,10 @@ function IndexadorImagens({ onImagensChange }) {
     const handleRemoverImagem = (indexParaRemover) => {
         if (otimizando) return;
 
-        const imagemRemovida = imagensRef.current[indexParaRemover];
+        const imagemRemovida = imagens[indexParaRemover];
         if (imagemRemovida) URL.revokeObjectURL(imagemRemovida.url);
 
-        const imagensAtualizadas = imagensRef.current.filter((_, index) => index !== indexParaRemover);
+        const imagensAtualizadas = imagens.filter((_, index) => index !== indexParaRemover);
         imagensRef.current = imagensAtualizadas;
         setImagens(imagensAtualizadas);
         setErro('');
@@ -265,7 +287,7 @@ function IndexadorImagens({ onImagensChange }) {
                             disabled={otimizando}
                             aria-label={`Remover ${preview.arquivo.name}`}
                         >
-                            𝓧
+                            <span aria-hidden="true">𝓧</span>
                         </button>
 
                         <img src={preview.url} alt={preview.arquivo.name} loading="lazy" />

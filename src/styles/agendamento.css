@@ -20,22 +20,21 @@
 }
 
 .agendamento-page::before {
-    content:"";
-    position: absolute;
-    top: 0; 
-    right: 0;
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
 
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 
-      background-image: 
-  linear-gradient(
-    
-    rgba(132, 129, 129, 0.867),
+  background-image:
+    linear-gradient(
+      rgba(132, 129, 129, 0.867),
       rgba(24, 23, 23, 0.849) 50%,
       var(--marsali-tatoo-color-black)
     ),
-  url('../assets/body.webp.jpeg');
+    url('../assets/body.webp.jpeg');
   background-attachment: fixed;
   background-position: center;
   background-repeat: no-repeat;
@@ -43,10 +42,9 @@
 }
 
 .agendamento-page > * {
-    position: relative;
-    z-index: 1;
+  position: relative;
+  z-index: 1;
 }
-
 
 .agendamento-page h1 {
   color: var(--marsali-tatoo-color-gold);
@@ -71,7 +69,7 @@
   border-bottom: 2px solid var(--marsali-tatoo-color-gold);
 }
 
-.agendamento-page section, 
+.agendamento-page section,
 .agendamento-page form {
   margin-bottom: 48px;
   max-width: 900px;
@@ -79,45 +77,47 @@
   margin-right: auto;
 }
 
-.agendamento-page input, 
-.agendamento-page select, 
+.agendamento-page input,
+.agendamento-page select,
 .agendamento-page textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 16px;
   margin-bottom: 16px;
   border-radius: 10px;
-  border: 1px solid var(--marsali-tatoo-color-gold);
+  border: 2px solid var(--marsali-tatoo-color-gold);
   background-color: #ffffff26;
   color: var(--marsali-tatoo-color-gold);
   font-size: 16px;
 }
 
-textarea {
-  min-height: 120px;
+.agendamento-page textarea {
+  min-height: 160px;
   resize: vertical;
-  color: var(--marsali-tatoo-color-white) !important;
+  color: var(--marsali-tatoo-color-white);
   caret-color: var(--marsali-tatoo-color-gold);
 }
 
-textarea::selection {
+.agendamento-page textarea::selection {
   background-color: var(--marsali-tatoo-color-gold);
-  color: var(--marsali-tatoo-color-white);
+  color: var(--marsali-tatoo-color-black);
 }
 
-::placeholder {
+.agendamento-page input::placeholder,
+.agendamento-page textarea::placeholder {
   color: var(--marsali-tatoo-color-gold);
-  border-radius: 16px;
+  opacity: 0.85;
 }
 
 select[name="horario"] {
   border-radius: 10px;
 }
 
-.agendamento-page input:focus, 
-.agendamento-page select:focus, 
+.agendamento-page input:focus,
+.agendamento-page select:focus,
 .agendamento-page textarea:focus {
-  border: 3px solid var(--marsali-tatoo-color-gold);
+  border-color: var(--marsali-tatoo-color-gold);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
   outline: none;
 }
 
@@ -127,6 +127,10 @@ select[name="horario"] {
   justify-content: space-between;
   gap: 30px;
   width: 100%;
+}
+
+.agendamento-acoes > * {
+  flex: 1;
 }
 
 .agendamento-acoes button {
@@ -139,14 +143,22 @@ select[name="horario"] {
   font-weight: 700;
   cursor: pointer;
   width: 100%;
-  transition: 
+  transition:
     transform 0.3s ease,
-    background-color 0.3s ease;
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
-.agendamento-acoes button:hover {
-  background-color: var(--marsali-tatoo-color-white); 
+.agendamento-acoes button:hover:not(:disabled) {
+  background-color: var(--marsali-tatoo-color-white);
+  color: var(--marsali-tatoo-color-black);
   transform: translateY(-3px);
+}
+
+.agendamento-acoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .agendamento-link {
@@ -154,38 +166,29 @@ select[name="horario"] {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-
   font-size: 16px;
-
   border-top: 2px solid var(--marsali-tatoo-color-gold);
   padding: 12px 24px;
   border-bottom: 2px solid var(--marsali-tatoo-color-gold);
   background: transparent;
   color: var(--marsali-tatoo-color-white);
-
-    text-decoration: none;
-    cursor: pointer;
-
-    transition:
-        color 0.2s ease,
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .agendamento-link:hover {
-    background-color: var(--marsali-tatoo-color-white);
-    color: var(--marsali-tatoo-color-gold);
-    border-color: var(--marsali-tatoo-color-gold);
-    transform: translateY(-2px);
+  background-color: var(--marsali-tatoo-color-white);
+  color: var(--marsali-tatoo-color-black);
+  border-color: var(--marsali-tatoo-color-gold);
+  transform: translateY(-2px);
 }
-
-.agendamento-page textarea {
-  min-height: 160px;
-  resize: vertical;
-  color: var(--marsali-tatoo-color-transparent-white);
-}
-
 
 .agendamento-opcao {
   display: flex;
@@ -201,6 +204,10 @@ select[name="horario"] {
 }
 
 @media (max-width: 768px) {
+  .agendamento-page::before {
+    background-attachment: scroll;
+  }
+
   .agendamento-page {
     padding: 48px 20px;
   }
@@ -209,11 +216,9 @@ select[name="horario"] {
     font-size: 36px;
   }
 
- 
-
   .agendamento-acoes {
     display: flex;
-    
+    gap: 16px;
   }
 
   .agendamento-acoes button {
@@ -232,7 +237,6 @@ select[name="horario"] {
 
   .agendamento-opcao {
     font-size: x-large;
-    
   }
 
   .agendamento-page textarea {
@@ -240,3 +244,11 @@ select[name="horario"] {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .agendamento-page *,
+  .agendamento-page *::before,
+  .agendamento-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -24,6 +24,7 @@
     background-color: rgba(245, 245, 245, 0.04);
     border: 1px dashed var(--marsali-tatoo-color-gold);
     border-radius: 30px;
+    cursor: pointer;
     transition:
         border-color 0.3s ease,
         background-color 0.3s ease,
@@ -36,7 +37,7 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-.indexador-imagens-area label {
+.indexador-imagens-area > span {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -46,7 +47,6 @@
     font-weight: 700;
     text-align: center;
     border-radius: 8px;
-    cursor: pointer;
     transition:
         background-color 0.3s ease,
         color 0.3s ease,
@@ -54,14 +54,14 @@
         transform 0.3s ease;
 }
 
-.indexador-imagens-area label:hover {
+.indexador-imagens-area:hover > span {
     color: var(--marsali-tatoo-color-gold);
     transform: translateY(-2px);
 }
 
-.indexador-imagens-area input[type="file"]:focus-visible + label,
-.indexador-imagens-area:has(input[type="file"]:focus-visible) label,
-.indexador-imagens-area label:focus-visible {
+.indexador-imagens-area input[type="file"]:focus-visible ~ span,
+.indexador-imagens-area:has(input[type="file"]:focus-visible) > span,
+.indexador-imagens-area:focus-visible {
     outline: 2px solid var(--marsali-tatoo-color-gold);
     outline-offset: 4px;
 }
@@ -201,7 +201,7 @@
         animation: none !important;
     }
 
-    .indexador-imagens-area label:hover,
+    .indexador-imagens-area:hover > span,
     .indexador-imagem-card:hover,
     .indexador-imagem-remover:hover:not(:disabled) {
         transform: none;

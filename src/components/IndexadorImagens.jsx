@@ -250,15 +250,16 @@ function IndexadorImagens({ onImagensChange }) {
             <h2>Imagem(ns) da tattoo</h2>
             <p>Até {LIMITE_IMAGENS} imagens. Elas são otimizadas automaticamente no seu dispositivo antes do envio.</p>
 
-            <div
+            <label
+                htmlFor="selecionar-imagens"
                 className="indexador-imagens-area"
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
                 aria-busy={otimizando}
             >
-                <label htmlFor="selecionar-imagens">
+                <span>
                     {otimizando ? 'Otimizando suas imagens...' : 'Clique aqui para selecionar ou arraste as imagens'}
-                </label>
+                </span>
 
                 <input
                     id="selecionar-imagens"
@@ -268,7 +269,7 @@ function IndexadorImagens({ onImagensChange }) {
                     disabled={otimizando || imagens.length >= LIMITE_IMAGENS}
                     onChange={handleSelecionarImagens}
                 />
-            </div>
+            </label>
 
             {otimizando && <p role="status" aria-live="polite">{mensagem}</p>}
             {!otimizando && mensagem && <p role="status" aria-live="polite">{mensagem}</p>}

@@ -1,5 +1,59 @@
 const supabase = require('../lib/supabase');
 
+async function obterOuCriarCliente(user) {
+    const {
+        data: clienteExistente,
+        error: erroBusca,
+    } = await supabase
+        .from('clientes')
+        .select('id, nome, whatsapp, criado_em')
+        .eq('auth_user_id', user.id)
+        .maybeSingle();
+
+    if (erroBusca) {
+        throw erroBusca;
+    }
+
+    if (clienteExistente) {
+        return clienteExistente;
+    }
+
+    const nomeSugerido =
+        user.user_metadata?.full_name?.trim() ||
+        user.user_metadata?.name?.trim() ||
+        user.email?.split('@')[0]?.trim() ||
+        'Cliente';
+
+    const {
+        data: novoCliente,
+        error: erroInsercao,
+    } = await supabase
+        .from('clientes')
+        .insert({
+            auth_user_id: user.id,
+            nome: nomeSugerido,
+            whatsapp: null,
+        })
+        .select('id, nome, whatsapp, criado_em')
+        .single();
+
+    if (erroInsercao) {
+        const { data: reconsulta } = await supabase
+            .from('clientes')
+            .select('id, nome, whatsapp, criado_em')
+            .eq('auth_user_id', user.id)
+            .maybeSingle();
+
+        if (reconsulta) {
+            return reconsulta;
+        }
+
+        throw erroInsercao;
+    }
+
+    return novoCliente;
+}
+
 async function requireCliente(req, res, next) {
     try {
         const authorization = req.headers.authorization;
@@ -29,26 +83,7 @@ async function requireCliente(req, res, next) {
             });
         }
 
-        const {
-            data: cliente,
-            error: erroCliente,
-        } = await supabase
-            .from('clientes')
-            .select('id, nome, whatsapp, criado_em')
-            .eq('auth_user_id', user.id)
-            .maybeSingle();
-
-        if (erroCliente) {
-            return res.status(500).json({
-                erro: 'Não foi possível consultar o perfil do cliente.',
-            });
-        }
-
-        if (!cliente) {
-            return res.status(404).json({
-                erro: 'Perfil de cliente não encontrado.',
-            });
-        }
+        const cliente = await obterOuCriarCliente(user);
 
         req.usuario = user;
         req.cliente = cliente;

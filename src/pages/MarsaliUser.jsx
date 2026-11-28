@@ -130,6 +130,27 @@ function formatarDataBr(data) {
     return `${dia}/${mes}/${ano}`;
 }
 
+async function obterTokenAtivo() {
+    const {
+        data: { session },
+        error: erroSessao
+    } = await supabase.auth.getSession();
+
+    if (erroSessao) throw erroSessao;
+
+    if (session?.access_token) {
+        return session.access_token;
+    }
+
+    const {
+        data: { session: sessaoAtualizada },
+        error: erroRefresh
+    } = await supabase.auth.refreshSession();
+
+    if (erroRefresh) return null;
+    return sessaoAtualizada?.access_token || null;
+}
+
 function MarsaliUser() {
     const [perfil, setPerfil] = useState(null);
     const [carregando, setCarregando] = useState(true);
@@ -162,17 +183,13 @@ function MarsaliUser() {
     useEffect(() => {
         let ativo = true;
 
-        async function carregarPerfil() {
+        async function carregarPerfil(sessionOverride = null) {
             try {
-                const {
-                    data: { session },
-                    error: erroSessao
-                } = await supabase.auth.getSession();
+                const token = sessionOverride?.access_token || await obterTokenAtivo();
 
-                if (erroSessao) throw erroSessao;
-
-                if (!session?.access_token) {
+                if (!token) {
                     if (ativo) {
+                        setPerfil(null);
                         setErro('Você precisa entrar na sua conta para aceder a esta área.');
                     }
                     return;
@@ -182,12 +199,21 @@ function MarsaliUser() {
                     `${API_URL}/api/cliente/perfil`,
                     {
                         headers: {
-                            Authorization: `Bearer ${session.access_token}`
+                            Authorization: `Bearer ${token}`
                         }
                     }
                 );
 
                 const resultado = await resposta.json().catch(() => ({}));
+
+                if (resposta.status === 401) {
+                    await supabase.auth.signOut({ scope: 'local' });
+                    if (ativo) {
+                        setPerfil(null);
+                        setErro('Sua sessão expirou. Entre novamente na sua conta.');
+                    }
+                    return;
+                }
 
                 if (!resposta.ok) {
                     throw new Error(
@@ -196,6 +222,7 @@ function MarsaliUser() {
                 }
 
                 if (ativo) {
+                    setErro('');
                     setPerfil(resultado.cliente || null);
                 }
             } catch (erroCarga) {
@@ -215,8 +242,30 @@ function MarsaliUser() {
 
         void carregarPerfil();
 
+        const {
+            data: { subscription }
+        } = supabase.auth.onAuthStateChange((evento, session) => {
+            if (!ativo) return;
+
+            if (evento === 'SIGNED_OUT') {
+                setPerfil(null);
+                setAgendamentos([]);
+                setAgendaCarregada(false);
+                setReferencias([]);
+                setReferenciasCarregadas(false);
+                setErro('Você precisa entrar na sua conta para aceder a esta área.');
+                setCarregando(false);
+                return;
+            }
+
+            if ((evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') && session) {
+                void carregarPerfil(session);
+            }
+        });
+
         return () => {
             ativo = false;
+            subscription.unsubscribe();
         };
     }, []);
 
@@ -230,14 +279,9 @@ function MarsaliUser() {
             setErroAgenda('');
 
             try {
-                const {
-                    data: { session },
-                    error: erroSessao
-                } = await supabase.auth.getSession();
+                const token = await obterTokenAtivo();
 
-                if (erroSessao) throw erroSessao;
-
-                if (!session?.access_token) {
+                if (!token) {
                     throw new Error('Sua sessão expirou. Entre novamente.');
                 }
 
@@ -245,12 +289,17 @@ function MarsaliUser() {
                     `${API_URL}/api/cliente/agendamentos`,
                     {
                         headers: {
-                            Authorization: `Bearer ${session.access_token}`
+                            Authorization: `Bearer ${token}`
                         }
                     }
                 );
 
                 const resultado = await resposta.json().catch(() => ({}));
+
+                if (resposta.status === 401) {
+                    await supabase.auth.signOut({ scope: 'local' });
+                    throw new Error('Sua sessão expirou. Entre novamente.');
+                }
 
                 if (!resposta.ok) {
                     throw new Error(
@@ -294,14 +343,9 @@ function MarsaliUser() {
             setErroReferencias('');
 
             try {
-                const {
-                    data: { session },
-                    error: erroSessao
-                } = await supabase.auth.getSession();
+                const token = await obterTokenAtivo();
 
-                if (erroSessao) throw erroSessao;
-
-                if (!session?.access_token) {
+                if (!token) {
                     throw new Error('Sua sessão expirou. Entre novamente.');
                 }
 
@@ -309,12 +353,17 @@ function MarsaliUser() {
                     `${API_URL}/api/cliente/referencias`,
                     {
                         headers: {
-                            Authorization: `Bearer ${session.access_token}`
+                            Authorization: `Bearer ${token}`
                         }
                     }
                 );
 
                 const resultado = await resposta.json().catch(() => ({}));
+
+                if (resposta.status === 401) {
+                    await supabase.auth.signOut({ scope: 'local' });
+                    throw new Error('Sua sessão expirou. Entre novamente.');
+                }
 
                 if (!resposta.ok) {
                     throw new Error(
@@ -576,7 +625,7 @@ function MarsaliUser() {
                                 ) : (
                                     <div className="mu-empty-state">
                                         <CalendarClock />
-                                        <p>Você não possuí próximos agendamentos.</p>
+                                        <p>Você não possui próximos agendamentos.</p>
                                     </div>
                                 )}
 

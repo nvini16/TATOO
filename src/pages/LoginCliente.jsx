@@ -12,6 +12,7 @@ function LoginCliente() {
     const [senha, setSenha] = useState('');
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [carregando, setCarregando] = useState(false);
+    const [carregandoGoogle, setCarregandoGoogle] = useState(false);
     const [erro, setErro] = useState('');
 
     const location = useLocation();
@@ -25,10 +26,12 @@ function LoginCliente() {
             ? rotaRetorno
             : '/Agendamento';
 
+    const ocupado = carregando || carregandoGoogle;
+
     async function handleSubmit(event) {
         event.preventDefault();
 
-        if (carregando) return;
+        if (ocupado) return;
 
         setErro('');
         setCarregando(true);
@@ -51,6 +54,36 @@ function LoginCliente() {
             );
         } finally {
             setCarregando(false);
+        }
+    }
+
+    async function handleLoginGoogle() {
+        if (ocupado) return;
+
+        setErro('');
+        setCarregandoGoogle(true);
+
+        try {
+            const basePath = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+            const caminhoDestino = destinoAposLogin.startsWith('/')
+                ? destinoAposLogin
+                : `/${destinoAposLogin}`;
+            const redirectTo = `${window.location.origin}${basePath}${caminhoDestino}`;
+
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo,
+                },
+            });
+
+            if (error) {
+                throw error;
+            }
+        } catch (error) {
+            console.error('Erro ao entrar com Google:', error);
+            setErro('Não foi possível iniciar o login com o Google.');
+            setCarregandoGoogle(false);
         }
     }
 
@@ -91,6 +124,7 @@ function LoginCliente() {
                             onChange={(event) => setEmail(event.target.value)}
                             placeholder="Seu e-mail"
                             autoComplete="email"
+                            disabled={ocupado}
                             required
                         />
                     </div>
@@ -108,6 +142,7 @@ function LoginCliente() {
                                 onChange={(event) => setSenha(event.target.value)}
                                 placeholder="Sua senha"
                                 autoComplete="current-password"
+                                disabled={ocupado}
                                 required
                             />
 
@@ -115,6 +150,7 @@ function LoginCliente() {
                                 type="button"
                                 className="login-cliente-password-toggle"
                                 onClick={() => setMostrarSenha((prev) => !prev)}
+                                disabled={ocupado}
                                 aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
                             >
                                 {mostrarSenha ? 'Ocultar' : 'Mostrar'}
@@ -131,11 +167,24 @@ function LoginCliente() {
                     <button
                         type="submit"
                         className="login-cliente-button"
-                        disabled={carregando}
+                        disabled={ocupado}
                     >
                         {carregando ? 'Entrando...' : 'Entrar'}
                     </button>
                 </form>
+
+                <div className="login-cliente-divider" role="separator" aria-hidden="true">
+                    <span>ou</span>
+                </div>
+
+                <button
+                    type="button"
+                    className="login-cliente-google-button"
+                    onClick={handleLoginGoogle}
+                    disabled={ocupado}
+                >
+                    {carregandoGoogle ? 'Redirecionando...' : 'Entrar com Google'}
+                </button>
 
                 <p className="login-cliente-register">
                     Ainda não possui uma conta?{' '}

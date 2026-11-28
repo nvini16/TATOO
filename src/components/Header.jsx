@@ -128,7 +128,7 @@ function Header() {
         <div className="header-actions">
           {authVerificada &&
             (usuarioAutenticado ? (
-              <Link className="header-login" to="/MarsaliUser">
+              <Link className="header-login header-cta" to="/MarsaliUser">
                 Meu perfil
               </Link>
             ) : (

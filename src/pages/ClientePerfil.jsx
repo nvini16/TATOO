@@ -227,6 +227,7 @@ Podemos conversar por aqui?`;
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Conversar com ${cliente.nome} pelo WhatsApp em uma nova aba`}
+          title={`Conversar com ${cliente.nome} pelo WhatsApp em uma nova aba`}
         >
           <MessageCircle size={22} aria-hidden="true" />
           <span>Falar com cliente</span>

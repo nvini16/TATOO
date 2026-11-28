@@ -8,7 +8,8 @@ import {
     CalendarClock,
     Clock3,
     ChevronRight,
-    Settings
+    Settings,
+    Pencil
 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
@@ -179,6 +180,109 @@ function MarsaliUser() {
     const [envioFim, setEnvioFim] = useState('');
     const [dataAtendimentoReferencia, setDataAtendimentoReferencia] = useState('');
     const [ordemReferencias, setOrdemReferencias] = useState('recentes');
+
+    const [editandoCampo, setEditandoCampo] = useState(null); // 'nome' | 'whatsapp' | null
+    const [valorEdicao, setValorEdicao] = useState('');
+    const [salvandoPerfil, setSalvandoPerfil] = useState(false);
+    const [erroPerfil, setErroPerfil] = useState('');
+    const [avisoPerfil, setAvisoPerfil] = useState('');
+
+    function iniciarEdicao(campo, valorAtual) {
+        setErroPerfil('');
+        setAvisoPerfil('');
+        setEditandoCampo(campo);
+        setValorEdicao(valorAtual || '');
+    }
+
+    function cancelarEdicao() {
+        if (salvandoPerfil) return;
+        setEditandoCampo(null);
+        setValorEdicao('');
+        setErroPerfil('');
+    }
+
+    async function salvarCampoPerfil(campo) {
+        if (salvandoPerfil) return;
+
+        const valorLimpo = valorEdicao.trim();
+
+        if (campo === 'nome' && !valorLimpo) {
+            setErroPerfil('O nome não pode ficar em branco.');
+            return;
+        }
+
+        const whatsappNormalizado =
+            campo === 'whatsapp' ? valorLimpo.replace(/\s+/g, ' ') : undefined;
+
+        setSalvandoPerfil(true);
+        setErroPerfil('');
+        setAvisoPerfil('');
+
+        try {
+            const token = await obterTokenAtivo();
+            if (!token) {
+                throw new Error('Sua sessão expirou. Entre novamente.');
+            }
+
+            const payload =
+                campo === 'nome'
+                    ? { nome: valorLimpo }
+                    : { whatsapp: whatsappNormalizado || null };
+
+            const resposta = await fetch(`${API_URL}/api/cliente/perfil`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const resultado = await resposta.json().catch(() => ({}));
+
+            if (resposta.status === 401) {
+                await supabase.auth.signOut({ scope: 'local' });
+                throw new Error('Sua sessão expirou. Entre novamente.');
+            }
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.erro || 'Não foi possível salvar sua alteração.'
+                );
+            }
+
+            const clienteAtualizado = resultado.cliente || {};
+
+            setPerfil(atual => ({
+                ...atual,
+                ...clienteAtualizado,
+                nome:
+                    clienteAtualizado.nome ??
+                    (campo === 'nome' ? valorLimpo : atual.nome),
+                whatsapp:
+                    clienteAtualizado.whatsapp !== undefined
+                        ? clienteAtualizado.whatsapp
+                        : campo === 'whatsapp'
+                            ? whatsappNormalizado || null
+                            : atual.whatsapp
+            }));
+
+            setEditandoCampo(null);
+            setValorEdicao('');
+            setAvisoPerfil(
+                campo === 'nome'
+                    ? 'Nome atualizado com sucesso.'
+                    : 'WhatsApp atualizado com sucesso.'
+            );
+        } catch (erroSalvar) {
+            console.error('Erro ao atualizar perfil:', erroSalvar);
+            setErroPerfil(
+                erroSalvar.message || 'Ocorreu um erro ao salvar seus dados.'
+            );
+        } finally {
+            setSalvandoPerfil(false);
+        }
+    }
 
     useEffect(() => {
         let ativo = true;
@@ -912,13 +1016,100 @@ function MarsaliUser() {
                         <div className="mu-profile-card">
                             <div className="mu-profile-field">
                                 <span>Nome</span>
-                                <strong>{perfil.nome}</strong>
+                                {editandoCampo === 'nome' ? (
+                                    <div className="mu-inline-edit">
+                                        <input
+                                            type="text"
+                                            value={valorEdicao}
+                                            onChange={e => setValorEdicao(e.target.value)}
+                                            disabled={salvandoPerfil}
+                                            maxLength={100}
+                                            aria-label="Editar nome"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => salvarCampoPerfil('nome')}
+                                            disabled={salvandoPerfil}
+                                        >
+                                            {salvandoPerfil ? 'Salvando...' : 'Salvar'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={cancelarEdicao}
+                                            disabled={salvandoPerfil}
+                                        >
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="mu-field-row">
+                                        <strong>{perfil.nome}</strong>
+                                        <button
+                                            type="button"
+                                            className="mu-edit-icon-btn"
+                                            onClick={() => iniciarEdicao('nome', perfil.nome)}
+                                            disabled={salvandoPerfil}
+                                            aria-label="Editar nome"
+                                            title="Editar nome"
+                                        >
+                                            <Pencil size={16} />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="mu-profile-field">
                                 <span>WhatsApp</span>
-                                <strong>{perfil.whatsapp || 'Não informado'}</strong>
+                                {editandoCampo === 'whatsapp' ? (
+                                    <div className="mu-inline-edit">
+                                        <input
+                                            type="tel"
+                                            value={valorEdicao}
+                                            onChange={e => setValorEdicao(e.target.value)}
+                                            placeholder="(13) 99999-9999"
+                                            disabled={salvandoPerfil}
+                                            maxLength={25}
+                                            aria-label="Editar WhatsApp"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => salvarCampoPerfil('whatsapp')}
+                                            disabled={salvandoPerfil}
+                                        >
+                                            {salvandoPerfil ? 'Salvando...' : 'Salvar'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={cancelarEdicao}
+                                            disabled={salvandoPerfil}
+                                        >
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="mu-field-row">
+                                        <strong>{perfil.whatsapp || 'Não informado'}</strong>
+                                        <button
+                                            type="button"
+                                            className="mu-edit-icon-btn"
+                                            onClick={() => iniciarEdicao('whatsapp', perfil.whatsapp)}
+                                            disabled={salvandoPerfil}
+                                            aria-label="Editar WhatsApp"
+                                            title="Editar WhatsApp"
+                                        >
+                                            <Pencil size={16} />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
+
+                            {avisoPerfil && (
+                                <p className="mu-profile-success" role="status">{avisoPerfil}</p>
+                            )}
+
+                            {erroPerfil && (
+                                <p className="mu-profile-error" role="alert">{erroPerfil}</p>
+                            )}
 
                             {erroSaida && (
                                 <p className="mu-logout-error" role="alert">{erroSaida}</p>
@@ -928,7 +1119,7 @@ function MarsaliUser() {
                                 type="button"
                                 className="mu-logout-button"
                                 onClick={sairDaConta}
-                                disabled={saindo}
+                                disabled={saindo || salvandoPerfil}
                             >
                                 {saindo ? 'Saindo...' : 'Sair da conta'}
                             </button>
@@ -1084,4 +1275,4 @@ function MarsaliUser() {
     );
 }
 
-export default MarsaliUser;
+export default MarsaliUser; 

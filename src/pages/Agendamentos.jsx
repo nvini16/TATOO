@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import IndexadorImagens from '../components/IndexadorImagens';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CalendarioAgendamento from '../components/CalendarioAgendamento';
 import Alert from '../components/Alert';
 import ScrollReveal from '../components/ScrollReveal';
@@ -8,6 +8,14 @@ import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
+
+const FRASES_PLACEHOLDER = [
+    'Descreva sua ideia...',
+    'Ex.: Um dragão no antebraço em estilo blackwork...',
+    'Informe o local do corpo e o tamanho aproximado (em cm)...',
+    'Ex.: Uma frase delicada em fine line na costela...',
+    'Conte se é primeira tattoo, reforma ou cobertura (cover-up)...'
+];
 
 function Agendamento() {
     const [imagens, setImagens] = useState([]);
@@ -19,21 +27,59 @@ function Agendamento() {
         mensagem: ''
     });
 
-    // >>> COLOCAR AQUI (estados de controle de envio e reset do IndexadorImagens)
     const [enviando, setEnviando] = useState(false);
     const [formKey, setFormKey] = useState(0);
-    // <<< FIM DO TRECHO
+
+    const [descricaoPreenchida, setDescricaoPreenchida] = useState(false);
+    const [indiceFrase, setIndiceFrase] = useState(0);
+    const [placeholderAnimado, setPlaceholderAnimado] = useState('');
+    const [apagandoPlaceholder, setApagandoPlaceholder] = useState(false);
+
+    useEffect(() => {
+        if (descricaoPreenchida) return;
+
+        const fraseAtual = FRASES_PLACEHOLDER[indiceFrase];
+        let atraso = apagandoPlaceholder ? 15 : 30;
+
+        if (!apagandoPlaceholder && placeholderAnimado === fraseAtual) {
+            atraso = 2200;
+        } else if (apagandoPlaceholder && placeholderAnimado === '') {
+            atraso = 350;
+        }
+
+        const timer = setTimeout(() => {
+            if (!apagandoPlaceholder) {
+                if (placeholderAnimado.length < fraseAtual.length) {
+                    setPlaceholderAnimado(
+                        fraseAtual.slice(0, placeholderAnimado.length + 1)
+                    );
+                } else {
+                    setApagandoPlaceholder(true);
+                }
+            } else {
+                if (placeholderAnimado.length > 0) {
+                    setPlaceholderAnimado(
+                        fraseAtual.slice(0, placeholderAnimado.length - 1)
+                    );
+                } else {
+                    setApagandoPlaceholder(false);
+                    setIndiceFrase(
+                        (atual) => (atual + 1) % FRASES_PLACEHOLDER.length
+                    );
+                }
+            }
+        }, atraso);
+
+        return () => clearTimeout(timer);
+    }, [descricaoPreenchida, indiceFrase, placeholderAnimado, apagandoPlaceholder]);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
 
-        // >>> COLOCAR AQUI (evita duplo clique enquanto já está enviando)
         if (enviando) return;
-        // <<< FIM DO TRECHO
 
         const formData = new FormData(event.currentTarget);
 
-        // >>> SUBSTITUIR / AJUSTAR AQUI (uso de String(... || '').trim() em nome, whatsapp e descricao)
         const nome = String(formData.get('nome') || '').trim();
         if (!nome) {
             setAlerta({
@@ -163,9 +209,7 @@ function Agendamento() {
             formDataAgendamento.append('imagens', imagem.arquivo);
         });
 
-        // >>> COLOCAR AQUI (ativa o estado de enviando antes do try)
         setEnviando(true);
-        // <<< FIM DO TRECHO
 
         try {
             const {
@@ -185,13 +229,12 @@ function Agendamento() {
             const resultado = await resposta.json().catch(() => ({}));
 
             if (resposta.status === 201) {
-                // >>> COLOCAR AQUI (limpa os campos, data e imagens após sucesso)
                 event.currentTarget.reset();
                 document.getElementById('agendamento-form')?.reset();
                 setDataSelecionada(undefined);
                 setImagens([]);
                 setFormKey((k) => k + 1);
-                // <<< FIM DO TRECHO
+                setDescricaoPreenchida(false);
 
                 setAlerta({
                     mostrar: true,
@@ -329,7 +372,11 @@ function Agendamento() {
                             </ScrollReveal>
 
                             <ScrollReveal>
-                                <textarea name="descricao" placeholder="Descreva sua ideia..."></textarea>
+                                <textarea
+                                    name="descricao"
+                                    placeholder={placeholderAnimado}
+                                    onChange={(e) => setDescricaoPreenchida(e.target.value.length > 0)}
+                                ></textarea>
                             </ScrollReveal>
 
                             <ScrollReveal>
@@ -339,7 +386,6 @@ function Agendamento() {
                             </ScrollReveal>
 
                             <ScrollReveal>
-                                {/* >>> ADICIONAR key={formKey} NO IndexadorImagens <<< */}
                                 <IndexadorImagens key={formKey} onImagensChange={setImagens} />
                             </ScrollReveal>
 

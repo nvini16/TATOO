@@ -107,6 +107,81 @@ router.get('/cliente/perfil', requireCliente, (req, res) => {
     });
 });
 
+router.patch('/cliente/perfil', requireCliente, async (req, res) => {
+    const corpo = req.body || {};
+    const temNome = Object.prototype.hasOwnProperty.call(corpo, 'nome');
+    const temWhatsapp = Object.prototype.hasOwnProperty.call(corpo, 'whatsapp');
+
+    if (!temNome && !temWhatsapp) {
+        return res.status(400).json({
+            erro: 'Informe o nome ou o WhatsApp para atualizar.',
+        });
+    }
+
+    const atualizacao = {};
+
+    if (temNome) {
+        if (!textoValido(corpo.nome, 50)) {
+            return res.status(400).json({
+                erro: 'O nome é obrigatório e deve ter até 50 caracteres.',
+            });
+        }
+        atualizacao.nome = corpo.nome.trim();
+    }
+
+    if (temWhatsapp) {
+        if (corpo.whatsapp === null || corpo.whatsapp === '') {
+            atualizacao.whatsapp = null;
+        } else if (typeof corpo.whatsapp === 'string') {
+            try {
+                atualizacao.whatsapp = normalizarWhatsapp(corpo.whatsapp);
+            } catch (error) {
+                return res.status(400).json({
+                    erro: error.message,
+                });
+            }
+        } else {
+            return res.status(400).json({
+                erro: 'O WhatsApp informado é inválido.',
+            });
+        }
+    }
+
+    try {
+        const { data, error } = await supabase
+            .from('clientes')
+            .update(atualizacao)
+            .eq('id', req.cliente.id)
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Erro ao atualizar perfil do cliente:', error);
+
+            if (error.code === '23505') {
+                return res.status(409).json({
+                    erro: 'Este WhatsApp já está em uso por outra conta.',
+                });
+            }
+
+            return res.status(500).json({
+                erro: 'Não foi possível atualizar seu perfil.',
+            });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Perfil atualizado com sucesso.',
+            cliente: data,
+        });
+    } catch (error) {
+        console.error('Erro inesperado ao atualizar perfil do cliente:', error);
+
+        return res.status(500).json({
+            erro: 'Ocorreu um erro ao atualizar seu perfil.',
+        });
+    }
+});
+
 router.get('/cliente/agendamentos', requireCliente, async (req, res) => {
     try {
         const { data, error } = await supabase

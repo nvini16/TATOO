@@ -370,6 +370,147 @@
     line-height: 1.6;
 }
 
+/* Edição inline no Perfil */
+
+.mu-field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 32px;
+}
+
+.mu-edit-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgba(36, 76, 61, 0.2);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--marsali-tatoo-color-green, #244c3d);
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mu-edit-icon-btn:hover:not(:disabled) {
+    background: var(--marsali-tatoo-color-transparent-gold, rgba(184, 150, 85, 0.16));
+    border-color: var(--marsali-tatoo-color-gold, #b89655);
+    color: var(--marsali-tatoo-color-dark-green, #18362b);
+}
+
+.mu-edit-icon-btn:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold, #b89655);
+    outline-offset: 2px;
+}
+
+.mu-edit-icon-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.mu-inline-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mu-inline-edit input {
+    flex: 1 1 200px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 7px 11px;
+    border: 1px solid rgba(36, 76, 61, 0.32);
+    border-radius: 7px;
+    background: var(--marsali-tatoo-color-white, #fff);
+    color: var(--marsali-tatoo-color-black, #202820);
+    font: inherit;
+    font-size: 14px;
+}
+
+.mu-inline-edit input:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold, #b89655);
+    outline-offset: 1px;
+    border-color: var(--marsali-tatoo-color-green, #244c3d);
+}
+
+.mu-inline-edit button {
+    min-height: 38px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.mu-inline-edit button:first-of-type {
+    border: 1px solid var(--marsali-tatoo-color-dark-green, #244c3d);
+    background: var(--marsali-tatoo-color-dark-green, #244c3d);
+    color: var(--marsali-tatoo-color-white, #fff);
+}
+
+.mu-inline-edit button:first-of-type:hover:not(:disabled) {
+    background: var(--marsali-tatoo-color-green, #2e604d);
+    border-color: var(--marsali-tatoo-color-green, #2e604d);
+}
+
+.mu-inline-edit button:last-of-type {
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    background: transparent;
+    color: var(--marsali-tatoo-color-black, #202820);
+}
+
+.mu-inline-edit button:last-of-type:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.mu-inline-edit button:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold, #b89655);
+    outline-offset: 2px;
+}
+
+.mu-inline-edit button:disabled,
+.mu-inline-edit input:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.mu-profile-card > p.mu-profile-success {
+    margin: 14px 0 0;
+    color: var(--marsali-tatoo-color-green, #244c3d);
+    opacity: 1;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mu-profile-card > p.mu-profile-error {
+    margin: 14px 0 0;
+    color: #8b3d36;
+    opacity: 1;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .mu-inline-edit {
+        align-items: stretch;
+    }
+
+    .mu-inline-edit input {
+        flex-basis: 100%;
+    }
+
+    .mu-inline-edit button {
+        flex: 1;
+    }
+}
+
 /* Rodapé */
 
 .mu-footer {

@@ -1254,3 +1254,48 @@
         transform: none;
     }
 }
+
+.mu-field-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.mu-action-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgba(36, 76, 61, 0.2);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--marsali-tatoo-color-green, #244c3d);
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mu-action-icon-btn:hover:not(:disabled) {
+    background: var(--marsali-tatoo-color-transparent-gold, rgba(184, 150, 85, 0.16));
+    border-color: var(--marsali-tatoo-color-gold, #b89655);
+    color: var(--marsali-tatoo-color-dark-green, #18362b);
+}
+
+.mu-action-icon-btn.is-copied {
+    background: var(--marsali-tatoo-color-transparent-gold, rgba(184, 150, 85, 0.2));
+    border-color: var(--marsali-tatoo-color-gold, #b89655);
+    color: var(--marsali-tatoo-color-dark-green, #18362b);
+}
+
+.mu-action-icon-btn:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold, #b89655);
+    outline-offset: 2px;
+}
+
+.mu-action-icon-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}

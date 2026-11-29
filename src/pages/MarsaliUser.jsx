@@ -9,7 +9,9 @@ import {
     Clock3,
     ChevronRight,
     Settings,
-    Pencil
+    Pencil,
+    Copy,
+    Check
 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
@@ -237,11 +239,54 @@ function MarsaliUser() {
     const [erroPerfil, setErroPerfil] = useState('');
     const [avisoPerfil, setAvisoPerfil] = useState('');
 
+    const [campoCopiado, setCampoCopiado] = useState(null); // 'nome' | 'whatsapp' | null
+
     const location = useLocation();
     const navigate = useNavigate();
 
     const rotaAtual = `${location.pathname}${location.search}${location.hash}`;
     const estadoRetornoLogin = { from: rotaAtual };
+
+    async function copiarCampoPerfil(campo, valor) {
+        const texto = String(valor || '').trim();
+        if (!texto) return;
+
+        setErroPerfil('');
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(texto);
+            } else {
+                const areaTemporaria = document.createElement('textarea');
+                areaTemporaria.value = texto;
+                areaTemporaria.setAttribute('readonly', '');
+                areaTemporaria.style.position = 'fixed';
+                areaTemporaria.style.opacity = '0';
+                document.body.appendChild(areaTemporaria);
+                areaTemporaria.select();
+                const copiou = document.execCommand('copy');
+                document.body.removeChild(areaTemporaria);
+
+                if (!copiou) {
+                    throw new Error('Não foi possível copiar o texto.');
+                }
+            }
+
+            setCampoCopiado(campo);
+            setAvisoPerfil(
+                campo === 'nome'
+                    ? 'Nome copiado para a área de transferência.'
+                    : 'WhatsApp copiado para a área de transferência.'
+            );
+
+            window.setTimeout(() => {
+                setCampoCopiado(atual => (atual === campo ? null : atual));
+            }, 1800);
+        } catch (erroCopiar) {
+            console.error('Erro ao copiar para a área de transferência:', erroCopiar);
+            setErroPerfil('Não foi possível copiar para a área de transferência.');
+        }
+    }
 
     function iniciarEdicao(campo, valorAtual) {
         setErroPerfil('');
@@ -1134,7 +1179,7 @@ function MarsaliUser() {
                     </section>
                 );
 
-            case 'perfil':
+           case 'perfil':
                 return (
                     <section className="mu-section">
                         <div className="mu-section-heading">
@@ -1177,16 +1222,29 @@ function MarsaliUser() {
                                 ) : (
                                     <div className="mu-field-row">
                                         <strong>{perfil.nome}</strong>
-                                        <button
-                                            type="button"
-                                            className="mu-edit-icon-btn"
-                                            onClick={() => iniciarEdicao('nome', perfil.nome)}
-                                            disabled={salvandoPerfil}
-                                            aria-label="Editar nome"
-                                            title="Editar nome"
-                                        >
-                                            <Pencil size={16} />
-                                        </button>
+                                        <div className="mu-field-actions">
+                                            <button
+                                                type="button"
+                                                className={`mu-action-icon-btn ${campoCopiado === 'nome' ? 'is-copied' : ''}`}
+                                                onClick={() => copiarCampoPerfil('nome', perfil.nome)}
+                                                disabled={salvandoPerfil || !perfil.nome}
+                                                aria-label={campoCopiado === 'nome' ? 'Nome copiado' : 'Copiar nome'}
+                                                title={campoCopiado === 'nome' ? 'Copiado!' : 'Copiar nome'}
+                                            >
+                                                {campoCopiado === 'nome' ? <Check size={16} /> : <Copy size={16} />}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="mu-edit-icon-btn"
+                                                onClick={() => iniciarEdicao('nome', perfil.nome)}
+                                                disabled={salvandoPerfil}
+                                                aria-label="Editar nome"
+                                                title="Editar nome"
+                                            >
+                                                <Pencil size={16} />
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -1222,16 +1280,29 @@ function MarsaliUser() {
                                 ) : (
                                     <div className="mu-field-row">
                                         <strong>{perfil.whatsapp || 'Não informado'}</strong>
-                                        <button
-                                            type="button"
-                                            className="mu-edit-icon-btn"
-                                            onClick={() => iniciarEdicao('whatsapp', perfil.whatsapp)}
-                                            disabled={salvandoPerfil}
-                                            aria-label="Editar WhatsApp"
-                                            title="Editar WhatsApp"
-                                        >
-                                            <Pencil size={16} />
-                                        </button>
+                                        <div className="mu-field-actions">
+                                            <button
+                                                type="button"
+                                                className={`mu-action-icon-btn ${campoCopiado === 'whatsapp' ? 'is-copied' : ''}`}
+                                                onClick={() => copiarCampoPerfil('whatsapp', perfil.whatsapp)}
+                                                disabled={salvandoPerfil || !perfil.whatsapp}
+                                                aria-label={campoCopiado === 'whatsapp' ? 'WhatsApp copiado' : 'Copiar WhatsApp'}
+                                                title={perfil.whatsapp ? (campoCopiado === 'whatsapp' ? 'Copiado!' : 'Copiar WhatsApp') : 'WhatsApp não informado'}
+                                            >
+                                                {campoCopiado === 'whatsapp' ? <Check size={16} /> : <Copy size={16} />}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="mu-edit-icon-btn"
+                                                onClick={() => iniciarEdicao('whatsapp', perfil.whatsapp)}
+                                                disabled={salvandoPerfil}
+                                                aria-label="Editar WhatsApp"
+                                                title="Editar WhatsApp"
+                                            >
+                                                <Pencil size={16} />
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
                             </div>

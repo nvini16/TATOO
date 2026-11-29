@@ -1,96 +1,141 @@
+.sobre {
+  position: relative;
+  overflow: hidden;
+  padding: 90px 24px 0;
+  background-color: var(--marsali-tatoo-color-black);
+
+  --sobre-bg-image: none;
+  --sobre-bg-position: center;
+  --sobre-bg-size: cover;
+  --sobre-bg-overlay: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.82) 0%,
+    rgba(1, 43, 22, 0.55) 50%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+}
+
+.sobre::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--sobre-bg-overlay), var(--sobre-bg-image);
+  background-position: var(--sobre-bg-position);
+  background-size: var(--sobre-bg-size);
+  background-repeat: no-repeat;
+}
+
+.sobre-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
 .sobre-header {
-  max-width: 760px; 
-  margin: 60px auto 80px;
+  position: relative;
+  overflow: hidden;
+  max-width: 780px;
+  margin: 0 auto 64px;
+  padding: 44px 32px;
   text-align: center;
-  padding-top: 40px;
-  border-top: 3px solid var(--marsali-tatoo-color-gold);
-  background: rgba(255, 255, 255, 0.438);
+  border-top: 2px solid var(--marsali-tatoo-color-gold);
+  border-bottom: 1px solid rgba(220, 189, 36, 0.35);
   border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  background-color: rgba(0, 0, 0, 0.65);
+
+  --sobre-header-bg-image: none;
+  --sobre-header-bg-position: center;
+  --sobre-header-bg-size: cover;
+  --sobre-header-bg-overlay: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(1, 43, 22, 0.55) 50%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
+}
+
+.sobre-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--sobre-header-bg-overlay), var(--sobre-header-bg-image);
+  background-position: var(--sobre-header-bg-position);
+  background-size: var(--sobre-header-bg-size);
+  background-repeat: no-repeat;
+}
+
+.sobre-header > * {
+  position: relative;
+  z-index: 1;
 }
 
 .sobre-label {
-  margin: 0 0 16px;
-
+  margin: 0 0 14px;
   color: var(--marsali-tatoo-color-gold);
   font-size: 14px;
   font-weight: 700;
-
   text-transform: uppercase;
   letter-spacing: 0.2em;
 }
 
 .sobre-header h2 {
   margin: 0;
-
   color: var(--marsali-tatoo-color-white);
   font-family: inherit;
-  font-size: 46px; font-weight: 700;
-  line-height: 1.1;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.12;
 }
 
 .sobre-divider {
-  width: 64px;
-  height: 4px;
-
-  margin: 24px auto;
-
+  width: 72px;
+  height: 3px;
+  margin: 22px auto;
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0),
     var(--marsali-tatoo-color-gold),
     rgba(255, 255, 255, 0)
   );
-
   border-radius: 999px;
 }
 
 .sobre-intro {
-  max-width: 650px;
-
-  color: var(--marsali-tatoo-color-gold);
-
-  padding: 10px;
-
+  max-width: 660px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.94);
   font-size: 19px;
-  line-height: 1.6;
-  
-  font-weight: bold;
-  background: rgb(255, 255, 255);
-  border-radius: 0 50px 50px 50px;
-
+  line-height: 1.65;
+  font-weight: 400;
 }
 
-.fundo {
-  background-color: var(--marsali-tatoo-color-white);
-  border-radius: 8px;
+.sobre-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
 }
 
 .sobre-bloco {
-  max-width: 1100px;
-  margin: 0 auto 70px;
+  box-sizing: border-box;
+  color: var(--marsali-tatoo-color-black);
+  background-color: var(--marsali-tatoo-color-white);
+  border: 1.5px solid var(--marsali-tatoo-color-gold);
+  border-radius: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
 }
 
 .sobre-trajetoria {
   display: flex;
   align-items: stretch;
   gap: 40px;
-  
   min-height: 420px;
   padding: 40px;
-
-  color: var(--marsali-tatoo-color-black);
-  
-  border: 2px solid var(--marsali-tatoo-color-gold);
-  border-radius: 8px;
-  
-  background-color: #ffffff;
-  
-  box-shadow: 0 12px 30px rgba(0, 59, 30, 0.06);
 }
-
 
 .sobre-conteudo {
   flex: 1;
@@ -103,32 +148,27 @@
 .sobre-numero {
   display: block;
   margin-bottom: 12px;
-  
   color: var(--marsali-tatoo-color-gold);
-
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.2em;
 }
 
 .sobre-conteudo h3 {
-  margin: 0 0 24px;
-
+  margin: 0 0 20px;
   color: var(--marsali-tatoo-color-dark-green);
-
   font-family: inherit;
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   text-transform: uppercase;
 }
 
 .sobre-conteudo p {
-  margin: 0 0 18px;
-
-
+  margin: 0 0 16px;
+  color: #1a1a1a;
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .sobre-conteudo p:last-child {
@@ -138,140 +178,109 @@
 .sobre-imagem {
   flex: 1;
   min-width: 0;
-  min-height: 420px;
+  min-height: 380px;
   overflow: hidden;
-
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .sobre-imagem img {
   width: 100%;
   height: 100%;
   display: block;
-  
   object-fit: cover;
 }
 
 .sobre-principios {
   display: flex;
   gap: 12px;
-  margin: 10px 0 24px;
+  margin: 18px 0 24px;
+  padding: 14px 0;
   border-top: 1px solid var(--marsali-tatoo-color-gold);
   border-bottom: 1px solid var(--marsali-tatoo-color-gold);
-  padding: 12px 0;
 }
 
 .sobre-principios span {
   flex: 1;
-
-
-  color: var(--marsali-tatoo-color-gold);
+  color: var(--marsali-tatoo-color-dark-green);
   text-align: center;
   font-size: 17px;
   font-weight: 700;
-
-
-  }
-
-.sobre-diferencial {
-  max-width: 900px;
-  margin: 0 auto 70px;
-  padding: 50px 60px;
-  
-  background-color: var(--marsali-tatoo-color-white);
-  border-top: 1px solid var(--marsali-tatoo-color-gold);
-  border-bottom: 1px solid var(--marsali-tatoo-color-gold);
-
-  color: var(--marsali-tatoo-color-dark-green);
-
-  text-align: center;
 }
 
-.sobre-diferencial .sobre-conteudo {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.sobre-diferencial .sobre-numero {
-  margin-bottom: 16px;
-
-}
-
-.sobre-diferencial .sobre-diferencial h3 {
-  margin-bottom: 24px;
-}
-
-.sobre-diferencial .sobre-conteudo p {
-  max-width: 680px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
+.sobre-diferencial,
 .sobre-essencia {
-  max-width: 900px;
+  max-width: 920px;
+  width: 100%;
   margin: 0 auto;
-  padding: 50px 60px;
-  color: var(--marsali-tatoo-color-dark-green);
-
+  padding: 48px 56px;
   text-align: center;
-  border: 1px solid var(--marsali-tatoo-color-gold);
-  border-radius: 8px 8px 0 0;
-
-  background-color: var(--marsali-tatoo-color-white);
 }
 
+.sobre-diferencial .sobre-conteudo,
 .sobre-essencia .sobre-conteudo {
   max-width: 720px;
   margin: 0 auto;
 }
 
-.sobre-essencia .sobre-numero {
-  margin-bottom: 16px;
-}
-
-.sobre-essencia .sobre-principios {
-  justify-content: center;
+.sobre-essencia {
+  border-radius: 10px 10px 0 0;
+  border-bottom: none;
 }
 
 @media (max-width: 768px) {
+  .sobre {
+    padding: 72px 16px 0;
+    --sobre-bg-position: center top;
+    --sobre-bg-size: cover;
+  }
+
+  .sobre-header {
+    padding: 32px 18px;
+    margin-bottom: 44px;
+    --sobre-header-bg-position: center top;
+  }
+
+  .sobre-header h2 {
+    font-size: 32px;
+  }
+
+  .sobre-intro {
+    font-size: 17px;
+  }
+
+  .sobre-painel {
+    gap: 36px;
+  }
+
   .sobre-trajetoria {
-    flex-direction:column;
+    flex-direction: column;
+    gap: 24px;
+    min-height: auto;
+    padding: 24px 20px;
   }
 
-  .sobre-principios {
-    gap: 2px;
-    border-top: 1px solid var(--marsali-tatoo-color-gold);
-    border-bottom: 1px solid var(--marsali-tatoo-color-gold);
+  .sobre-imagem {
+    min-height: 280px;
   }
 
-  .sobre-principios span {
-    width: 100%;
-    box-sizing: border-box;
+  .sobre-conteudo h3,
+  .sobre-diferencial .sobre-conteudo h3,
+  .sobre-essencia .sobre-conteudo h3 {
+    font-size: 28px;
   }
 
-  .sobre-diferencial {
-    padding: 40px 20px;
-    margin-bottom: 50px;
-  }
-
-  .sobre-diferencial .sobre-conteudo h3 {
-    font-size: 30px;
-
-  }
-
+  .sobre-conteudo p,
   .sobre-diferencial .sobre-conteudo p {
     font-size: 17px;
   }
 
-  .sobre-essencia {
-    padding: 40px 20px;
-  }
-
-  .sobre-essencia .sobre-conteudo h3 {
-    font-size: 30px;
-  }
-
-  .sobre-essencia .sobre-principios {
+  .sobre-principios {
+    flex-direction: column;
     gap: 8px;
+  }
+
+  .sobre-diferencial,
+  .sobre-essencia {
+    padding: 36px 20px;
   }
 }

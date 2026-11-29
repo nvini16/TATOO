@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useEffect, useState } from 'react'
 import App from './App.jsx'
 import LoadingScreen from './components/LoadingScreen.jsx'
-import bodyBackground from './assets/body.webp.jpeg'
+import bodyBackground from './assets/hero/hero.webp'
 
 export default function Root() {
   const [showLoading, setShowLoading] = useState(true)

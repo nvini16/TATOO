@@ -1,10 +1,30 @@
 .hero {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 100vh;
   margin-top: 0;
-  padding: 80px 40px 30px; 
+  padding: 80px 40px 30px;
   box-sizing: border-box;
+  overflow: hidden;
+
+  background-color: var(--marsali-tatoo-color-black);
+  background-image:
+    linear-gradient(
+      rgba(7, 7, 7, 0.149),
+      rgba(3, 3, 3, 0.797),
+      var(--marsali-tatoo-color-black)
+    ),
+    url('../assets/hero/hero.webp');
+  background-attachment: fixed;
+  background-position: center 80px;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transition: background-position 0.3s ease;
+}
+
+body.header-hidden .hero {
+  background-position: center 0;
 }
 
 .hero-content {
@@ -100,9 +120,14 @@
   border-radius: 4px;
 }
 
-@media (max-width: 767px) {
+  @media (max-width: 767px) {
   .hero {
-    padding: 70px 24px 30px; /* acompanha os 70px do header no mobile */
+    padding: 70px 24px 30px;
+    background-position: center 70px;
+  }
+
+  body.header-hidden .hero {
+    background-position: center 0;
   }
 
   .hero h1 {

@@ -10,7 +10,7 @@ import { supabase } from '../lib/supabase';
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 const FRASES_PLACEHOLDER = [
-    'Descreva sua ideia...',
+    'Descreva sua ideia...', 
     'Ex.: Um dragão no antebraço em estilo blackwork...',
     'Informe o local do corpo e o tamanho aproximado (em cm)...',
     'Ex.: Uma frase delicada em fine line na costela...',

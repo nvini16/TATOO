@@ -572,8 +572,20 @@ function MarsaliUser() {
 
     if (carregando) {
         return (
-            <main className="marsali-user-page">
-                <p role="status">Carregando seu estúdio...</p>
+            <main className="marsali-user-page mu-loading-page">
+                <div
+                    className="mu-loading-box"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <div className="mu-loading-seal-wrapper" aria-hidden="true">
+                        <span className="mu-loading-ring" />
+                        <span className="mu-loading-seal">MT</span>
+                    </div>
+
+                    <span className="mu-loading-brand">MARSALI TATTOO</span>
+                    <p className="mu-loading-text">Carregando seu estúdio...</p>
+                </div>
             </main>
         );
     }

@@ -1,8 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const DRAW_DURATION = 4200;
-const COMPLETE_HOLD = 650;
-const EXIT_DURATION = 700;
+const STORAGE_KEY = 'marsali_loading_seen';
+
+const TIMING_FIRST_VISIT = {
+  draw: 4200,
+  hold: 650,
+  exit: 700,
+};
+
+const TIMING_REPEAT_VISIT = {
+  draw: 1250,
+  hold: 250,
+  exit: 400,
+};
 
 const LOGO_PATHS = [
   'M170 3035 c0 -41 5 -43 128 -47 59 -2 85 -7 92 -18 20 -33 22 -198 18 -1382 -4 -1087 -6 -1241 -19 -1254 -11 -10 -47 -17 -115 -22 l-99 -7 -3 -37 -3 -38 93 -2 c196 -3 523 4 531 12 5 4 7 20 5 36 -3 28 -5 29 -83 37 -99 11 -134 23 -140 51 -2 11 -6 456 -8 989 l-4 967 56 2 c53 2 52 2 -19 7 l-75 6 -3 313 -2 312 180 0 c99 0 180 4 180 9 0 5 -9 29 -20 55 l-21 46 -334 0 -335 0 0 -35z',
@@ -11,48 +21,16 @@ const LOGO_PATHS = [
   'M942 2733 c-78 -59 -158 -169 -202 -277 l-22 -55 50 -108 c28 -59 78 -172 111 -251 68 -157 131 -299 306 -687 64 -143 137 -307 161 -364 116 -273 247 -561 255 -561 5 0 9 205 9 479 0 416 -2 480 -15 485 -8 3 -15 12 -15 19 0 8 -30 79 -66 158 -326 710 -515 1141 -518 1176 0 13 -2 23 -2 23 -1 0 -24 -17 -52 -37z',
 ];
 
-const LOADING_SCREEN_STYLES = `
-  .marsali-loading-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background: var(--marsali-tatoo-color-black, #000);
-    opacity: 1;
-    transition: opacity ${EXIT_DURATION}ms ease;
-  }
-
-  .marsali-loading-screen.is-exiting {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .marsali-loading-screen {
-      transition: none;
+function getInitialTiming() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage.getItem(STORAGE_KEY) === '1') {
+      return TIMING_REPEAT_VISIT;
     }
+  } catch {
+    // Fallback para primeira visita se o storage estiver bloqueado.
   }
-
-  .marsali-loading-logo {
-    display: block;
-    width: min(52vw, 290px);
-    height: auto;
-    overflow: visible;
-  }
-
-  .marsali-loading-logo path {
-    opacity: 0;
-  }
-
-  @media (max-width: 600px) {
-    .marsali-loading-logo {
-      width: min(68vw, 250px);
-    }
-  }
-`;
+  return TIMING_FIRST_VISIT;
+}
 
 function subscribeReducedMotion(mediaQuery, handler) {
   if (typeof mediaQuery.addEventListener === 'function') {
@@ -66,6 +44,7 @@ function subscribeReducedMotion(mediaQuery, handler) {
 function LoadingScreen({ shouldExit, onAnimationComplete, onExit }) {
   const logoRef = useRef(null);
   const exitingRef = useRef(Boolean(shouldExit));
+  const [timing] = useState(getInitialTiming);
 
   useEffect(() => {
     exitingRef.current = Boolean(shouldExit);
@@ -80,6 +59,14 @@ function LoadingScreen({ shouldExit, onAnimationComplete, onExit }) {
     let frameId;
     let timeout;
 
+    const marcarComoVisto = () => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, '1');
+      } catch {
+        // Ignora falhas de acesso ao localStorage.
+      }
+    };
+
     const iniciarAnimacao = () => {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(timeout);
@@ -93,10 +80,11 @@ function LoadingScreen({ shouldExit, onAnimationComplete, onExit }) {
         });
 
         timeout = window.setTimeout(() => {
+          marcarComoVisto();
           if (!exitingRef.current) {
             onAnimationComplete?.();
           }
-        }, COMPLETE_HOLD);
+        }, timing.hold);
         return;
       }
 
@@ -106,7 +94,7 @@ function LoadingScreen({ shouldExit, onAnimationComplete, onExit }) {
 
       paths.forEach((path, index) => {
         const length = lengths[index];
-        const duration = totalLength > 0 ? (length / totalLength) * DRAW_DURATION : 0;
+        const duration = totalLength > 0 ? (length / totalLength) * timing.draw : 0;
 
         path.style.strokeDasharray = String(length);
         path.style.strokeDashoffset = String(length);
@@ -128,10 +116,11 @@ function LoadingScreen({ shouldExit, onAnimationComplete, onExit }) {
       });
 
       timeout = window.setTimeout(() => {
+        marcarComoVisto();
         if (!exitingRef.current) {
           onAnimationComplete?.();
         }
-      }, DRAW_DURATION + COMPLETE_HOLD);
+      }, timing.draw + timing.hold);
     };
 
     iniciarAnimacao();
@@ -142,7 +131,7 @@ function LoadingScreen({ shouldExit, onAnimationComplete, onExit }) {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(timeout);
     };
-  }, [onAnimationComplete]);
+  }, [onAnimationComplete, timing]);
 
   useEffect(() => {
     if (!shouldExit) return undefined;
@@ -150,41 +139,125 @@ function LoadingScreen({ shouldExit, onAnimationComplete, onExit }) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timeout = window.setTimeout(() => {
       onExit?.();
-    }, reducedMotion ? 0 : EXIT_DURATION);
+    }, reducedMotion ? 0 : timing.exit);
 
     return () => window.clearTimeout(timeout);
-  }, [shouldExit, onExit]);
+  }, [shouldExit, onExit, timing]);
 
   return (
     <div
       className={`marsali-loading-screen${shouldExit ? ' is-exiting' : ''}`}
-      role="status"
-      aria-live="polite"
-      aria-label="Carregando Marsali Tattoo"
+      style={{ '--loading-exit-duration': `${timing.exit}ms` }}
     >
-      <svg
-        ref={logoRef}
-        className="marsali-loading-logo"
-        viewBox="0 0 375 334"
-        role="img"
-        aria-label="Logo Marsali Tattoo"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <g
-          transform="translate(0 334) scale(0.1 -0.1)"
-          fill="none"
-          stroke="var(--marsali-tatoo-color-gold, #DCBD24)"
-          strokeWidth="22"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      <div className="marsali-loading-content">
+        <svg
+          ref={logoRef}
+          className="marsali-loading-logo"
+          viewBox="0 0 375 334"
+          role="img"
+          aria-label="Logo Marsali Tattoo"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          {LOGO_PATHS.map((d, index) => (
-            <path key={index} d={d} />
-          ))}
-        </g>
-      </svg>
+          <g
+            transform="translate(0 334) scale(0.1 -0.1)"
+            fill="none"
+            stroke="var(--marsali-tatoo-color-gold, #DCBD24)"
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {LOGO_PATHS.map((d, index) => (
+              <path key={index} d={d} />
+            ))}
+          </g>
+        </svg>
 
-      <style>{LOADING_SCREEN_STYLES}</style>
+        <span className="marsali-loading-brand">MARSALI TATTOO</span>
+
+        <p
+          className="marsali-loading-status"
+          role="status"
+          aria-live="polite"
+        >
+          Preparando o estúdio...
+        </p>
+      </div>
+
+      <style>{`
+        .marsali-loading-screen {
+          position: fixed;
+          inset: 0;
+          z-index: 10000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 24px;
+          overflow: hidden;
+          background: var(--marsali-tatoo-color-black, #000);
+          opacity: 1;
+          transition: opacity var(--loading-exit-duration, 700ms) ease;
+        }
+
+        .marsali-loading-screen.is-exiting {
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .marsali-loading-content {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+        }
+
+        .marsali-loading-logo {
+          display: block;
+          width: min(52vw, 270px);
+          height: auto;
+          overflow: visible;
+        }
+
+        .marsali-loading-logo path {
+          opacity: 0;
+        }
+
+        .marsali-loading-brand {
+          margin-top: 22px;
+          color: var(--marsali-tatoo-color-gold, #DCBD24);
+          font-size: clamp(13px, 1.8vw, 16px);
+          font-weight: 700;
+          letter-spacing: 0.28em;
+          text-indent: 0.28em;
+          text-transform: uppercase;
+        }
+
+        .marsali-loading-status {
+          margin: 10px 0 0;
+          color: rgba(220, 189, 36, 0.72);
+          font-size: clamp(12px, 1.4vw, 14px);
+          font-weight: 500;
+          letter-spacing: 0.06em;
+        }
+
+        @media (max-width: 600px) {
+          .marsali-loading-logo {
+            width: min(64vw, 230px);
+          }
+
+          .marsali-loading-brand {
+            margin-top: 18px;
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .marsali-loading-screen {
+            transition: none;
+          }
+        }
+      `}</style>
     </div>
   );
 }

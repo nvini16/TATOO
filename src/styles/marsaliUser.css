@@ -5,6 +5,102 @@
     font-family: inherit;
 }
 
+.mu-loading-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 24px;
+    box-sizing: border-box;
+    background-color: var(--marsali-tatoo-color-white);
+}
+
+.mu-loading-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 36px 28px;
+    text-align: center;
+}
+
+.mu-loading-seal-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    margin-bottom: 4px;
+}
+
+.mu-loading-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(220, 190, 36, 0.25);
+    border-top-color: var(--marsali-tatoo-color-gold);
+    border-right-color: var(--marsali-tatoo-color-green);
+    animation: muSpinSlow 1.6s linear infinite;
+}
+
+.mu-loading-seal {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--marsali-tatoo-color-dark-green);
+    color: var(--marsali-tatoo-color-gold);
+    border: 1.5px solid var(--marsali-tatoo-color-gold);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.1em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    animation: muPulseSoft 2.4s ease-in-out infinite;
+}
+
+.mu-loading-brand {
+    color: var(--marsali-tatoo-color-green);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.mu-loading-text {
+    margin: 0;
+    color: var(--marsali-tatoo-color-dark-green);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+@keyframes muSpinSlow {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes muPulseSoft {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.04);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mu-loading-ring,
+    .mu-loading-seal {
+        animation: none;
+    }
+}
+
 .mu-header {
     background: var(--marsali-tatoo-color-dark-green);
     color: var(--marsali-tatoo-color-white);

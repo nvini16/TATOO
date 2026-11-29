@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
     CalendarDays,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
+import '../styles/marsaliUser.css';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -152,6 +153,56 @@ async function obterTokenAtivo() {
     return sessaoAtualizada?.access_token || null;
 }
 
+const FRASES_ESTUDIO = ['Meu estúdio', 'Seu estúdio'];
+
+function TituloEstudioAnimado({ id }) {
+    const [indiceFrase, setIndiceFrase] = useState(0);
+    const [textoVisivel, setTextoVisivel] = useState(FRASES_ESTUDIO[0]);
+    const [apagando, setApagando] = useState(false);
+
+    useEffect(() => {
+        const reduzMovimento =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (reduzMovimento) {
+            setTextoVisivel(FRASES_ESTUDIO[0]);
+            return;
+        }
+
+        const fraseAtual = FRASES_ESTUDIO[indiceFrase];
+        let atraso = apagando ? 55 : 95;
+
+        if (!apagando && textoVisivel === fraseAtual) {
+            atraso = 1600;
+        } else if (apagando && textoVisivel === '') {
+            atraso = 350;
+        }
+
+        const timer = window.setTimeout(() => {
+            if (!apagando && textoVisivel === fraseAtual) {
+                setApagando(true);
+            } else if (apagando && textoVisivel === '') {
+                setApagando(false);
+                setIndiceFrase(atual => (atual + 1) % FRASES_ESTUDIO.length);
+            } else if (apagando) {
+                setTextoVisivel(fraseAtual.slice(0, textoVisivel.length - 1));
+            } else {
+                setTextoVisivel(fraseAtual.slice(0, textoVisivel.length + 1));
+            }
+        }, atraso);
+
+        return () => window.clearTimeout(timer);
+    }, [indiceFrase, textoVisivel, apagando]);
+
+    return (
+        <h1 id={id} aria-label="Meu estúdio">
+            <span aria-hidden="true">{textoVisivel}</span>
+            <span className="mu-typewriter-cursor" aria-hidden="true">|</span>
+        </h1>
+    );
+}
+
 function MarsaliUser() {
     const [perfil, setPerfil] = useState(null);
     const [carregando, setCarregando] = useState(true);
@@ -159,7 +210,6 @@ function MarsaliUser() {
     const [abaAtiva, setAbaAtiva] = useState('inicio');
     const [saindo, setSaindo] = useState(false);
     const [erroSaida, setErroSaida] = useState('');
-    const navigate = useNavigate();
 
     const [agendamentos, setAgendamentos] = useState([]);
     const [carregandoAgenda, setCarregandoAgenda] = useState(false);
@@ -186,6 +236,12 @@ function MarsaliUser() {
     const [salvandoPerfil, setSalvandoPerfil] = useState(false);
     const [erroPerfil, setErroPerfil] = useState('');
     const [avisoPerfil, setAvisoPerfil] = useState('');
+
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    const rotaAtual = `${location.pathname}${location.search}${location.hash}`;
+    const estadoRetornoLogin = { from: rotaAtual };
 
     function iniciarEdicao(campo, valorAtual) {
         setErroPerfil('');
@@ -570,7 +626,7 @@ function MarsaliUser() {
         ordemReferencias
     ]);
 
-    if (carregando) {
+    if (carregando) { 
         return (
             <main className="marsali-user-page mu-loading-page">
                 <div
@@ -591,13 +647,78 @@ function MarsaliUser() {
     }
 
     if (erro) {
+        const mensagemExibida = erro.replace(/\baceder\b/gi, 'acessar');
+
         return (
-            <main className="marsali-user-page">
-                <h1>Meu estúdio</h1>
-                <p role="alert">{erro}</p>
-                <Link to="/LoginCliente">Entrar na minha conta</Link>
-                <br />
-                <Link to="/">Início</Link>
+            <main className="marsali-user-page mu-auth-gate">
+                <section className="mu-auth-card" aria-labelledby="mu-auth-title">
+                    <header className="mu-auth-top">
+                        <div className="mu-auth-seal" aria-hidden="true">MT</div>
+                        <span className="mu-auth-brand">MARSALI TATTOO</span>
+                        <TituloEstudioAnimado id="mu-auth-title" />
+                    </header>
+
+                    <div className="mu-auth-body">
+                        <p className="mu-auth-message" role="alert">
+                            {mensagemExibida}
+                        </p>
+
+                        <ul className="mu-auth-highlights">
+                            <li>Acompanhe seus horários e status do sinal</li>
+                            <li>Visualize suas imagens de referência enviadas</li>
+                            <li>Atualize seu nome e WhatsApp de contato</li>
+                        </ul>
+
+                        <div className="mu-auth-actions">
+                            <Link
+                                className="mu-auth-primary-btn"
+                                to="/LoginCliente"
+                                state={estadoRetornoLogin}
+                            >
+                                Entrar na minha conta
+                            </Link>
+
+                            <div className="mu-auth-secondary-links">
+                                <Link to="/Agendamento">Agendar horário</Link>
+                                <Link to="/">Início</Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        );
+    }
+
+    if (!perfil) {
+        return (
+            <main className="marsali-user-page mu-auth-gate">
+                <section className="mu-auth-card" aria-labelledby="mu-auth-title">
+                    <header className="mu-auth-top">
+                        <div className="mu-auth-seal" aria-hidden="true">MT</div>
+                        <span className="mu-auth-brand">MARSALI TATTOO</span>
+                        <h1 id="mu-auth-title">Meu estúdio</h1>
+                    </header>
+
+                    <div className="mu-auth-body">
+                        <p className="mu-auth-message">
+                            Não foi possível localizar seus dados no momento.
+                        </p>
+
+                        <div className="mu-auth-actions">
+                            <Link
+                                className="mu-auth-primary-btn"
+                                to="/LoginCliente"
+                                state={estadoRetornoLogin}
+                            >
+                                Entrar na minha conta
+                            </Link>
+
+                            <div className="mu-auth-secondary-links">
+                                <Link to="/">Início</Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </main>
         );
     }

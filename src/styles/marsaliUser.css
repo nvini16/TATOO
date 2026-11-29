@@ -79,6 +79,169 @@
     font-weight: 600;
 }
 
+/* Tela de acesso (não autenticado / sessão expirada / sem perfil) */
+
+.mu-auth-gate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 24px;
+    box-sizing: border-box;
+    background:
+        radial-gradient(circle at top, rgba(220, 189, 36, 0.12), transparent 55%),
+        var(--marsali-tatoo-color-white);
+}
+
+.mu-auth-card {
+    width: 100%;
+    max-width: 460px;
+    overflow: hidden;
+    border: 1px solid rgba(36, 76, 61, 0.16);
+    border-radius: 14px;
+    background: var(--marsali-tatoo-color-white);
+    box-shadow: 0 14px 36px rgba(1, 43, 22, 0.08);
+    text-align: center;
+}
+
+.mu-auth-top {
+    padding: 28px 24px 24px;
+    background: var(--marsali-tatoo-color-dark-green);
+    color: var(--marsali-tatoo-color-white);
+    border-bottom: 3px solid var(--marsali-tatoo-color-gold);
+}
+
+.mu-auth-seal {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--marsali-tatoo-color-gold);
+    color: var(--marsali-tatoo-color-dark-green);
+    border: 2px solid var(--marsali-tatoo-color-transparent-white);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.mu-auth-brand {
+    display: block;
+    color: var(--marsali-tatoo-color-gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.mu-auth-top h1 {
+    margin: 6px 0 0;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.mu-auth-body {
+    padding: 26px 24px 28px;
+}
+
+.mu-auth-message {
+    margin: 0 0 18px;
+    color: var(--marsali-tatoo-color-dark-green);
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+.mu-auth-highlights {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid rgba(220, 189, 36, 0.35);
+    border-radius: 10px;
+    background: var(--marsali-tatoo-color-transparent-gold);
+    color: var(--marsali-tatoo-color-black);
+    font-size: 14px;
+    text-align: left;
+}
+
+.mu-auth-highlights li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mu-auth-highlights li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--marsali-tatoo-color-green);
+}
+
+.mu-auth-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mu-auth-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--marsali-tatoo-color-dark-green);
+    border-radius: 8px;
+    background: var(--marsali-tatoo-color-dark-green);
+    color: var(--marsali-tatoo-color-white);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.mu-auth-primary-btn:hover,
+.mu-auth-primary-btn:focus-visible {
+    background: var(--marsali-tatoo-color-green);
+    border-color: var(--marsali-tatoo-color-green);
+    color: var(--marsali-tatoo-color-gold);
+}
+
+.mu-auth-secondary-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 6px;
+}
+
+.mu-auth-secondary-links a {
+    color: var(--marsali-tatoo-color-green);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mu-auth-secondary-links a:hover,
+.mu-auth-secondary-links a:focus-visible {
+    color: var(--marsali-tatoo-color-dark-green);
+    text-decoration: underline;
+}
+
+.mu-auth-primary-btn:focus-visible,
+.mu-auth-secondary-links a:focus-visible {
+    outline: 2px solid var(--marsali-tatoo-color-gold);
+    outline-offset: 3px;
+}
+
 @keyframes muSpinSlow {
     to {
         transform: rotate(360deg);

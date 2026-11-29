@@ -120,14 +120,14 @@ body.header-hidden .hero {
   border-radius: 4px;
 }
 
-  @media (max-width: 767px) {
+@media (max-width: 767px) {
   .hero {
-    padding: 70px 24px 30px;
-    background-position: center 70px;
+    padding: 96px 24px 32px;
+    background-attachment: scroll;
   }
 
   body.header-hidden .hero {
-    background-position: center 0;
+    background-position: center 23%;
   }
 
   .hero h1 {

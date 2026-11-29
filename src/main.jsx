@@ -26,6 +26,7 @@ import './styles/clienteHistorico.css'
 import './styles/redefinirSenha.css'
 import './styles/marsaliUser.css'
 import './styles/iaAdministrativa.css'
+import './styles/trabalhos.css'
 
 
 import Root from './Root.jsx'

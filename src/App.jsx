@@ -11,6 +11,7 @@ import IaAdmin from './pages/IaAdmin';
 import RedefinirSenha from './pages/RedefinirSenha';
 import CadastroCliente from './pages/CadastroCliente';
 import MarsaliUser from './pages/MarsaliUser';
+import AdminTrabalhos from './pages/AdminTrabalhos';
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
         <Route path="/RedefinirSenha" element={<RedefinirSenha />} />
         <Route path="/CadastroCliente" element={<CadastroCliente />} />
         <Route path="/MarsaliUser" element={<MarsaliUser />} />
+        <Route path="/AdminTrabalhos" element={<AdminTrabalhos />} />
       </Routes>
     </BrowserRouter>
   );

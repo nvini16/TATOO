@@ -384,6 +384,350 @@ router.post('/clientes', requireAdmin, async (req, res) => {
     }
 });
 
+const BUCKET_TRABALHOS = 'portfolio-trabalhos';
+
+router.get('/trabalhos', async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('trabalhos_admin')
+            .select('*')
+            .order('ordem', { ascending: true })
+            .order('criado_em', { ascending: false });
+
+        if (error) {
+            console.error('Erro ao consultar trabalhos do portfólio:', error);
+            return res.status(500).json({
+                erro: 'Não foi possível carregar os trabalhos do portfólio.',
+            });
+        }
+
+        return res.status(200).json({
+            trabalhos: data || [],
+        });
+    } catch (error) {
+        console.error('Erro inesperado ao consultar trabalhos:', error);
+        return res.status(500).json({
+            erro: 'Ocorreu um erro ao carregar os trabalhos do portfólio.',
+        });
+    }
+});
+
+router.post(
+    '/trabalhos',
+    requireAdmin,
+    upload.single('imagem'),
+    upload.validarConteudo,
+    async (req, res) => {
+        const { titulo, categoria, ordem } = req.body || {};
+
+        if (!textoValido(titulo, 120)) {
+            return res.status(400).json({
+                erro: 'A legenda/título é obrigatória e deve ter até 120 caracteres.',
+            });
+        }
+
+        if (!textoValido(categoria, 60)) {
+            return res.status(400).json({
+                erro: 'A categoria é obrigatória e deve ter até 60 caracteres.',
+            });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({
+                erro: 'Selecione uma imagem para o trabalho.',
+            });
+        }
+
+        const ordemNumero =
+            ordem !== undefined && ordem !== null && ordem !== '' && Number.isFinite(Number(ordem))
+                ? Math.trunc(Number(ordem))
+                : 0;
+
+        const extensao = (req.file.originalname?.split('.').pop() || 'webp').toLowerCase();
+        const storagePath = `trabalhos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
+
+        try {
+            const { error: erroUpload } = await supabase.storage
+                .from(BUCKET_TRABALHOS)
+                .upload(storagePath, req.file.buffer, {
+                    contentType: req.file.mimetype || 'application/octet-stream',
+                    cacheControl: '3600',
+                    upsert: false,
+                });
+
+            if (erroUpload) {
+                console.error('Erro ao enviar imagem do trabalho ao Storage:', erroUpload);
+                return res.status(500).json({
+                    erro: 'Não foi possível enviar a imagem do trabalho.',
+                });
+            }
+
+            const { data: urlData } = supabase.storage
+                .from(BUCKET_TRABALHOS)
+                .getPublicUrl(storagePath);
+
+            const { data: criado, error: erroInsert } = await supabase
+                .from('trabalhos_admin')
+                .insert({
+                    titulo: titulo.trim(),
+                    categoria: categoria.trim(),
+                    imagem_url: urlData.publicUrl,
+                    storage_path: storagePath,
+                    ordem: ordemNumero,
+                })
+                .select()
+                .single();
+
+            if (erroInsert) {
+                console.error('Erro ao inserir trabalho em trabalhos_admin:', erroInsert);
+                await supabase.storage.from(BUCKET_TRABALHOS).remove([storagePath]);
+                return res.status(500).json({
+                    erro: 'Não foi possível salvar o trabalho no portfólio.',
+                });
+            }
+
+            return res.status(201).json({
+                mensagem: 'Trabalho adicionado com sucesso.',
+                trabalho: criado,
+            });
+        } catch (error) {
+            console.error('Erro inesperado ao criar trabalho:', error);
+            return res.status(500).json({
+                erro: 'Ocorreu um erro inesperado ao adicionar o trabalho.',
+            });
+        }
+    }
+);
+
+router.patch(
+    '/trabalhos/:id',
+    requireAdmin,
+    upload.single('imagem'),
+    upload.validarConteudo,
+    async (req, res) => {
+        const { id } = req.params;
+        const { titulo, categoria } = req.body || {};
+
+        if (!UUID_REGEX.test(id)) {
+            return res.status(400).json({
+                erro: 'ID do trabalho inválido.',
+            });
+        }
+
+        if (!textoValido(titulo, 120)) {
+            return res.status(400).json({
+                erro: 'A legenda/título é obrigatória e deve ter até 120 caracteres.',
+            });
+        }
+
+        if (!textoValido(categoria, 60)) {
+            return res.status(400).json({
+                erro: 'A categoria é obrigatória e deve ter até 60 caracteres.',
+            });
+        }
+
+        try {
+            const { data: atual, error: erroBusca } = await supabase
+                .from('trabalhos_admin')
+                .select('*')
+                .eq('id', id)
+                .maybeSingle();
+
+            if (erroBusca) {
+                throw erroBusca;
+            }
+
+            if (!atual) {
+                return res.status(404).json({
+                    erro: 'Trabalho não encontrado.',
+                });
+            }
+
+            let imagemUrl = atual.imagem_url;
+            let novoStoragePath = atual.storage_path;
+            const pathAntigo = atual.storage_path;
+
+            if (req.file) {
+                const extensao = (req.file.originalname?.split('.').pop() || 'webp').toLowerCase();
+                novoStoragePath = `trabalhos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
+
+                const { error: erroUpload } = await supabase.storage
+                    .from(BUCKET_TRABALHOS)
+                    .upload(novoStoragePath, req.file.buffer, {
+                        contentType: req.file.mimetype || 'application/octet-stream',
+                        cacheControl: '3600',
+                        upsert: false,
+                    });
+
+                if (erroUpload) {
+                    console.error('Erro ao enviar nova foto do trabalho:', erroUpload);
+                    return res.status(500).json({
+                        erro: 'Não foi possível enviar a nova foto.',
+                    });
+                }
+
+                const { data: urlData } = supabase.storage
+                    .from(BUCKET_TRABALHOS)
+                    .getPublicUrl(novoStoragePath);
+
+                imagemUrl = urlData.publicUrl;
+            }
+
+            const { data: atualizado, error: erroUpdate } = await supabase
+                .from('trabalhos_admin')
+                .update({
+                    titulo: titulo.trim(),
+                    categoria: categoria.trim(),
+                    imagem_url: imagemUrl,
+                    storage_path: novoStoragePath,
+                    atualizado_em: new Date().toISOString(),
+                })
+                .eq('id', id)
+                .select()
+                .single();
+
+            if (erroUpdate) {
+                throw erroUpdate;
+            }
+
+            if (req.file && pathAntigo && pathAntigo !== novoStoragePath) {
+                await supabase.storage.from(BUCKET_TRABALHOS).remove([pathAntigo]);
+            }
+
+            return res.status(200).json({
+                mensagem: 'Trabalho atualizado com sucesso.',
+                trabalho: atualizado,
+            });
+        } catch (error) {
+            console.error('Erro ao editar trabalho:', error);
+            return res.status(500).json({
+                erro: 'Não foi possível atualizar o trabalho.',
+            });
+        }
+    }
+);
+
+router.delete('/trabalhos/:id', requireAdmin, async (req, res) => {
+    const { id } = req.params;
+
+    if (!UUID_REGEX.test(id)) {
+        return res.status(400).json({
+            erro: 'ID do trabalho inválido.',
+        });
+    }
+
+    try {
+        const { data: trabalho, error: erroBusca } = await supabase
+            .from('trabalhos_admin')
+            .select('id, storage_path')
+            .eq('id', id)
+            .maybeSingle();
+
+        if (erroBusca) {
+            throw erroBusca;
+        }
+
+        if (!trabalho) {
+            return res.status(404).json({
+                erro: 'Trabalho não encontrado.',
+            });
+        }
+
+        const { error: erroDelete } = await supabase
+            .from('trabalhos_admin')
+            .delete()
+            .eq('id', id);
+
+        if (erroDelete) {
+            throw erroDelete;
+        }
+
+        if (trabalho.storage_path) {
+            const { error: erroStorage } = await supabase.storage
+                .from(BUCKET_TRABALHOS)
+                .remove([trabalho.storage_path]);
+
+            if (erroStorage) {
+                console.error('Trabalho excluído, mas falhou ao remover imagem do Storage:', erroStorage);
+            }
+        }
+
+        return res.status(200).json({
+            mensagem: 'Trabalho excluído com sucesso.',
+            id,
+        });
+    } catch (error) {
+        console.error('Erro ao excluir trabalho:', error);
+        return res.status(500).json({
+            erro: 'Não foi possível excluir o trabalho.',
+        });
+    }
+});
+
+router.delete('/trabalhos/sessao/:categoria', requireAdmin, async (req, res) => {
+    const categoriaLimpa = decodeURIComponent(req.params.categoria || '').trim();
+
+    if (!textoValido(categoriaLimpa, 60) || categoriaLimpa === 'Todos') {
+        return res.status(400).json({
+            erro: 'Categoria inválida para exclusão.',
+        });
+    }
+
+    try {
+        const { data: itens, error: erroBusca } = await supabase
+            .from('trabalhos_admin')
+            .select('id, storage_path')
+            .eq('categoria', categoriaLimpa);
+
+        if (erroBusca) {
+            throw erroBusca;
+        }
+
+        if (!itens || itens.length === 0) {
+            return res.status(404).json({
+                erro: 'Nenhum trabalho encontrado nessa categoria.',
+            });
+        }
+
+        const { error: erroDelete } = await supabase
+            .from('trabalhos_admin')
+            .delete()
+            .eq('categoria', categoriaLimpa);
+
+        if (erroDelete) {
+            throw erroDelete;
+        }
+
+        const caminhos = [
+            ...new Set(
+                itens
+                    .map((item) => item.storage_path)
+                    .filter((caminho) => typeof caminho === 'string' && caminho.trim())
+            ),
+        ];
+
+        if (caminhos.length > 0) {
+            const { error: erroStorage } = await supabase.storage
+                .from(BUCKET_TRABALHOS)
+                .remove(caminhos);
+
+            if (erroStorage) {
+                console.error('Sessão excluída, mas falhou ao remover arquivos do Storage:', erroStorage);
+            }
+        }
+
+        return res.status(200).json({
+            mensagem: `Sessão "${categoriaLimpa}" removida com sucesso.`,
+            removidos: itens.length,
+        });
+    } catch (error) {
+        console.error('Erro ao excluir sessão de trabalhos:', error);
+        return res.status(500).json({
+            erro: 'Não foi possível excluir a sessão.',
+        });
+    }
+});
+
 router.get('/agendamentos/datas-ocupadas', async (req, res) => {
     try {
         const { data, error } = await supabase

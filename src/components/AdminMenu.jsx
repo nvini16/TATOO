@@ -5,6 +5,7 @@ const PAGINAS = [
     { nome: 'Insights', rota: '/Insights', icone: '◉' },
     { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: '▦' },
     { nome: 'Clientes', rota: '/ClientesAdmin', icone: '♙' },
+    { nome: 'Trabalhos', rota: '/AdminTrabalhos', icone: '❖' },
 ];
 
 function AdminMenu({ menuAberto = false, setMenuAberto }) {

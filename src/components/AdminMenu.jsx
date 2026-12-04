@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 
 const PAGINAS = [
-    { nome: 'IA Admin', rota: '/IaAdmin', icone: '✦' },
     { nome: 'Insights', rota: '/Insights', icone: '◉' },
     { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: '▦' },
     { nome: 'Clientes', rota: '/ClientesAdmin', icone: '♙' },

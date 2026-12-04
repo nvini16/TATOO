@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import AdminLayout from '../components/AdminLayout';
 import '../styles/adminAgendamentos.css';
-// import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -915,7 +915,7 @@ function AgendamentosAdmin() {
                 )}
             </main>
 
-                {/* // <IaAdminBotaoFlutuante modoInicial="resumo" /> */}
+                // <IaAdminBotaoFlutuante modoInicial="resumo" />
 
         </AdminLayout>
     );

@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import AdminLayout from '../components/AdminLayout';
 import ClienteHistorico from '../components/clientePerfil/ClienteHistorico';
 import ClienteReferencias from '../components/clientePerfil/ClienteReferencias';
-// import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -234,13 +234,13 @@ Podemos conversar por aqui?`;
         </a>
       )}
 
-      {/* {!carregando && !erro && cliente && (
+      {!carregando && !erro && cliente && (
         <IaAdminBotaoFlutuante
           clienteId={cliente.id}
           nomeCliente={cliente.nome}
           modoInicial="cliente"
         />
-      )} */}
+      )}
     </AdminLayout>
   );
 }

@@ -53,21 +53,26 @@ function calcularIndicadoresFallback(clientes = [], agendamentos = []) {
 }
 
 async function montarContextoAdmin({ clienteId = null, modo = 'livre' }, supabaseClient = supabase) {
-    const [resAgendamentos, resClientes, resIndicadores] = await Promise.all([
+    const [resAgendamentos, resClientes, resIndicadores, resTrabalhos] = await Promise.all([
         supabaseClient
             .from('agendamentos')
-            .select('id, cliente_id, arte, estilo, data, horario, status, pagamento_sinal, valor_sinal, criado_em')
+            .select('id, cliente_id, arte, estilo, descricao, data, horario, status, pagamento_sinal, valor_sinal, criado_em')
             .order('data', { ascending: true })
             .order('horario', { ascending: true })
-            .limit(50),
+            .limit(80),
         supabaseClient
             .from('clientes')
             .select('id, nome, whatsapp')
-            .limit(100),
+            .limit(150),
         supabaseClient
             .from('clientes_indicadores')
             .select('id, nome, total_agendamentos, total_concluidos, total_faltas, total_cancelamentos, indicador_principal')
-            .limit(50),
+            .limit(80),
+        supabaseClient
+            .from('trabalhos_admin')
+            .select('id, titulo, categoria, ordem, criado_em')
+            .order('ordem', { ascending: true })
+            .limit(60),
     ]);
 
     if (resAgendamentos.error || resClientes.error) {
@@ -89,7 +94,6 @@ async function montarContextoAdmin({ clienteId = null, modo = 'livre' }, supabas
 
     if (resIndicadores.error) {
         if (resIndicadores.error.code === '42501') {
-            console.warn('Permissão negada em clientes_indicadores (42501); usando fallback calculado.');
             indicadoresClientes = calcularIndicadoresFallback(
                 resClientes.data || [],
                 resAgendamentos.data || []
@@ -176,9 +180,11 @@ async function montarContextoAdmin({ clienteId = null, modo = 'livre' }, supabas
     }
 
     return {
+        dataAtualReferencia: new Date().toISOString().slice(0, 10),
         modo,
         agendamentos: agendamentosEnriquecidos,
         indicadoresClientes,
+        trabalhosPortfolio: resTrabalhos.error ? [] : (resTrabalhos.data || []),
         clienteDetalhado,
         historicoCliente,
         totalImagensCliente,
@@ -198,6 +204,62 @@ function erroEhIndisponivel(error) {
     );
 }
 
+function normalizarAcaoProposta(acao) {
+    if (!acao || typeof acao !== 'object') return null;
+
+    const tiposPermitidos = [
+        'ATUALIZAR_SINAL',
+        'EDITAR_AGENDAMENTO',
+        'EXCLUIR_AGENDAMENTO',
+        'CADASTRAR_CLIENTE',
+        'EDITAR_TRABALHO',
+        'EXCLUIR_TRABALHO',
+        'EXCLUIR_SESSAO_TRABALHOS',
+        'ABRIR_WHATSAPP',
+    ];
+
+    if (!tiposPermitidos.includes(acao.tipo)) return null;
+    if (typeof acao.titulo !== 'string' || !acao.titulo.trim()) return null;
+    if (typeof acao.resumo !== 'string' || !acao.resumo.trim()) return null;
+
+    return {
+        tipo: acao.tipo,
+        titulo: acao.titulo.trim(),
+        resumo: acao.resumo.trim(),
+        endpoint: typeof acao.endpoint === 'string' ? acao.endpoint.trim() : null,
+        metodo: typeof acao.metodo === 'string' ? acao.metodo.trim().toUpperCase() : null,
+        payload: acao.payload && typeof acao.payload === 'object' ? acao.payload : null,
+        whatsapp: acao.whatsapp && typeof acao.whatsapp === 'object' ? acao.whatsapp : null,
+        destrutiva: Boolean(acao.destrutiva),
+    };
+}
+
+function extrairJsonResposta(textoBruto) {
+    const limpo = String(textoBruto || '')
+        .trim()
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```\s*$/i, '')
+        .trim();
+
+    try {
+        const parsed = JSON.parse(limpo);
+        if (parsed && typeof parsed.resposta === 'string') {
+            return {
+                resposta: parsed.resposta.trim(),
+                acaoProposta: normalizarAcaoProposta(parsed.acaoProposta),
+            };
+        }
+    } catch {
+        // Fallback para resposta textual pura
+    }
+
+    return {
+        resposta: String(textoBruto || '').trim(),
+        acaoProposta: null,
+    };
+}
+
 async function gerarConteudoComResiliencia(ai, modelos, contents, systemInstruction) {
     let ultimoErro = null;
 
@@ -209,6 +271,7 @@ async function gerarConteudoComResiliencia(ai, modelos, contents, systemInstruct
                     contents,
                     config: {
                         systemInstruction,
+                        responseMimeType: 'application/json',
                     },
                 });
             } catch (error) {
@@ -239,9 +302,8 @@ async function responderIaAdministrativa({ pergunta, clienteId = null, modo = 'l
         );
     }
 
-    const modoValido = ['resumo', 'cliente', 'whatsapp', 'livre'].includes(modo)
-        ? modo
-        : 'livre';
+    const modosPermitidos = ['resumo', 'cliente', 'whatsapp', 'acao', 'livre'];
+    const modoValido = modosPermitidos.includes(modo) ? modo : 'livre';
 
     const contexto = await montarContextoAdmin({ clienteId, modo: modoValido }, supabaseClient);
     const ai = await obterClienteGenAI();
@@ -251,15 +313,26 @@ async function responderIaAdministrativa({ pergunta, clienteId = null, modo = 'l
     );
 
     const systemInstruction = [
-        'Você é a IA Administrativa do estúdio Marsali Tattoo.',
-        'Ajude a administração a resumir a agenda, acompanhar sinais/status, analisar histórico de clientes e redigir rascunhos de mensagens para WhatsApp.',
-        'Nunca afirme que executou alterações no banco, alterou status, editou datas ou excluiu registros; sugira ações para a administradora confirmar no painel.',
-        'Baseie-se apenas nos dados fornecidos no contexto e responda em português claro, objetivo e organizado.',
+        'Você é a IA Administrativa e de Gestão Paralela do estúdio Marsali Tattoo.',
+        'Responda SEMPRE em JSON válido com o formato: {"resposta": "texto formatado em Markdown", "acaoProposta": null | {...}}.',
+        'Não despeje o resumo completo da agenda quando a mensagem for apenas uma saudação ("olá", "oi", "tudo bem") ou pergunta solta fora da agenda, a menos que a administração peça resumo, agenda, sinais ou clientes.',
+        'Em saudações simples, cumprimente de forma curta e pergunte o que você pode analisar ou executar agora.',
+        'Quando a administração pedir apenas consulta/análise, deixe "acaoProposta": null.',
+        'Quando a administração pedir para executar uma alteração ou abrir rascunho n  o WhatsApp, preencha "acaoProposta" usando apenas dados reais do contexto:',
+        '1) ATUALIZAR_SINAL: endpoint "/api/agendamentos/{id}/pagamento-sinal", metodo "PATCH", payload {"pagamento_sinal": true|false}, destrutiva: false.',
+        '2) EDITAR_AGENDAMENTO: endpoint "/api/agendamentos/{id}", m etodo "PATCH", payload {"nome": string, "whatsapp": string, "arte": string, "estilo": string, "descricao": string|null, "data": "YYYY-MM-DD", "horario": "HH:MM", "status": "aguardando_sinal"|"sinal_pago"|"aguardando_confirmacao"|"confirmado"|"concluido"|"cancelado"|"faltou", "pagamento_sinal": boolean, "valor_sinal": number|null}, destrutiva: false.',
+        '3) EXCLUIR_AGENDAMENTO: endpoint "/api/agendamentos/{id}", metodo "DELETE", payload null, destrutiva: true.',
+        '4) CADASTRAR_CLIENTE: endpoint "/api/clientes", metodo "POST", payload {"nome": string, "whatsapp": string}, destrutiva: false.',
+        '5) EDITAR_TRABALHO: endpoint "/api/trabalhos/{uuid}", metodo "PATCH", payload {"titulo": string, "categoria": string}, destrutiva: false.',
+        '6) EXCLUIR_TRABALHO: endpoint "/api/trabalhos/{uuid}", metodo "DELETE", payload null, destrutiva: true.',
+        '7) EXCLUIR_SESSAO_TRABALHOS: endpoint "/api/trabalhos/sessao/{categoriaCodificada}", metodo "DELETE", payload null, destrutiva: true.',
+        '8) ABRIR_WHATSAPP: endpoint null, metodo null, payload null, whatsapp {"numero": "apenas_digitos_com_55", "mensagem": "texto pronto"}, destrutiva: false.',
+        'Nunca afirme que já alterou dados no banco antes da confirmação da administradora.',
     ].join(' ');
 
     const contents = [
         `Contexto do estúdio (JSON):\n${JSON.stringify(contexto)}`,
-        `Solicitação da administração:\n${pergunta.trim()}`,
+        `Modo selecionado: ${modoValido}\nSolicitação da administração:\n${pergunta.trim()}`,
     ];
 
     try {
@@ -270,7 +343,8 @@ async function responderIaAdministrativa({ pergunta, clienteId = null, modo = 'l
             systemInstruction
         );
 
-        const texto = typeof resposta?.text === 'string' ? resposta.text.trim() : '';
+        const { resposta: texto, acaoProposta } = extrairJsonResposta(resposta?.text);
+
         if (!texto) {
             throw criarErroIA(
                 502,
@@ -281,6 +355,7 @@ async function responderIaAdministrativa({ pergunta, clienteId = null, modo = 'l
 
         return {
             resposta: texto,
+            acaoProposta,
             contexto: {
                 clienteId: clienteId || null,
                 modo: modoValido,

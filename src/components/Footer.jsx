@@ -8,6 +8,7 @@ const LINKS_NAVEGACAO = [
     { rotulo: 'Cuidados', destino: '/#cuidados' },
     { rotulo: 'Sobre', destino: '/#sobre' },
     { rotulo: 'Agendar horário', destino: '/Agendamento' },
+    { rotulo: 'Política de Privacidade', destino: '/Privacidade' },
 ];
 
 function Footer() {
@@ -52,6 +53,7 @@ function Footer() {
                         <span>WhatsApp</span>
                     </a>
 
+
                     <a
                         className="footer-contato-item"
                         href="https://www.instagram.com/marsalitattoo/"
@@ -84,6 +86,9 @@ function Footer() {
             <div className="footer-direitos">
                 <p>
                     © {anoAtual} Marsali Tattoo. Todos os direitos reservados.
+                </p>
+                <p>
+                    <Link className="linkPrivacidade" to="/Privacidade">Política de Privacidade</Link>
                 </p>
             </div>
         </footer>

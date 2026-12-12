@@ -1,0 +1,257 @@
+.privacidade-page {
+  min-height: 100vh;
+  padding: 112px 24px 72px;
+  box-sizing: border-box;
+  background-color: var(--marsali-tatoo-color-black, #070908);
+  background-image: linear-gradient(
+    180deg,
+    rgba(1, 43, 22, 0.35) 0%,
+    rgba(7, 9, 8, 0.96) 35%,
+    var(--marsali-tatoo-color-black, #070908) 100%
+  );
+  color: var(--marsali-tatoo-color-white, #f7f8f7);
+}
+
+.privacidade-container {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.privacidade-voltar-wrap {
+  margin-bottom: 24px;
+}
+
+.privacidade-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 189, 36, 0.38);
+  color: var(--marsali-tatoo-color-gold, #dcbd24);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.privacidade-voltar:hover {
+  background-color: rgba(220, 189, 36, 0.12);
+  border-color: var(--marsali-tatoo-color-gold, #dcbd24);
+  transform: translateY(-1px);
+}
+
+.privacidade-header {
+  padding: 36px 32px;
+  margin-bottom: 32px;
+  border-radius: 12px;
+  background: rgba(11, 25, 19, 0.85);
+  border-top: 2px solid var(--marsali-tatoo-color-gold, #dcbd24);
+  border-bottom: 1px solid rgba(220, 189, 36, 0.35);
+  text-align: center;
+}
+
+.privacidade-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--marsali-tatoo-color-gold, #dcbd24);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.privacidade-header h1 {
+  margin: 0 0 16px;
+  color: var(--marsali-tatoo-color-white, #f7f8f7);
+  font-size: clamp(30px, 4.5vw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.privacidade-intro {
+  max-width: 680px;
+  margin: 0 auto 14px;
+  color: rgba(247, 248, 247, 0.9);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.privacidade-atualizacao {
+  margin: 0;
+  color: rgba(220, 189, 36, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.privacidade-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.privacidade-card {
+  padding: 30px 32px;
+  border-radius: 12px;
+  background-color: var(--marsali-tatoo-color-white, #f7f8f7);
+  color: #161a18;
+  border: 1.5px solid var(--marsali-tatoo-color-gold, #dcbd24);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.privacidade-numero {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--marsali-tatoo-color-gold, #c9a227);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.privacidade-card h2 {
+  margin: 0 0 14px;
+  color: var(--marsali-tatoo-color-dark-green, #012b16);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.privacidade-texto {
+  margin: 0 0 14px;
+  color: #232825;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.privacidade-lista {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.privacidade-lista li {
+  color: #1e2320;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.privacidade-lista strong {
+  color: var(--marsali-tatoo-color-dark-green, #012b16);
+}
+
+.privacidade-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 18px 0 16px;
+}
+
+.privacidade-btn-primario,
+.privacidade-btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.privacidade-btn-primario {
+  background-color: var(--marsali-tatoo-color-dark-green, #012b16);
+  color: var(--marsali-tatoo-color-gold, #dcbd24);
+  border: 1.5px solid var(--marsali-tatoo-color-dark-green, #012b16);
+}
+
+.privacidade-btn-primario:hover {
+  background-color: #024222;
+  transform: translateY(-1px);
+}
+
+.privacidade-btn-secundario {
+  background-color: transparent;
+  color: var(--marsali-tatoo-color-dark-green, #012b16);
+  border: 1.5px solid var(--marsali-tatoo-color-dark-green, #012b16);
+}
+
+.privacidade-btn-secundario:hover {
+  background-color: rgba(1, 43, 22, 0.08);
+  transform: translateY(-1px);
+}
+
+.privacidade-nota {
+  margin: 0;
+  color: #4c5450;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.privacidade-voltar:focus-visible,
+.privacidade-btn-primario:focus-visible,
+.privacidade-btn-secundario:focus-visible {
+  outline: 2px solid var(--marsali-tatoo-color-gold, #dcbd24);
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .privacidade-page {
+    padding: 96px 16px 56px;
+  }
+
+  .privacidade-header {
+    padding: 28px 20px;
+  }
+
+  .privacidade-card {
+    padding: 24px 20px;
+  }
+
+  .privacidade-card h2 {
+    font-size: 21px;
+  }
+
+  .privacidade-acoes {
+    flex-direction: column;
+  }
+
+  .privacidade-btn-primario,
+  .privacidade-btn-secundario {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.linkPrivacidade {
+  color: var(--marsali-tatoo-color-gold, #dcbd24);
+  text-decoration: none;
+  transition:
+    color 0.25s ease,
+    text-decoration 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .privacidade-voltar,
+  .privacidade-btn-primario,
+  .privacidade-btn-secundario {
+    transition: none;
+  }
+
+  .privacidade-voltar:hover,
+  .privacidade-btn-primario:hover,
+  .privacidade-btn-secundario:hover {
+    transform: none;
+  }
+}

@@ -6,6 +6,7 @@ import '../styles/loginCliente.css';
 
 import fundoLogin from '../assets/login-image/image-login.jpg';
 import logoMarsali from '../assets/logo/marsali-tatoo-logo-fundo-none.png';
+import AvisoPrivacidadeCurto from '../components/AvisoPrivacidadeCurto';
 
 function LoginCliente() {
     const [email, setEmail] = useState('');
@@ -185,6 +186,8 @@ function LoginCliente() {
                 >
                     {carregandoGoogle ? 'Redirecionando...' : 'Entrar com Google'}
                 </button>
+
+                <AvisoPrivacidadeCurto texto="Autenticação segura para acesso à sua área do cliente." />
 
                 <p className="login-cliente-register">
                     Ainda não possui uma conta?{' '}

@@ -1,0 +1,12 @@
+.aviso-privacidade-curto {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: rgba(244, 246, 245, 0.72);
+}
+
+.aviso-privacidade-curto a {
+  color: var(--marsali-tatoo-color-gold, #c9a227);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

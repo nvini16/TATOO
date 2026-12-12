@@ -28,6 +28,8 @@ import './styles/marsaliUser.css'
 import './styles/trabalhos.css'
 import './styles/iaAnalise.css';
 import './styles/iaCliente.css';
+import './styles/politicaPrivacidade.css';
+import './styles/avisoPrivacidade.css';
 
 
 import Root from './Root.jsx'

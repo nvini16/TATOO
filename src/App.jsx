@@ -12,11 +12,13 @@ import CadastroCliente from './pages/CadastroCliente';
 import MarsaliUser from './pages/MarsaliUser';
 import AdminTrabalhos from './pages/AdminTrabalhos';
 import IaAdmin from './pages/IaAdmin';
+import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
 
 function App() {
   return (
     <BrowserRouter basename="/TATOO">
       <Routes>
+        <Route path="/Privacidade" element={<PoliticaPrivacidade />} />
         <Route path="/" element={<Home />} />
         <Route path="/Agendamento" element={<Agendamento />} />
         <Route path="/LoginAdmin" element={<LoginAdmin />} />

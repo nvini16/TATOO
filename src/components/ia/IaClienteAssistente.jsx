@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import AvisoPrivacidadeCurto from '../AvisoPrivacidadeCurto';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -337,6 +338,8 @@ function IaClienteAssistente({
           <Send size={16} aria-hidden="true" />
         </button>
       </form>
+
+      <AvisoPrivacidadeCurto texto="Assistente com IA: respostas orientativas, sem alterar agendamentos ou sinais. Consulte a" />
     </div>
   );
 }

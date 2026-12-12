@@ -6,6 +6,7 @@ import Alert from '../components/Alert';
 import ScrollReveal from '../components/ScrollReveal';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
+import AvisoPrivacidadeCurto from '../components/AvisoPrivacidadeCurto';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -387,6 +388,7 @@ function Agendamento() {
 
                             <ScrollReveal>
                                 <IndexadorImagens key={formKey} onImagensChange={setImagens} />
+
                             </ScrollReveal>
 
                             <div className="agendamento-acoes">
@@ -406,6 +408,7 @@ function Agendamento() {
                         </form>
                     </div>
                 </div>
+                                <AvisoPrivacidadeCurto texto="Os dados do agendamento e imagens de referência são tratados para organizar seu atendimento conforme a LGPD." />
             </main>
             <Footer />
         </>

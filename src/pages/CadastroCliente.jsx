@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 
 import fundoCadastro from '../assets/login-image/image-login.jpg';
 import logoMarsali from '../assets/logo/marsali-tatoo-logo-fundo-none.png';
+import AvisoPrivacidadeCurto from '../components/AvisoPrivacidadeCurto';
 
 function CadastroCliente() {
     const [nome, setNome] = useState('');
@@ -246,6 +247,8 @@ function CadastroCliente() {
                         >
                             {carregando ? 'Criando conta...' : 'Criar minha conta'}
                         </button>
+
+                        <AvisoPrivacidadeCurto texto="Seus dados de cadastro são utilizados para sua conta e atendimentos no estúdio." />
 
                         {mensagem && (
                             <p className="cadastro-message" role="status">

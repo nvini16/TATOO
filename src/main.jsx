@@ -30,6 +30,7 @@ import './styles/iaAnalise.css';
 import './styles/iaCliente.css';
 import './styles/politicaPrivacidade.css';
 import './styles/avisoPrivacidade.css';
+import './styles/botoesSociaisAbsolutos.css';
 
 
 import Root from './Root.jsx'

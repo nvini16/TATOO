@@ -4,10 +4,10 @@ import Trabalhos from '../components/Trabalhos';
 import Sobre from '../components/Sobre';
 import Cuidados from '../components/Cuidados';
 import Footer from '../components/Footer';
+import BotoesSociaisAbsolutos from '../components/BotoesSociaisAbsolutos';
 import IaClienteBotaoFlutuante from '../components/ia/IaClienteBotaoFlutuante';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import '../styles/iaCliente.css';
 
 function Home() {
   const { hash } = useLocation();
@@ -42,10 +42,11 @@ function Home() {
   }, [hash]);
 
   return (
-    <>
+    <div className="home-layout-root" style={{ position: 'relative' }}>
       <Header />
 
       <main>
+      <BotoesSociaisAbsolutos />
         <Hero />
 
         <Trabalhos />
@@ -57,8 +58,9 @@ function Home() {
 
       <Footer />
 
+
       <IaClienteBotaoFlutuante />
-    </>
+    </div>
   );
 }
 

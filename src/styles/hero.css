@@ -52,6 +52,23 @@ body.header-hidden .hero {
   border-bottom: 1px solid var(--marsali-tatoo-color-gold);
 }
 
+.hero-bloco-animado {
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.hero-bloco-animado.is-visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-bloco-animado.is-saindo {
+  opacity: 0;
+  transform: translateY(-22px);
+}
+
 .hero h1 {
   margin: 20px 0;
   color: var(--marsali-tatoo-color-white);

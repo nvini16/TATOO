@@ -348,12 +348,26 @@ useEffect(() => {
     }, [mensagens, carregando]);
 
     if (verificandoSessao) {
-        return (
-            <AdminLayout>
-                <p role="status">Verificando acesso...</p>
-            </AdminLayout>
-        );
-    }
+    return (
+        <AdminLayout>
+            <section className="ia-admin-pagina ia-admin-loading-page">
+                <div
+                    className="ia-admin-loading-box"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <div className="ia-admin-loading-seal-wrap" aria-hidden="true">
+                        <span className="ia-admin-loading-ring" />
+                        <span className="ia-admin-loading-seal">MT</span>
+                    </div>
+
+                    <span className="ia-admin-loading-brand">MARSALI TATTOO</span>
+                    <p className="ia-admin-loading-text">Verificando acesso...</p>
+                </div>
+            </section>
+        </AdminLayout>
+    );
+}
 
     async function enviarConsulta(textoEntrada) {
         if (carregando) return;

@@ -604,6 +604,80 @@
     overflow: hidden;
 }
 
+.ia-admin-loading-page {
+    align-items: center;
+    justify-content: center;
+}
+
+.ia-admin-loading-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 28px 24px;
+}
+
+.ia-admin-loading-seal-wrap {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.ia-admin-loading-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(201, 162, 39, 0.22);
+    border-top-color: var(--marsali-tatoo-color-gold, #c9a227);
+    animation: ia-admin-anel-girar 1s linear infinite;
+}
+
+.ia-admin-loading-seal {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: #163327;
+    border: 1px solid rgba(201, 162, 39, 0.55);
+    color: var(--marsali-tatoo-color-gold, #c9a227);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ia-admin-loading-brand {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--marsali-tatoo-color-gold, #c9a227);
+}
+
+.ia-admin-loading-text {
+    margin: 0;
+    font-size: 0.88rem;
+    color: rgba(244, 246, 245, 0.8);
+}
+
+@keyframes ia-admin-anel-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ia-admin-loading-ring {
+        animation: none;
+    }
+}
+
 .ia-admin-topo {
     display: flex;
     align-items: center;

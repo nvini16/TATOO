@@ -4,8 +4,10 @@ import Trabalhos from '../components/Trabalhos';
 import Sobre from '../components/Sobre';
 import Cuidados from '../components/Cuidados';
 import Footer from '../components/Footer';
+import IaClienteBotaoFlutuante from '../components/ia/IaClienteBotaoFlutuante';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import '../styles/iaCliente.css';
 
 function Home() {
   const { hash } = useLocation();
@@ -54,6 +56,8 @@ function Home() {
       </main>
 
       <Footer />
+
+      <IaClienteBotaoFlutuante />
     </>
   );
 }

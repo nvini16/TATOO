@@ -27,6 +27,7 @@ import './styles/redefinirSenha.css'
 import './styles/marsaliUser.css'
 import './styles/trabalhos.css'
 import './styles/iaAnalise.css';
+import './styles/iaCliente.css';
 
 
 import Root from './Root.jsx'

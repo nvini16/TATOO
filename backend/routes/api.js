@@ -39,6 +39,8 @@ const HORARIOS_PERMITIDOS = [
     '17:00',
 ];
 
+const { responderIaCliente } = require('../services/iaCliente');
+
 function textoValido(valor, tamanhoMaximo) {
     return (
         typeof valor === 'string' &&
@@ -1413,6 +1415,32 @@ router.post('/ia/analise', requireAdmin, async (req, res) => {
                 ? error.message
                 : 'Não foi possível processar a análise no momento.',
         });
+    }
+});
+
+router.post('/cliente/ia', requireCliente, async (req, res, next) => {
+    try {
+        const { pergunta, modo } = req.body || {};
+
+        const resultado = await responderIaCliente({
+            pergunta,
+            modo,
+            cliente: req.cliente,
+        });
+
+        return res.status(200).json(resultado);
+    } catch (error) {
+        if (error?.contexto) {
+            console.error(error.contexto, error.originalError || error.message);
+        }
+
+        if (error?.statusCode) {
+            return res.status(error.statusCode).json({
+                erro: error.message,
+            });
+        }
+
+        return next(error);
     }
 });
 

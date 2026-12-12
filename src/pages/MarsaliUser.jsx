@@ -11,11 +11,15 @@ import {
     Settings,
     Pencil,
     Copy,
-    Check
+    Check,
+    Sparkles
 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
+import IaClienteAssistente from '../components/ia/IaClienteAssistente';
+import IaClienteBotaoFlutuante from '../components/ia/IaClienteBotaoFlutuante';
 import '../styles/marsaliUser.css';
+import '../styles/iaCliente.css';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -23,6 +27,7 @@ const abas = [
     { id: 'inicio', nome: 'Inicio', Icone: LayoutDashboard },
     { id: 'agenda', nome: 'Agenda', Icone: CalendarDays },
     { id: 'referencias', nome: 'Referências', Icone: ImageIcon },
+    { id: 'assistente', nome: 'Assistente', Icone: Sparkles },
     { id: 'perfil', nome: 'Perfil', Icone: UserRound }
 ];
 
@@ -1179,7 +1184,26 @@ function MarsaliUser() {
                     </section>
                 );
 
-           case 'perfil':
+            case 'assistente':
+                return (
+                    <section className="mu-section">
+                        <div className="mu-section-heading">
+                            <div>
+                                <span className="mu-eyebrow">ATENDIMENTO INTELIGENTE</span>
+                                <h2>Assistente do estúdio</h2>
+                            </div>
+
+                            <Sparkles />
+                        </div>
+
+                        <IaClienteAssistente
+                            modoLayout="completo"
+                            nomeCliente={primeiroNome}
+                        />
+                    </section>
+                );
+
+            case 'perfil':
                 return (
                     <section className="mu-section">
                         <div className="mu-section-heading">
@@ -1407,6 +1431,26 @@ function MarsaliUser() {
                             <button
                                 type="button"
                                 className="mu-dashboard-card"
+                                onClick={() => abrirAba('assistente')}
+                            >
+                                <span className="mu-card-icon">
+                                    <Sparkles />
+                                </span>
+
+                                <span className="mu-card-title">
+                                    Assistente
+                                </span>
+
+                                <span className="mu-card-description">
+                                    Dúvidas, cuidados e ideias de tattoo
+                                </span>
+
+                                <ChevronRight className="mu-card-arrow" />
+                            </button>
+
+                            <button
+                                type="button"
+                                className="mu-dashboard-card"
                                 onClick={() => abrirAba('perfil')}
                             >
                                 <span className="mu-card-icon">
@@ -1475,8 +1519,13 @@ function MarsaliUser() {
 
                 <footer className="mu-footer" />
             </div>
+
+            <IaClienteBotaoFlutuante
+                abaAtiva={abaAtiva}
+                onSelecionarAba={abrirAba}
+            />
         </main>
     );
 }
 
-export default MarsaliUser; 
+export default MarsaliUser;

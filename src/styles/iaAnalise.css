@@ -675,7 +675,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 50px;
+    gap: 6px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
     padding: 4px 0;
@@ -729,5 +729,12 @@
 
     .ia-admin-historico .ia-analise-msg {
         max-width: 90%;
+    }
+
+    .ia-admin-sugestoes {
+        gap: 50px;
+        display: flex;
+        overflow-x: auto;
+        align-items: center;
     }
 }

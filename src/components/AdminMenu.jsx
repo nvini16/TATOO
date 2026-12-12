@@ -1,12 +1,21 @@
 import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
+import {
+    BarChart3,
+    CalendarClock,
+    Menu,
+    PenTool,
+    Sparkles,
+    Users,
+    X,
+} from 'lucide-react';
 
 const PAGINAS = [
-    { nome: 'Insights', rota: '/Insights', icone: '◉' },
-    { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: '▦' },
-    { nome: 'Clientes', rota: '/ClientesAdmin', icone: '♙' },
-    { nome: 'Trabalhos', rota: '/AdminTrabalhos', icone: '❖' },
-    { nome: 'MT.IA', rota: '/IaAdmin', icone: '✦' },
+    { nome: 'Insights', rota: '/Insights', icone: BarChart3 },
+    { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: CalendarClock },
+    { nome: 'Clientes', rota: '/ClientesAdmin', icone: Users },
+    { nome: 'Trabalhos', rota: '/AdminTrabalhos', icone: PenTool },
+    { nome: 'MT.IA', rota: '/IaAdmin', icone: Sparkles },
 ];
 
 function AdminMenu({ menuAberto = false, setMenuAberto }) {
@@ -34,39 +43,47 @@ function AdminMenu({ menuAberto = false, setMenuAberto }) {
                 aria-label={menuAberto ? 'Recolher menu' : 'Expandir menu'}
                 aria-expanded={menuAberto}
             >
-                {menuAberto ? '✕' : '☰'}
+                {menuAberto ? (
+                    <X size={18} aria-hidden="true" />
+                ) : (
+                    <Menu size={18} aria-hidden="true" />
+                )}
             </button>
 
             <nav
                 className="admin-menu-links"
                 aria-label="Menu administrativo"
             >
-                {PAGINAS.map((pagina) => (
-                    <NavLink
-                        key={pagina.rota}
-                        to={pagina.rota}
-                        className={({ isActive }) =>
-                            `admin-menu-link ${isActive ? 'ativo' : ''}`
-                        }
-                        onClick={() => {
-                            if (window.innerWidth <= 768) {
-                                setMenuAberto?.(false);
-                            }
-                        }}
-                        title={pagina.nome}
-                    >
-                        <span
-                            className="admin-menu-icone"
-                            aria-hidden="true"
-                        >
-                            {pagina.icone}
-                        </span>
+                {PAGINAS.map((pagina) => {
+                    const Icone = pagina.icone;
 
-                        <span className="admin-menu-texto">
-                            {pagina.nome}
-                        </span>
-                    </NavLink>
-                ))}
+                    return (
+                        <NavLink
+                            key={pagina.rota}
+                            to={pagina.rota}
+                            className={({ isActive }) =>
+                                `admin-menu-link ${isActive ? 'ativo' : ''}`
+                            }
+                            onClick={() => {
+                                if (window.innerWidth <= 768) {
+                                    setMenuAberto?.(false);
+                                }
+                            }}
+                            title={pagina.nome}
+                        >
+                            <span
+                                className="admin-menu-icone"
+                                aria-hidden="true"
+                            >
+                                <Icone size={18} strokeWidth={1.9} />
+                            </span>
+
+                            <span className="admin-menu-texto">
+                                {pagina.nome}
+                            </span>
+                        </NavLink>
+                    );
+                })}
             </nav>
         </aside>
     );

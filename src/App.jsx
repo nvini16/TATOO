@@ -7,11 +7,11 @@ import Insights from './pages/Insights';
 import AgendamentosAdmin from './pages/AgendamentosAdmin';
 import ClientesAdmin from './pages/ClientesAdmin';
 import ClientePerfil from './pages/ClientePerfil';
-import IaAdmin from './pages/IaAdmin';
 import RedefinirSenha from './pages/RedefinirSenha';
 import CadastroCliente from './pages/CadastroCliente';
 import MarsaliUser from './pages/MarsaliUser';
 import AdminTrabalhos from './pages/AdminTrabalhos';
+import IaAdmin from './pages/IaAdmin';
 
 function App() {
   return (
@@ -25,11 +25,11 @@ function App() {
         <Route path="/AgendamentosAdmin" element={<AgendamentosAdmin />} />
         <Route path="/ClientesAdmin" element={<ClientesAdmin />} />
         <Route path="/ClientePerfil/:id" element={<ClientePerfil />} />
-        <Route path="/IaAdmin" element={<IaAdmin />} />
         <Route path="/RedefinirSenha" element={<RedefinirSenha />} />
         <Route path="/CadastroCliente" element={<CadastroCliente />} />
         <Route path="/MarsaliUser" element={<MarsaliUser />} />
         <Route path="/AdminTrabalhos" element={<AdminTrabalhos />} />
+        <Route path="/IaAdmin" element={<IaAdmin />} />
       </Routes>
     </BrowserRouter>
   );

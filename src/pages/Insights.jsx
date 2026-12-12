@@ -9,7 +9,7 @@ import AgendamentosFaltou from '../components/insights/AgendamentosFaltou';
 import TaxaComparecimento from '../components/insights/TaxaComparecimento';
 import DistribuicaoStatus from '../components/insights/DistribuicaoStatus';
 import AdminLayout from '../components/AdminLayout';
-// import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+import IaAnalisePainel from "../components/ia/IaAnalisePainel";
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -158,7 +158,8 @@ function Insights() {
                 />
             </main>
 
-        {/* <IaAdminBotaoFlutuante modoInicial="resumo" /> */}
+            <IaAnalisePainel titulo="MT.IA" />
+
 
         </AdminLayout>
     );

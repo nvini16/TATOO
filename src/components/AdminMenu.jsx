@@ -6,6 +6,7 @@ const PAGINAS = [
     { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: '▦' },
     { nome: 'Clientes', rota: '/ClientesAdmin', icone: '♙' },
     { nome: 'Trabalhos', rota: '/AdminTrabalhos', icone: '❖' },
+    { nome: 'MT.IA', rota: '/IaAdmin', icone: '✦' },
 ];
 
 function AdminMenu({ menuAberto = false, setMenuAberto }) {

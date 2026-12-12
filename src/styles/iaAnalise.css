@@ -1,0 +1,733 @@
+.ia-analise-fab {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1050;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--marsali-tatoo-color-gold, #c9a227);
+    background-color: var(--marsali-tatoo-color-dark-green, #0f291e);
+    color: var(--marsali-tatoo-color-gold, #c9a227);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.ia-analise-fab:hover {
+    transform: translateY(-2px) scale(1.03);
+    background-color: var(--marsali-tatoo-color-gold, #c9a227);
+    color: var(--marsali-tatoo-color-dark-green, #0f291e);
+}
+
+.ia-analise-fab-logo {
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
+    display: block;
+}
+
+.ia-analise-janela {
+    position: fixed;
+    right: 24px;
+    bottom: 94px;
+    z-index: 1050;
+    width: min(520px, calc(100vw - 32px));
+    height: min(640px, calc(100vh - 118px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: #10241c;
+    border: 1px solid var(--marsali-tatoo-color-gold, #c9a227);
+    color: #f4f6f5;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+}
+
+.ia-analise-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background-color: #0b1913;
+    border-bottom: 1px solid rgba(201, 162, 39, 0.28);
+    flex-shrink: 0;
+}
+
+.ia-analise-identidade {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.ia-analise-avatar-wrap {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #163327;
+    border: 1.5px solid var(--marsali-tatoo-color-gold, #c9a227);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ia-analise-avatar {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    display: block;
+}
+
+.ia-analise-ponto-online {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    border: 2px solid #0b1913;
+}
+
+.ia-analise-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ia-analise-info h2 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.ia-analise-status {
+    font-size: 0.78rem;
+    color: #4ade80;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ia-analise-acoes-topo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ia-analise-btn-limpar,
+.ia-analise-btn-fechar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    color: #f4f6f5;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.ia-analise-btn-limpar:hover:not(:disabled),
+.ia-analise-btn-fechar:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.ia-analise-btn-limpar:hover:not(:disabled) {
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.45);
+}
+
+.ia-analise-confirmar-limpeza {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background-color: rgba(248, 113, 113, 0);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.ia-analise-confirmar-texto {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #ecb1b1;
+}
+
+.ia-analise-btn-confirmar-sim,
+.ia-analise-btn-confirmar-nao {
+    border: none;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ia-analise-btn-confirmar-sim {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+.ia-analise-btn-confirmar-nao {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #f4f6f5;
+}
+
+.ia-analise-historico {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ia-analise-vazio {
+    margin: auto;
+    text-align: center;
+    max-width: 420px;
+    min-height: 2.8em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 1.5rem;
+    color: rgba(244, 246, 245, 0.78);
+    line-height: 1.5;
+}
+
+.ia-analise-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 2px;
+    background-color: var(--marsali-tatoo-color-gold, #c9a227);
+    vertical-align: -0.12em;
+    animation: ia-analise-piscar 0.85s steps(1, end) infinite;
+}
+
+@keyframes ia-analise-piscar {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
+    }
+}
+
+.ia-analise-msg {
+    max-width: 88%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.ia-analise-msg.is-admin {
+    align-self: flex-end;
+    background-color: var(--marsali-tatoo-color-gold, #c9a227);
+    color: #10241c;
+    border-bottom-right-radius: 4px;
+}
+
+.ia-analise-msg.is-ia {
+    align-self: flex-start;
+    background-color: #19382b;
+    color: #f4f6f5;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom-left-radius: 4px;
+}
+
+.ia-analise-msg-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+    font-size: 0.76rem;
+}
+
+.ia-analise-msg-topo button {
+    border: none;
+    background: rgba(0, 0, 0, 0.22);
+    color: inherit;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.ia-analise-titulo {
+    margin: 10px 0 4px;
+    font-size: 0.95rem;
+    color: var(--marsali-tatoo-color-gold, #f3d26b);
+}
+
+.ia-analise-paragrafo {
+    margin: 4px 0;
+}
+
+.ia-analise-lista {
+    margin: 6px 0 8px 18px;
+    padding: 0;
+}
+
+.ia-analise-lista li {
+    margin-bottom: 4px;
+}
+
+.ia-analise-divisor {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    margin: 10px 0;
+}
+
+.ia-analise-meta {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.7rem;
+    opacity: 0.72;
+}
+
+.ia-analise-erro {
+    margin: 0 16px 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+    font-size: 0.82rem;
+}
+
+.ia-analise-form {
+    padding: 12px 16px 14px;
+    background-color: #0b1913;
+    border-top: 1px solid rgba(201, 162, 39, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ia-analise-input-box {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: #132b21;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ia-analise-input-box:focus-within {
+    border-color: var(--marsali-tatoo-color-gold, #c9a227);
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.25);
+}
+
+.ia-analise-form textarea {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    resize: none;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    padding: 10px 44px 10px 42px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.ia-analise-form textarea:focus {
+    outline: none;
+}
+
+.ia-analise-btn-anexo {
+    position: absolute;
+    left: 8px;
+    bottom: 15px;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(201, 162, 39, 0.28);
+    border-radius: 9px;
+    background-color: rgba(11, 25, 19, 0.72);
+    color: rgba(244, 246, 245, 0.85);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.ia-analise-btn-anexo:hover:not(:disabled) {
+    background-color: rgba(201, 162, 39, 0.16);
+    border-color: var(--marsali-tatoo-color-gold, #c9a227);
+    color: var(--marsali-tatoo-color-gold, #f3d26b);
+    transform: translateY(-1px);
+}
+
+.ia-analise-btn-anexo.is-ativo {
+    background-color: rgba(201, 162, 39, 0.22);
+    border-color: var(--marsali-tatoo-color-gold, #c9a227);
+    color: var(--marsali-tatoo-color-gold, #f3d26b);
+}
+
+.ia-analise-btn-anexo:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ia-analise-anexo-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background-color: #132b21;
+    border: 1px solid rgba(201, 162, 39, 0.42);
+    font-size: 0.78rem;
+}
+
+.ia-analise-anexo-thumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid rgba(201, 162, 39, 0.45);
+    flex-shrink: 0;
+}
+
+.ia-analise-anexo-nome {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #f4f6f5;
+}
+
+.ia-analise-btn-remover-anexo {
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4f6f5;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.ia-analise-btn-remover-anexo:hover:not(:disabled) {
+    background-color: rgba(239, 68, 68, 0.24);
+    color: #fecaca;
+}
+
+.ia-analise-btn-enviar-seta {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--marsali-tatoo-color-gold, #c9a227);
+    color: #10241c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+}
+
+.ia-analise-btn-enviar-seta:hover:not(:disabled) {
+    transform: scale(1.05);
+    filter: brightness(1.06);
+}
+
+.ia-analise-btn-enviar-seta:disabled:not(.is-carregando) {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.ia-analise-btn-enviar-seta.is-carregando {
+    opacity: 1;
+    cursor: wait;
+}
+
+.ia-analise-spinner {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid rgba(16, 36, 28, 0.28);
+    border-top-color: #10241c;
+    animation: ia-analise-girar 0.7s linear infinite;
+}
+
+@keyframes ia-analise-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ia-analise-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.ia-analise-acoes small {
+    font-size: 0.74rem;
+    color: rgba(246, 244, 245, 0.68);
+}
+
+.ia-analise-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .ia-analise-fab {
+        right: 16px;
+        bottom: 16px;
+        width: 52px;
+        height: 52px;
+    }
+
+    .ia-analise-janela {
+        right: 16px;
+        bottom: 80px;
+        height: calc(100vh - 100px);
+    }
+}
+
+.ia-analise-acao-card {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: rgba(11, 25, 19, 0.72);
+    border: 1px solid rgba(201, 162, 39, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ia-analise-acao-card.is-destrutiva {
+    border-color: rgba(248, 113, 113, 0.6);
+    background-color: rgba(69, 10, 10, 0.35);
+}
+
+.ia-analise-acao-concluida {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #4ade80;
+}
+
+.ia-analise-btn-confirmar-acao {
+    align-self: flex-start;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 12px;
+    background-color: var(--marsali-tatoo-color-gold, #c9a227);
+    color: #10241c;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.ia-analise-btn-confirmar-acao:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.ia-analise-anexo-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ia-analise-btn-anexo,
+.ia-analise-btn-remover-anexo {
+    border: none;
+    background: transparent;
+    color: #f4f6f5;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 6px;
+}
+
+.ia-analise-btn-anexo:hover:not(:disabled),
+.ia-analise-btn-remover-anexo:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.ia-admin-pagina {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: calc(100% - 16px);
+    margin-left: 16px;
+    margin-bottom: 0;
+    height: 100vh;
+    min-height: calc(100vh - 16px);
+    padding: 15px 18px 10px 18px;
+    background-color: #10241c;
+    border: 1px solid rgba(201, 162, 39, 0.35);
+    color: #f4f6f5;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.ia-admin-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(201, 163, 39, 0.418);
+    flex-shrink: 0;
+}
+
+.ia-admin-topo-identidade {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.ia-admin-logo-wrap {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: #163327;
+    border: 1px solid rgba(201, 162, 39, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.ia-admin-logo {
+    width: 50px;
+    height: 50px;
+    max-width: 24px;
+    max-height: 24px;
+    object-fit: contain;
+    display: block;
+}
+
+.ia-admin-topo h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    color: var(--marsali-tatoo-color-white);
+}
+
+.ia-admin-topo p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    color: rgba(244, 246, 245, 0.68);
+}
+
+.ia-admin-historico {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background-color: #0b1913;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ia-admin-historico .ia-analise-msg {
+    min-width: 140px;
+    max-width: min(78%, 680px);
+}
+
+.ia-admin-sugestoes {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 4px 0;
+    flex-shrink: 0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.ia-admin-sugestoes::-webkit-scrollbar {
+    display: none;
+}
+
+.ia-admin-sugestao-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 162, 39, 0.32);
+    background-color: #132b21;
+    color: rgba(244, 246, 245, 0.9);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.ia-admin-sugestao-btn:hover:not(:disabled) {
+    border-color: var(--marsali-tatoo-color-gold, #c9a227);
+    background-color: rgba(201, 162, 39, 0.16);
+    color: #ffffff;
+}
+
+.ia-admin-form {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(201, 162, 39, 0.24);
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .ia-admin-pagina {
+        width: 100%;
+        margin-left: 0;
+        height: 100dvh;
+        min-height: calc(100dvh - 12px);
+        padding: 12px 10px 90px 10px;
+    }
+
+    .ia-admin-historico .ia-analise-msg {
+        max-width: 90%;
+    }
+}

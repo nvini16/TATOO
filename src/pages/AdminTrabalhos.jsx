@@ -16,6 +16,7 @@ import trabalho12 from '../assets/trabalhos/otimizadas/trabalho-12.webp';
 import trabalho13 from '../assets/trabalhos/otimizadas/trabalho-13.webp';
 import trabalho14 from '../assets/trabalhos/otimizadas/trabalho-14.webp';
 import '../styles/adminTrabalhos.css';
+import IaAnalisePainel from "../components/ia/IaAnalisePainel";
 
 const rawApiBase = (import.meta.env.VITE_API_URL || '/api')
   .trim()
@@ -774,6 +775,8 @@ function AdminTrabalhos() {
                     </div>
                 )}
             </section>
+
+            <IaAnalisePainel titulo="MT.IA" />
         </AdminLayout>
     );
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import AdminLayout from '../components/AdminLayout';
-// import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
+import IaAnalisePainel from "../components/ia/IaAnalisePainel";
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -323,7 +323,8 @@ function ClientesAdmin() {
         )}
       </main>
 
-        {/* <IaAdminBotaoFlutuante modoInicial="livre" /> */}
+            <IaAnalisePainel titulo="MT.IA" />
+
 
     </AdminLayout>
   );

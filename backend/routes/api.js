@@ -5,7 +5,8 @@ const criarAgendamento = require('../services/criarAgendamento');
 const requireAdmin = require('../middleware/requireAdmin');
 const normalizarWhatsapp = require('../utils/normalizarWhatsapp');
 const requireCliente = require('../middleware/requireCliente');
-const { responderIaAdministrativa } = require('../services/iaAdministrativa');
+
+const { iaAdministrativa } = require('../services/iaAdministrativa');
 
 const router = express.Router();
 
@@ -380,6 +381,66 @@ router.post('/clientes', requireAdmin, async (req, res) => {
 
         return res.status(500).json({
             erro: 'Ocorreu um erro ao cadastrar o cliente.',
+        });
+    }
+});
+
+router.delete('/clientes/:id', requireAdmin, async (req, res) => {
+    const { id } = req.params;
+
+    if (!UUID_REGEX.test(id)) {
+        return res.status(400).json({
+            erro: 'Identificador do cliente inválido.',
+        });
+    }
+
+    try {
+        const { data: cliente, error: erroBusca } = await supabase
+            .from('clientes')
+            .select('id')
+            .eq('id', id)
+            .maybeSingle();
+
+        if (erroBusca) {
+            console.error('Erro ao buscar cliente para exclusão:', erroBusca);
+            return res.status(500).json({
+                erro: 'Não foi possível verificar o cliente.',
+            });
+        }
+
+        if (!cliente) {
+            return res.status(404).json({
+                erro: 'Cliente não encontrado.',
+            });
+        }
+
+        const { error: erroDelete } = await supabase
+            .from('clientes')
+            .delete()
+            .eq('id', id);
+
+        if (erroDelete) {
+            console.error('Erro ao excluir cliente:', erroDelete);
+
+            if (erroDelete.code === '23503') {
+                return res.status(409).json({
+                    erro: 'Não é possível excluir este cliente porque existem agendamentos vinculados a ele.',
+                });
+            }
+
+            return res.status(500).json({
+                erro: 'Não foi possível excluir o cliente.',
+            });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Cliente excluído com sucesso.',
+            id,
+        });
+    } catch (error) {
+        console.error('Erro inesperado ao excluir cliente:', error);
+        return res.status(500).json({
+            erro: 'Ocorreu um erro inesperado ao excluir o cliente.',
         });
     }
 });
@@ -1331,27 +1392,26 @@ router.post('/agendamentos', upload.array('imagens', 5), upload.validarConteudo,
     }
 });
 
-router.post('/ia/admin', requireAdmin, async (req, res) => {
-    const { pergunta, clienteId = null, modo = 'livre' } = req.body || {};
+router.post('/ia/analise', requireAdmin, async (req, res) => {
+    const { pergunta, clienteId = null, temImagemAnexada = false } = req.body || {};
 
     try {
-        const resultado = await responderIaAdministrativa({
+        const resultado = await iaAdministrativa({
             pergunta,
             clienteId,
-            modo,
+            temImagemAnexada: Boolean(temImagemAnexada),
         });
-
         return res.status(200).json(resultado);
     } catch (error) {
         console.error(
-            error.contexto || 'Erro na rota POST /ia/admin:',
+            error.contexto || 'Erro na rota POST /ia/analise:',
             error.originalError || error
         );
 
         return res.status(error.statusCode || 500).json({
             erro: error.statusCode
                 ? error.message
-                : 'Não foi possível processar a solicitação da IA administrativa.',
+                : 'Não foi possível processar a análise no momento.',
         });
     }
 });

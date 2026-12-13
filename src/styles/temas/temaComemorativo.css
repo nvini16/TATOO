@@ -1,0 +1,186 @@
+:root {
+  --natal-dourado: var(--marsali-tatoo-color-gold, #dcbd24);
+  --natal-dourado-suave: rgba(220, 189, 36, 0.24);
+  --natal-pinho-escuro: #072617;
+  --natal-pinho-medio: #0d3b24;
+  --natal-borda: var(--marsali-tatoo-color-gold, #dcbd24);
+  --natal-sombra: 0 12px 28px rgba(0, 0, 0, 0.34);
+}
+
+:root[data-tema-comemorativo='natal'] {
+  --natal-dourado: #e5be44;
+  --natal-dourado-suave: rgba(229, 190, 68, 0.28);
+  --natal-pinho-escuro: #052214;
+  --natal-pinho-medio: #0b3922;
+  --natal-borda: #dfb437;
+  --natal-sombra: 0 14px 32px rgba(4, 28, 16, 0.45);
+}
+
+/* Espaço acima do bloco principal de texto na Hero */
+.hero-tema-slot {
+  margin: 16px 0 18px;
+}
+
+/* Componente de Natal */
+.tema-comemorativo {
+  position: relative;
+  max-width: 580px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 190, 68, 0.65);
+  background: linear-gradient(
+    135deg,
+    rgba(5, 34, 20, 0.92),
+    rgba(11, 57, 34, 0.88)
+  );
+  color: var(--marsali-tatoo-color-white, #fbfbfb);
+  box-shadow: var(--natal-sombra);
+  backdrop-filter: blur(6px);
+}
+
+.tema-natal::after {
+  content: '✦';
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 13px;
+  color: var(--natal-dourado);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.tema-natal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding-right: 22px;
+}
+
+.tema-comemorativo-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--natal-dourado);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tema-natal-alternar {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 190, 68, 0.45);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--natal-dourado);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tema-natal-alternar:hover,
+.tema-natal-alternar:focus-visible {
+  background: rgba(229, 190, 68, 0.18);
+  border-color: var(--natal-dourado);
+  outline: none;
+}
+
+.tema-comemorativo-texto {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--marsali-tatoo-color-white, #fbfbfb);
+}
+
+.tema-natal-acoes {
+  margin-top: 10px;
+}
+
+.tema-natal-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--natal-dourado);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(229, 190, 68, 0.55);
+  padding-bottom: 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tema-natal-link:hover,
+.tema-natal-link:focus-visible {
+  color: #fff0a8;
+  border-bottom-color: #fff0a8;
+  outline: none;
+}
+
+/* Ajustes gerais nas seções do site durante o Natal */
+:root[data-tema-comemorativo='natal'] .header {
+  border-bottom-color: var(--natal-borda);
+  box-shadow: 0 6px 22px rgba(4, 28, 16, 0.35);
+}
+
+:root[data-tema-comemorativo='natal'] .hero {
+  box-shadow: inset 0 -1px 0 var(--natal-dourado-suave);
+}
+
+:root[data-tema-comemorativo='natal'] .hero-label {
+  color: var(--natal-dourado);
+  border-top-color: var(--natal-borda);
+  border-bottom-color: var(--natal-borda);
+}
+
+:root[data-tema-comemorativo='natal'] .trabalhos {
+  border-top-color: var(--natal-borda);
+}
+
+:root[data-tema-comemorativo='natal'] .trabalhos-divider {
+  box-shadow: 0 0 14px var(--natal-dourado-suave);
+}
+
+:root[data-tema-comemorativo='natal'] .trabalho-card:hover {
+  border-color: rgba(229, 190, 68, 0.55);
+  box-shadow:
+    0 20px 40px rgba(5, 34, 20, 0.14),
+    0 0 18px var(--natal-dourado-suave);
+}
+
+:root[data-tema-comemorativo='natal'] .cuidados,
+:root[data-tema-comemorativo='natal'] .sobre {
+  box-shadow: inset 0 1px 0 var(--natal-dourado-suave);
+}
+
+:root[data-tema-comemorativo='natal'] .footer {
+  border-top-color: var(--natal-borda);
+  background: linear-gradient(
+    180deg,
+    var(--natal-pinho-medio),
+    var(--marsali-tatoo-color-dark-green, #012b16)
+  );
+}
+
+@media (max-width: 767px) {
+  .tema-comemorativo {
+    padding: 12px 14px;
+  }
+
+  .tema-comemorativo-texto {
+    font-size: 13.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tema-natal-alternar,
+  .tema-natal-link {
+    transition: none;
+  }
+
+  .tema-natal::after {
+    opacity: 0.55;
+  }
+}

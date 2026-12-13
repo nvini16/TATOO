@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import fundoCadastro from '../assets/login-image/image-login.jpg';
 import logoMarsali from '../assets/logo/marsali-tatoo-logo-fundo-none.png';
 import AvisoPrivacidadeCurto from '../components/AvisoPrivacidadeCurto';
+import BonecoNeve from '../components/temas/natal/BonecoNeve';
 
 function CadastroCliente() {
     const [nome, setNome] = useState('');
@@ -139,11 +140,40 @@ function CadastroCliente() {
 
                 <section className="cadastro-content">
                     <div className="cadastro-brand">
+                        <BonecoNeve
+  bloco
+  bonecos={[
+    {
+      id: 'principal',
+      width: '46px',
+      height: '50px',
+      posicao: 'direita',
+      offsetX: '-150px',
+      offsetY: '1px',
+      rotate: -2,
+    }
+  ]}
+>
                         <img src={logoMarsali} alt="Marsali Tattoo" />
+                        </BonecoNeve>
 
                         <h1>Criar conta</h1>
-
+<BonecoNeve
+  bloco
+  bonecos={[
+    {
+      id: 'companheiro',
+      width: '34px',
+      height: '38px',
+      posicao: '20%',
+      offsetY: '2px',
+      flip: true,
+      rotate: 15,
+    },
+  ]}
+>
                         <p>Crie sua conta para acompanhar seus agendamentos.</p>
+                        </BonecoNeve>
                     </div>
 
                     <form
@@ -241,12 +271,27 @@ function CadastroCliente() {
                             </div>
                         </div>
 
+<BonecoNeve
+  bloco
+  bonecos={[
+    {
+      id: 'companheiro',
+      width: '34px',
+      height: '38px',
+      posicao: '10%',
+      offsetY: '2px',
+      flip: true,
+      rotate: 4,
+    },
+  ]}
+>
                         <button
                             type="submit"
                             disabled={carregando}
                         >
                             {carregando ? 'Criando conta...' : 'Criar minha conta'}
                         </button>
+                        </BonecoNeve>
 
                         <AvisoPrivacidadeCurto texto="Seus dados de cadastro são utilizados para sua conta e atendimentos no estúdio." />
 
@@ -263,10 +308,25 @@ function CadastroCliente() {
                         )}
                     </form>
 
+<BonecoNeve
+  bloco
+  bonecos={[
+    {
+      id: 'principal',
+      width: '46px',
+      height: '50px',
+      posicao: 'centro',
+      offsetX: '-1px',
+      offsetY: '19px',
+      rotate: -5,
+    },
+  ]}
+>
                     <p className="cadastro-login-link">
                         Já possui uma conta?{' '}
                         <Link to="/LoginCliente" state={location.state}>Entrar</Link>
                     </p>
+                    </BonecoNeve>
                 </section>
             </main>
         </>

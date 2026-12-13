@@ -7,6 +7,13 @@ import ScrollReveal from '../components/ScrollReveal';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
 import AvisoPrivacidadeCurto from '../components/AvisoPrivacidadeCurto';
+import AreaParticulasNeve from '../components/temas/natal/AreaParticulasNeve';
+import {
+  useTemaComemorativo,
+  resolverImagemAgendamentoPorTema,
+} from '../context/TemaComemorativoContext';
+import BonecoNeve from '../components/temas/natal/BonecoNeve';
+
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -267,152 +274,211 @@ function Agendamento() {
                 titulo: 'Falha na conexão.',
                 mensagem: 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.'
             });
-        // >>> COLOCAR AQUI (garante que enviando volte para false mesmo se der erro)
         } finally {
             setEnviando(false);
         }
-        // <<< FIM DO TRECHO
     };
 
+    const { temaId } = useTemaComemorativo();
+    const imagemFundoAgendamento = resolverImagemAgendamentoPorTema(temaId);
+
     return (
-        <>
-            <main className="agendamento-page">
-                {alerta.mostrar && (
-                    <Alert
-                        key={`${alerta.titulo}-${alerta.mensagem}`}
-                        tipo={alerta.tipo}
-                        titulo={alerta.titulo}
-                        mensagem={alerta.mensagem}
-                        fechar={() =>
-                            setAlerta((alertaAtual) => ({
-                                ...alertaAtual,
-                                mostrar: false
-                            }))
-                        }
-                    />
-                )}
+  <>
+    <AreaParticulasNeve>
+      <main className="agendamento-page"
+        style={{ '--agendamento-bg-image': `url("${imagemFundoAgendamento}")` }}
+      >
+        {alerta.mostrar && (
+          <Alert
+            key={`${alerta.titulo}-${alerta.mensagem}`}
+            tipo={alerta.tipo}
+            titulo={alerta.titulo}
+            mensagem={alerta.mensagem}
+            fechar={() =>
+              setAlerta((alertaAtual) => ({
+                ...alertaAtual,
+                mostrar: false
+              }))
+            }
+          />
+        )}
 
-                <ScrollReveal>
-                    <h1>Agende sua tattoo</h1>
-                </ScrollReveal>
 
-                <div className="agendamento-contain">
-                    <div className="agendamento-center">
-                        <section>
-                            <ScrollReveal>
-                                <h2>Escolha o trabalho</h2>
-                            </ScrollReveal>
+        <BonecoNeve
+  bonecos={[
+    {
+      id: '2',
+      width: '60px',
+      height: '60px',
+      posicao: 'esquerda',
+    },
+  ]}
+>
+  {/* <h2>FELIZ NATAL!</h2> */}
+</BonecoNeve>
 
-                            <ScrollReveal>
-                                <select name="trabalho" form="agendamento-form">
-                                    <option value="">Selecione um trabalho</option>
-                                    <option value="tattoo-pequena">Tattoo pequena</option>
-                                    <option value="tattoo-media">Tattoo média</option>
-                                    <option value="tattoo-grande">Tattoo grande</option>
-                                </select>
-                            </ScrollReveal>
+        <ScrollReveal>
+          <BonecoNeve qnt="1" width="44px" height="44px" posicao="direita">
+          <h1>Agende sua tattoo</h1>
+          </BonecoNeve>
+        </ScrollReveal>
 
-                            <ScrollReveal>
-                                <select name="estilo" form="agendamento-form">
-                                    <option value="">Selecione um estilo</option>
-                                    <option value="minimalista">Minimalista</option>
-                                    <option value="fine-line">Fine Line</option>
-                                    <option value="lettering">Lettering</option>
-                                    <option value="old-school">Old School</option>
-                                    <option value="blackwork-simples">Blackwork Simples</option>
-                                    <option value="blackwork-detalhado">Blackwork Detalhado</option>
-                                    <option value="blackwork-pesado">Blackwork Pesado</option>
-                                    <option value="ornamental">Ornamental</option>
-                                    <option value="pontilhismo">Pontilhismo</option>
-                                    <option value="black-grey">Black & Grey</option>
-                                    <option value="realismo-pb">Realismo P&B</option>
-                                    <option value="colorida">Colorida</option>
-                                    <option value="autoral-exclusiva">Autoral Exclusiva</option>
-                                    <option value="cover-up">Cover-up</option>
-                                </select>
-                            </ScrollReveal>
-                        </section>
+        <div className="agendamento-contain">
+          <div className="agendamento-center">
+            <section>
+              <ScrollReveal>
+                <h2>Escolha o trabalho</h2>
+              </ScrollReveal>
 
-                        <section>
-                            <ScrollReveal>
-                                <h2>Escolha a data e horário</h2>
-                            </ScrollReveal>
+              <ScrollReveal>
+                <select name="trabalho" form="agendamento-form">
+                  <option value="">Selecione um trabalho</option>
+                  <option value="tattoo-pequena">Tattoo pequena</option>
+                  <option value="tattoo-media">Tattoo média</option>
+                  <option value="tattoo-grande">Tattoo grande</option>
+                </select>
+              </ScrollReveal>
 
-                            <ScrollReveal>
-                                <select name="horario" form="agendamento-form">
-                                    <option value="">Selecione um horário</option>
-                                    <option value="09:00">09:00</option>
-                                    <option value="10:00">10:00</option>
-                                    <option value="11:00">11:00</option>
-                                    <option value="14:00">14:00</option>
-                                    <option value="15:00">15:00</option>
-                                    <option value="16:00">16:00</option>
-                                    <option value="17:00">17:00</option>
-                                </select>
-                            </ScrollReveal>
+              <ScrollReveal>
+                <select name="estilo" form="agendamento-form">
+                  <option value="">Selecione um estilo</option>
+                  <option value="minimalista">Minimalista</option>
+                  <option value="fine-line">Fine Line</option>
+                  <option value="lettering">Lettering</option>
+                  <option value="old-school">Old School</option>
+                  <option value="blackwork-simples">Blackwork Simples</option>
+                  <option value="blackwork-detalhado">Blackwork Detalhado</option>
+                  <option value="blackwork-pesado">Blackwork Pesado</option>
+                  <option value="ornamental">Ornamental</option>
+                  <option value="pontilhismo">Pontilhismo</option>
+                  <option value="black-grey">Black & Grey</option>
+                  <option value="realismo-pb">Realismo P&B</option>
+                  <option value="colorida">Colorida</option>
+                  <option value="autoral-exclusiva">Autoral Exclusiva</option>
+                  <option value="cover-up">Cover-up</option>
+                </select>
+              </ScrollReveal>
+            </section>
 
-                            <ScrollReveal>
-                                <CalendarioAgendamento
-                                    dataSelecionada={dataSelecionada}
-                                    onSelecionarData={setDataSelecionada}
-                                />
-                            </ScrollReveal>
-                        </section>
+            <section>
+              <ScrollReveal>
+                <h2>Escolha a data e horário</h2>
+              </ScrollReveal>
 
-                        <form id="agendamento-form" onSubmit={handleSubmit}>
-                            <ScrollReveal>
-                                <h2>Seus dados</h2>
-                            </ScrollReveal>
+              <ScrollReveal>
+                <select name="horario" form="agendamento-form">
+                  <option value="">Selecione um horário</option>
+                  <option value="09:00">09:00</option>
+                  <option value="10:00">10:00</option>
+                  <option value="11:00">11:00</option>
+                  <option value="14:00">14:00</option>
+                  <option value="15:00">15:00</option>
+                  <option value="16:00">16:00</option>
+                  <option value="17:00">17:00</option>
+                </select>
+              </ScrollReveal>
 
-                            <ScrollReveal>
-                                <input type="text" name="nome" placeholder="Seu nome" />
-                            </ScrollReveal>
+              <ScrollReveal>
+                <CalendarioAgendamento
+                  dataSelecionada={dataSelecionada}
+                  onSelecionarData={setDataSelecionada}
+                />
+              </ScrollReveal>
+            </section>
 
-                            <ScrollReveal>
-                                <input type="tel" name="whatsapp" placeholder="Seu WhatsApp" />
-                            </ScrollReveal>
+            <form id="agendamento-form" onSubmit={handleSubmit}>
+              <BonecoNeve
+                bloco
+                bonecos={[
+                  { id: '1', width: '36px', height: '36px', posicao: 'esquerda' },
+                  { id: '2', width: '100px', height: '100px', posicao: 'direita' },
+                ]}
+              >
+                <h2>Seus dados</h2>
+              </BonecoNeve>
 
-                            <ScrollReveal>
-                                <textarea
-                                    name="descricao"
-                                    placeholder={placeholderAnimado}
-                                    onChange={(e) => setDescricaoPreenchida(e.target.value.length > 0)}
-                                ></textarea>
-                            </ScrollReveal>
+              <ScrollReveal>
+                <input type="text" name="nome" placeholder="Seu nome" />
+              </ScrollReveal>
 
-                            <ScrollReveal>
-                                <div className="agendamento-opcao">
-                                    <p>Ou nos mande uma imagem de referência.</p>
-                                </div>
-                            </ScrollReveal>
+              <ScrollReveal>
+                <input type="tel" name="whatsapp" placeholder="Seu WhatsApp" />
+              </ScrollReveal>
 
-                            <ScrollReveal>
-                                <IndexadorImagens key={formKey} onImagensChange={setImagens} />
+              <ScrollReveal>
+                <textarea
+                  name="descricao"
+                  placeholder={placeholderAnimado}
+                  onChange={(e) => setDescricaoPreenchida(e.target.value.length > 0)}
+                ></textarea>
+              </ScrollReveal>
 
-                            </ScrollReveal>
-
-                            <div className="agendamento-acoes">
-                                <ScrollReveal>
-                                    <Link to="/" className="agendamento-link">
-                                        Voltar
-                                    </Link>
-                                </ScrollReveal>
-
-                                <ScrollReveal>
-                                    {/* >>> AJUSTAR BOTÃO PARA BLOQUEAR DURANTE O ENVIO <<< */}
-                                    <button type="submit" disabled={enviando}>
-                                        {enviando ? 'Enviando...' : 'Agendar'}
-                                    </button>
-                                </ScrollReveal>
-                            </div>
-                        </form>
-                    </div>
+              <ScrollReveal>
+                <div className="agendamento-opcao">
+                  <p>Ou nos mande uma imagem de referência.</p>
                 </div>
-                                <AvisoPrivacidadeCurto texto="Os dados do agendamento e imagens de referência são tratados para organizar seu atendimento conforme a LGPD." />
-            </main>
-            <Footer />
-        </>
-    );
+              </ScrollReveal>
+
+              <ScrollReveal>
+                <IndexadorImagens key={formKey} onImagensChange={setImagens} />
+              </ScrollReveal>
+
+              <div className="agendamento-acoes">
+                <BonecoNeve
+                  bloco
+                  bonecos={[
+                    {
+                      id: 'principal',
+                      width: '46px',
+                      height: '50px',
+                      posicao: 'direita',
+                      offsetX: '-18px',
+                      offsetY: '1px',
+                      rotate: -5,
+                    },
+                    {
+                      id: 'companheiro',
+                      width: '34px',
+                      height: '38px',
+                      posicao: '20%',
+                      offsetY: '2px',
+                      flip: true,
+                      rotate: 4,
+                    },
+                  ]}
+                >
+                <ScrollReveal>
+                  <Link to="/" className="agendamento-link">
+                    Voltar
+                  </Link>
+                </ScrollReveal>
+                </BonecoNeve>
+
+                <BonecoNeve
+                bloco
+                bonecos={[
+                { id: '1', width: '66px', height: '66px', posicao: 'centro', rotate: 9 },
+                  { id: '2', width: '36px', height: '36px', posicao: 'esquerda' },
+                ]}
+              >
+                <ScrollReveal>
+                  <button type="submit" disabled={enviando}>
+                    {enviando ? 'Enviando...' : 'Agendar'}
+                  </button>
+                </ScrollReveal>
+                </BonecoNeve>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <AvisoPrivacidadeCurto texto="Os dados do agendamento e imagens de referência são tratados para organizar seu atendimento conforme a LGPD." />
+      </main>
+    </AreaParticulasNeve>
+
+    <Footer />
+  </>
+);
 }
 
 export default Agendamento;

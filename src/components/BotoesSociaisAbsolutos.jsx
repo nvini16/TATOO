@@ -1,4 +1,5 @@
 import { MessageCircle } from 'lucide-react';
+import BonecoNeve from './temas/natal/BonecoNeve';
 
 const WHATSAPP_URL =
   'https://wa.me/5513997429761?text=Ol%C3%A1%20Let%C3%ADcia!%20Vim%20pelo%20site%20da%20Marsali%20Tattoo%20e%20gostaria%20de%20conversar.';
@@ -11,6 +12,20 @@ function BotoesSociaisAbsolutos() {
       aria-label="Contato rápido com a Letícia"
     >
       <div className="home-fabs-direita">
+        <BonecoNeve
+              bloco
+              bonecos={[
+                {
+                  id: 'principal',
+                  width: '46px',
+                  height: '50px',
+                  posicao: 'centro',
+                  offsetX: '0',
+                  offsetY: '1px',
+                  rotate: -9,
+                },
+              ]}
+            >
         <a
           href={INSTAGRAM_URL}
           target="_blank"
@@ -36,6 +51,7 @@ function BotoesSociaisAbsolutos() {
             <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
           </svg>
         </a>
+        </BonecoNeve>
 
         <a
           href={WHATSAPP_URL}

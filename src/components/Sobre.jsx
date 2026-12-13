@@ -2,6 +2,7 @@ import sobre01 from '../assets/sobre/sobre-01.jpg';
 import sobre02 from '../assets/sobre/sobre-02.png';
 import sobre03 from '../assets/sobre/sobre-03.jpg';
 import ScrollReveal from './ScrollReveal';
+import BonecoNeve from './temas/natal/BonecoNeve';
 
 function Sobre() {
   return (
@@ -42,7 +43,31 @@ function Sobre() {
             <article className="sobre-bloco sobre-trajetoria">
               <div className="sobre-conteudo">
                 <span className="sobre-numero">01</span>
+                <BonecoNeve
+                              bloco
+                              bonecos={[
+                                {
+                                  id: 'principal',
+                                  width: '30px',
+                                  height: '30px',
+                                  posicao: 'direita',
+                                  offsetX: '-68px',
+                                  offsetY: '1px',
+                                  rotate: -5,
+                                },
+                                {
+                                  id: 'companheiro',
+                                  width: '50px',
+                                  height: '50px',
+                                  posicao: '20%',
+                                  offsetY: '2px',
+                                  flip: true,
+                                  rotate: 4,
+                                },
+                              ]}
+                            >
                 <h3>Do estudo à pele</h3>
+                </BonecoNeve>
 
                 <p>
                   Em 2021, Leticia começou a estudar tatuagem por conta própria.

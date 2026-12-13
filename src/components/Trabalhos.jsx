@@ -15,6 +15,7 @@ import trabalho12 from '../assets/trabalhos/otimizadas/trabalho-12.webp';
 import trabalho13 from '../assets/trabalhos/otimizadas/trabalho-13.webp';
 import trabalho14 from '../assets/trabalhos/otimizadas/trabalho-14.webp';
 import ScrollReveal from './ScrollReveal';
+import BonecoNeve from './temas/natal/BonecoNeve';
 
 const TRABALHOS_INICIAIS = [
   { id: 1, imagem: trabalho1, categoria: 'Blackwork', titulo: 'Tatuagem autoral' },
@@ -104,9 +105,24 @@ function Trabalhos() {
       <div className="trabalhos-container">
         <div className="trabalhos-header">
           <ScrollReveal>
+          <BonecoNeve
+              bloco
+              bonecos={[
+                {
+                  id: 'principal',
+                  width: '46px',
+                  height: '50px',
+                  posicao: 'centro',
+                  offsetX: '-1px',
+                  offsetY: '1px',
+                  rotate: -5,
+                },
+              ]}
+            >
             <p className="trabalhos-label">
               Galeria de trabalhos
             </p>
+            </BonecoNeve>
           </ScrollReveal>
 
           <ScrollReveal>

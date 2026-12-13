@@ -1,0 +1,111 @@
+:root[data-tema-comemorativo='natal'] {
+  --tema-acento-natal: #e5be44;
+  --tema-borda-natal: #dfb437;
+  --tema-brilho-natal: rgba(229, 190, 68, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-tema-comemorativo='natal'] {
+    --tema-brilho-natal: transparent;
+  }
+}
+
+/* PARTICULAS DE NEVE  */
+
+.area-natal-wrapper {
+  position: relative;
+}
+
+.camada-neve-natal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.floco-neve-natal {
+  position: absolute;
+  top: -12px;
+  left: var(--floco-left);
+  width: var(--floco-size);
+  height: var(--floco-size);
+  border-radius: 50%;
+  background: var(--neve-cor, #fbfbfb);
+  box-shadow: 0 0 6px var(--neve-brilho, rgba(229, 190, 68, 0.22));
+  opacity: var(--floco-opacity, 0.45);
+  will-change: transform;
+  animation: cairNeveNatal var(--floco-duration) linear var(--floco-delay) infinite;
+}
+
+@keyframes cairNeveNatal {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(var(--floco-drift), calc(var(--distancia-queda) * 0.25), 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--floco-drift) * -0.45), calc(var(--distancia-queda) * 0.5), 0);
+  }
+  75% {
+    transform: translate3d(calc(var(--floco-drift) * 0.75), calc(var(--distancia-queda) * 0.75), 0);
+  }
+  100% {
+    transform: translate3d(0, var(--distancia-queda), 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .floco-neve-natal:nth-child(n + 11) {
+    display: none;
+  }
+}
+
+/* BONECO DE NEVE  */
+
+.boneco-neve-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.boneco-neve-wrapper.is-bloco {
+  display: block;
+  width: 100%;
+}
+
+.boneco-neve-topo {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 4;
+  margin-bottom: -4px;
+}
+
+.boneco-neve-topo.is-individual {
+  display: block;
+  height: 0;
+}
+
+.boneco-neve-item {
+  display: block;
+  transform-origin: bottom center;
+}
+
+.boneco-neve-svg {
+  flex: 0 0 auto;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boneco-neve-svg {
+    filter: none;
+  }
+}

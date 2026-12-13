@@ -10,6 +10,7 @@ import cuidado3863 from '../assets/cuidados/3863.webp';
 import cuidado3865 from '../assets/cuidados/3865.webp';
 import cuidado3867 from '../assets/cuidados/3867.webp';
 import cuidado3868 from '../assets/cuidados/3868.webp';
+import BonecoNeve from './temas/natal/BonecoNeve';
 
 const GRUPOS_CUIDADOS = [
     {
@@ -131,6 +132,29 @@ function Cuidados() {
 
             <div className="cuidados-conteudo">
                 {GRUPOS_CUIDADOS.map((grupo) => (
+                    <BonecoNeve
+                                  bloco
+                                  bonecos={[
+                                    {
+                                      id: 'principal',
+                                      width: '46px',
+                                      height: '50px',
+                                      posicao: 'direita',
+                                      offsetX: '-18px',
+                                      offsetY: '1px',
+                                      rotate: -5,
+                                    },
+                                    {
+                                      id: 'companheiro',
+                                      width: '34px',
+                                      height: '38px',
+                                      posicao: '20%',
+                                      offsetY: '2px',
+                                      flip: true,
+                                      rotate: 10,
+                                    },
+                                  ]}
+                                >
                     <article className="cuidados-card" key={grupo.id}>
                         <ScrollReveal>
                             <h3>{grupo.titulo}</h3>
@@ -185,6 +209,7 @@ function Cuidados() {
                             })}
                         </ul>
                     </article>
+                    </BonecoNeve>
                 ))}
             </div>
         </section>

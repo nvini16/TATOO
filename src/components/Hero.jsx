@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  useTemaComemorativo,
+  resolverImagemHeroPorTema,
+} from '../context/TemaComemorativoContext';
 import ScrollReveal from './ScrollReveal';
+import BonecoNeve from '../components/temas/natal/BonecoNeve';
+
 
 const SLIDES_HERO = [
   {
@@ -32,8 +38,11 @@ const TEMPO_SAIDA_MS = 650;
 function Hero() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { temaId } = useTemaComemorativo();
+  const imagemFundoHero = resolverImagemHeroPorTema(temaId);
+
   const [indiceAtual, setIndiceAtual] = useState(0);
-  const [fase, setFase] = useState('visivel'); // 'visivel' | 'saindo'
+  const [fase, setFase] = useState('visivel');
   const [reduzMovimento, setReduzMovimento] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,11 +107,39 @@ function Hero() {
   const slideAtual = SLIDES_HERO[indiceAtual];
 
   return (
-    <section className="hero" id="inicio">
+    <section
+      className="hero"
+      id="inicio"
+      style={{ '--hero-bg-image': `url("${imagemFundoHero}")` }}
+    >
       <ScrollReveal>
         <div className="hero-content">
           <div className="div-hero-label">
+            <BonecoNeve
+              bloco
+              bonecos={[
+                {
+                  id: 'principal',
+                  width: '46px',
+                  height: '50px',
+                  posicao: 'direita',
+                  offsetX: '-18px',
+                  offsetY: '1px',
+                  rotate: -5,
+                },
+                {
+                  id: 'companheiro',
+                  width: '34px',
+                  height: '38px',
+                  posicao: '20%',
+                  offsetY: '2px',
+                  flip: true,
+                  rotate: 4,
+                },
+              ]}
+            >
             <p className="hero-label">MARSALI TATTOO</p>
+            </BonecoNeve>
           </div>
 
           <div

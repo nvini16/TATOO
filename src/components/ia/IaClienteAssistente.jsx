@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import AvisoPrivacidadeCurto from '../AvisoPrivacidadeCurto';
+import BonecoNeve from '../temas/natal/BonecoNeve';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -225,6 +226,39 @@ function IaClienteAssistente({
   }
 
   return (
+    <BonecoNeve
+              bloco
+              bonecos={[
+                {
+                  id: 'principal',
+                  width: '46px',
+                  height: '50px',
+                  posicao: 'direita',
+                  offsetX: '-18px',
+                  offsetY: '1px',
+                  rotate: -5,
+                },
+                {
+                  id: 'companheiro',
+                  width: '34px',
+                  height: '38px',
+                  posicao: '20%',
+                  offsetY: '2px',
+                  flip: true,
+                  rotate: 4,
+                },
+                {
+                  id: 'companheiro2',
+                  width: '30px',
+                  height: '34px',
+                  posicao: 'esquerda',
+                  offsetX: '-10px',
+                  offsetY: '2px',
+                  flip: true,
+                  rotate: 10,
+                }
+              ]}
+            >
     <div className={`ia-cliente-painel is-${modoLayout}`}>
       <div className="ia-cliente-topo">
         <div>
@@ -341,6 +375,7 @@ function IaClienteAssistente({
 
       <AvisoPrivacidadeCurto texto="Assistente com IA: respostas orientativas, sem alterar agendamentos ou sinais. Consulte a" />
     </div>
+    </BonecoNeve>
   );
 }
 

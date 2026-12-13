@@ -15,7 +15,7 @@
       rgba(3, 3, 3, 0.797),
       var(--marsali-tatoo-color-black)
     ),
-    url('../assets/hero/hero.webp');
+    var(--hero-bg-image, url('../assets/hero/hero.webp'));
   background-attachment: fixed;
   background-position: center 80px;
   background-repeat: no-repeat;

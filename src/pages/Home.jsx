@@ -8,6 +8,7 @@ import BotoesSociaisAbsolutos from '../components/BotoesSociaisAbsolutos';
 import IaClienteBotaoFlutuante from '../components/ia/IaClienteBotaoFlutuante';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import AreaParticulasNeve from '../components/temas/natal/AreaParticulasNeve';
 
 function Home() {
   const { hash } = useLocation();
@@ -47,13 +48,15 @@ function Home() {
 
       <main>
       <BotoesSociaisAbsolutos />
-        <Hero />
+        <AreaParticulasNeve>
+          <Hero />
 
-        <Trabalhos />
+          <Trabalhos />
 
-        <Cuidados />
-
-        <Sobre />
+          <Cuidados />
+          
+          <Sobre />
+        </AreaParticulasNeve>
       </main>
 
       <Footer />

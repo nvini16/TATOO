@@ -1,5 +1,9 @@
 # TATOO
 
+[[Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/nvini16/tatoo)
+
+🌐 **Site publicado:** [https://nvini16.github.io/TATOO/](https://nvini16.github.io/TATOO/)
+
 Site em desenvolvimento destinado à **Leticia Marsali**, desenvolvido como um MVP para apresentar seu trabalho com tatuagem e estabelecer a base para futuras funcionalidades.
 
 > Projeto em construção. A estrutura e as funcionalidades ainda podem sofrer alterações.
@@ -8,7 +12,7 @@ Site em desenvolvimento destinado à **Leticia Marsali**, desenvolvido como um M
 
 O **TATOO** é uma plataforma web desenvolvida para **Leticia Marsali**, com o objetivo de estabelecer sua presença digital, apresentar seu trabalho artístico e oferecer uma experiência integrada de atendimento aos clientes.
 
-A aplicação reúne recursos de apresentação profissional, autenticação, agendamento e gerenciamento, conectando a experiência pública do site às funcionalidades disponíveis para clientes e administração.
+A aplicação reúne recursos de apresentação profissional, autenticação, agendamento, IA de atendimento e gerenciamento, conectando a experiência pública do site às funcionalidades disponíveis para clientes e administração.
 
 ### Funcionalidades disponíveis
 
@@ -24,66 +28,92 @@ A aplicação reúne recursos de apresentação profissional, autenticação, ag
 - **Galeria de referências pessoais:** armazenamento e visualização de referências dos clientes;
 - **Agendamentos:** solicitação e acompanhamento de atendimentos;
 - **Histórico de atendimentos:** consulta aos registros de agendamentos anteriores;
+- **IA Assistente do Cliente:** atendimento e ajuda para o cliente direto no site;
+- **IA Administrativa:** apoio para a administração do estúdio;
 - **Painel administrativo:** gerenciamento de clientes e agendamentos;
 - **Dashboard de indicadores:** visualização de informações e métricas dos atendimentos;
 - **Interface responsiva:** adaptação da experiência a diferentes tamanhos de tela.
 
 O projeto utiliza uma arquitetura com frontend e backend integrados ao Supabase, permitindo organizar dados, autenticação e armazenamento de arquivos.
 
+## Arquitetura
+
+> Clique no badge no topo ou acesse o diagrama interativo:
+> **[Ver diagrama da arquitetura](https://gitdiagram.com/nvini16/tatoo)**
+
+```text
+Visitante / Cliente / Studio Admin
+        ↓
+Frontend (React) - App.jsx
+        ↓
+Backend (Express) - server.js → api.js
+        ↓
+Serviços: iaCliente.js | iaAdministrativa.js | criarAgendamento.js
+        ↓
+Google Gemini (IA) + Supabase (PostgreSQL + Auth + Storage)
+*Fluxo resumido:*
+1.  *Cliente / Visitante:* acessa Home, Portal do Cliente, Agendamento, Perfil/Histórico e Cadastro.
+2.  *Studio Admin:* usa o painel com Trabalhos, Insights, Agendamentos, Clientes e Login Admin.
+3.  *Backend:* recebe as requisições via API REST e direciona para os serviços.
+4.  *IA:* o Gemini gera as respostas do assistente do cliente e da IA administrativa.
+5.  *Dados:* tudo é salvo e consultado no Supabase.
+
 ## Tecnologias
 
 ### Frontend
 
-- **HTML5** — estrutura das páginas;
-- **CSS3** — estilização e identidade visual;
-- **JavaScript (ES Modules)** — lógica da aplicação;
-- **React 19** — construção da interface;
-- **React Router 7** — navegação entre páginas;
-- **Vite 8** — servidor de desenvolvimento e ferramenta de build;
-- **Lucide React** — biblioteca de ícones.
+- *HTML5* — estrutura das páginas;
+- *CSS3* — estilização e identidade visual;
+- *JavaScript (ES Modules)* — lógica da aplicação;
+- *React 19* — construção da interface;
+- *React Router 7* — navegação entre páginas;
+- *Vite 8* — servidor de desenvolvimento e ferramenta de build;
+- *Lucide React* — biblioteca de ícones.
 
 ### Bibliotecas do frontend
 
-- **@supabase/supabase-js** — comunicação com os serviços do Supabase;
-- **date-fns 4** — manipulação e formatação de datas;
-- **react-day-picker** — componentes de calendário;
-- **sharp** — processamento de imagens.
+- *@supabase/supabase-js* — comunicação com os serviços do Supabase;
+- *date-fns 4* — manipulação e formatação de datas;
+- *react-day-picker* — componentes de calendário;
+- *sharp* — processamento de imagens.
 
 ### Backend
 
-- **Node.js** — ambiente de execução JavaScript;
-- **JavaScript (CommonJS)** — módulos utilizados no backend;
-- **Express 5** — servidor e construção da API REST;
-- **cors** — configuração de acesso entre diferentes origens;
-- **dotenv** — carregamento de variáveis de ambiente;
-- **Multer 2** — recebimento de arquivos enviados;
-- **image-type** — identificação do formato dos arquivos de imagem;
-- **@supabase/supabase-js** — integração do backend com o Supabase.
+- *Node.js* — ambiente de execução JavaScript;
+- *JavaScript (CommonJS)* — módulos utilizados no backend;
+- *Express 5* — servidor e construção da API REST;
+- *cors* — configuração de acesso entre diferentes origens;
+- *dotenv* — carregamento de variáveis de ambiente;
+- *Multer 2* — recebimento de arquivos enviados;
+- *image-type* — identificação do formato dos arquivos de imagem;
+- *@supabase/supabase-js* — integração do backend com o Supabase.
+
+### Inteligência Artificial
+
+- *Google Gemini* — geração das respostas da IA do cliente e da IA administrativa.
 
 ### Banco de dados, autenticação e armazenamento
 
-- **Supabase** — plataforma de backend utilizada pelo projeto;
-- **PostgreSQL** — banco de dados relacional;
-- **Supabase Auth** — autenticação e gerenciamento de sessões;
-- **Supabase Storage** — armazenamento de imagens e arquivos.
+- *Supabase* — plataforma de backend utilizada pelo projeto;
+- *PostgreSQL* — banco de dados relacional;
+- *Supabase Auth* — autenticação e gerenciamento de sessões;
+- *Supabase Storage* — armazenamento de imagens e arquivos.
 
 ### Desenvolvimento e qualidade de código
 
-- **npm** — gerenciamento de pacotes e dependências;
-- **ESLint 10** — análise estática e identificação de problemas no código;
-- **Git** — controle de versão;
-- **GitHub** — hospedagem do repositório e gerenciamento do código.
+- *npm* — gerenciamento de pacotes e dependências;
+- *ESLint 10* — análise estática e identificação de problemas no código;
+- *Git* — controle de versão;
+- *GitHub* — hospedagem do repositório e gerenciamento do código.
 
 ### Hospedagem e implantação
 
-- **GitHub Pages** — hospedagem do frontend;
-- **Vercel** — hospedagem do backend.
+- *GitHub Pages* — hospedagem do frontend;
+- *Vercel* — hospedagem do backend.
 
 ## Estrutura do projeto
 
 A estrutura atual do repositório está organizada da seguinte forma:
-
-```text
 TATOO/
 │
 ├── .github/
@@ -256,131 +286,91 @@ TATOO/
 ├── package.json
 ├── reference.html
 └── vite.config.js
-```
-
 ## Executando o projeto
 
 ### 1. Pré-requisitos
 
 Antes de iniciar, certifique-se de ter instalado:
 
-- **Node.js** — ambiente de execução JavaScript;
-- **npm** — gerenciador de pacotes, instalado junto com o Node.js;
-- **Git** — para clonar o repositório.
+- *Node.js* — ambiente de execução JavaScript;
+- *npm* — gerenciador de pacotes, instalado junto com o http://Node.js;
+- *Git* — para clonar o repositório.
 
 ### 2. Clonando o repositório
 
 Clone o repositório:
-
-```bash
 git clone https://github.com/nvini16/TATOO.git
-```
-
 Acesse a pasta do projeto:
-
-```bash
 cd TATOO
-```
-
 ### 3. Instalando as dependências
 
 Instale as dependências do frontend, na raiz do projeto:
-
-```bash
 npm install
-```
-
 Em seguida, acesse a pasta do backend e instale suas dependências:
-
-```bash
 cd backend
 npm install
-```
-
 ### 4. Configurando as variáveis de ambiente
 
 O projeto utiliza arquivos `.env` para configurar a comunicação com o Supabase e a API local.
 
-**Frontend — arquivo `.env` na raiz do projeto:**
-
-```env
+*Frontend — arquivo `.env` na raiz do projeto:*
 VITE_API_URL=http://localhost:3000
 VITE_SUPABASE_URL=sua_url_supabase
 VITE_SUPABASE_PUBLISHABLE_KEY=sua_chave_publica
-```
-
-**Backend — arquivo `backend/.env`:**
-
-```env
+*Backend — arquivo `backend/.env`:*
 PORT=3000
 SUPABASE_URL=sua_url_supabase
 SUPABASE_SECRET_KEY=sua_chave_secreta
-```
-
 Substitua os valores de exemplo pelas credenciais correspondentes ao seu projeto Supabase.
 
-**Importante:** os arquivos `.env` estão listados no `.gitignore` para evitar que arquivos de configuração não rastreados sejam enviados ao GitHub. Essa regra não remove do controle de versão arquivos que já estejam rastreados.
+*Importante:* os arquivos `.env` estão listados no `.gitignore` para evitar que arquivos de configuração não rastreados sejam enviados ao GitHub. Essa regra não remove do controle de versão arquivos que já estejam rastreados.
 
 ### 5. Iniciando o projeto
 
 O frontend e o backend devem ser executados simultaneamente em terminais separados.
 
-**Backend**
+*Backend*
 
 No primeiro terminal, acesse a pasta `backend` e execute:
-
-```bash
 node server.js
-```
-
 O servidor será iniciado na porta `3000`, por padrão.
 
-**Frontend**
+*Frontend*
 
 Abra outro terminal na raiz do projeto e execute:
-
-```bash
 npm run dev
-```
-
 Após a inicialização, acesse o endereço apresentado pelo Vite no terminal.
 
 ### 6. Scripts disponíveis
 
 Os comandos abaixo devem ser executados na raiz do projeto.
-
-| Comando | Descrição |
-|---|---|
-| `npm run dev` | Inicia o servidor de desenvolvimento do frontend. |
-| `npm run build` | Gera a versão de produção do frontend. |
-| `npm run lint` | Verifica possíveis problemas no código utilizando ESLint. |
-| `npm run preview` | Executa uma prévia da versão de produção do frontend. |
-
-**Backend — teste automatizado:**
+Comando | Descrição
+`npm run dev` | Inicia o servidor de desenvolvimento do frontend.
+`npm run build` | Gera a versão de produção do frontend.
+`npm run lint` | Verifica possíveis problemas no código utilizando ESLint.
+`npm run preview` | Executa uma prévia da versão de produção do frontend.
+*Backend — teste automatizado:*
 
 Para executar os testes do backend, acesse a pasta `backend` e utilize:
-
-```bash
 npm test
-```
-
 ## Status
 
-**Em desenvolvimento — MVP**
+*Em desenvolvimento — MVP*
 
 O projeto ainda está sendo estruturado. Novas funcionalidades e melhorias serão adicionadas conforme o desenvolvimento avançar.
 
 ## Cliente
 
-**Leticia Marsali**
+*Leticia Marsali*
 
 Site desenvolvido para apresentação de seu trabalho profissional.
+Acesse o site publicado em: https://nvini16.github.io/TATOO/
 
 ## Perfil e autenticação de clientes
 
-**Status: concluído e publicado**
+*Status: concluído e publicado*
 
-A etapa de Perfil e Autenticação de Clientes foi integrada à branch `main` por meio do Pull Request [#4](https://github.com/nvini16/TATOO/pull/4) e publicada no site público.
+A etapa de Perfil e Autenticação de Clientes foi integrada à branch `main` por meio do Pull Request https://github.com/nvini16/TATOO/pull/4 e publicada no site público.
 
 ### Funcionalidades entregues
 
@@ -398,17 +388,14 @@ Os agendamentos públicos não são vinculados ou transferidos automaticamente p
 ### Validação em produção
 
 Após a integração e publicação na branch principal, os seguintes fluxos foram verificados manualmente no site público:
-
-| Verificação | Resultado |
-|---|---|
-| Acesso ao site publicado | Aprovado |
-| Login em conta autenticada | Aprovado |
-| Acesso e visualização do perfil | Aprovado |
-| Acesso à galeria de referências | Aprovado |
-| Visualização da agenda e dos detalhes | Aprovado |
-| Visualização do histórico de atendimentos | Aprovado |
-
-**Resultado:** os principais fluxos da experiência autenticada do cliente foram confirmados como funcionais no ambiente público.
+Verificação | Resultado
+Acesso ao site publicado | Aprovado
+Login em conta autenticada | Aprovado
+Acesso e visualização do perfil | Aprovado
+Acesso à galeria de referências | Aprovado
+Visualização da agenda e dos detalhes | Aprovado
+Visualização do histórico de atendimentos | Aprovado
+*Resultado:* os principais fluxos da experiência autenticada do cliente foram confirmados como funcionais no ambiente público.
 
 ### Escopo da validação
 

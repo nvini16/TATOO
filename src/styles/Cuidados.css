@@ -2,8 +2,11 @@
     padding: 80px 20px;
     box-sizing: border-box;
     background-color: var(--marsali-tatoo-color-white);
-    border-top: 3px solid var(--marsali-tatoo-color-gold);
-    border-bottom: 3px solid var(--marsali-tatoo-color-gold);
+    height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .cuidados h2 {

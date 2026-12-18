@@ -52,7 +52,9 @@ function Home() {
         <AreaParticulasNeve>
           <Hero />
 
-          <Trabalhos />
+          <div className="trabalhos-div">
+            <Trabalhos />
+          </div>
 
           <Avaliacoes />
 

@@ -4,7 +4,32 @@
   padding: 80px 40px;
   box-sizing: border-box;
   background-color: var(--marsali-tatoo-color-white);
-  border-top: 5px solid var(--marsali-tatoo-color-gold);
+  position: relative;
+  border-top: none;
+  border-bottom: var(marsali-tatoo-color-white) 2px solid;
+}
+
+trabalhos-div{
+  width: 100%;
+
+}
+
+.trabalhos::before {
+  content: "";
+  position: absolute;
+  top: -30px;
+  left: 0;
+  right: 0;
+  height: 30px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--marsali-tatoo-color-transparent-white) 18%, transparent) 18%,
+    color-mix(in srgb, var(--marsali-tatoo-color-white) 82%, transparent) 82%,
+    var(--marsali-tatoo-color-white) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
 }
 
 .trabalhos-container {

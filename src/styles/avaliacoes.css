@@ -1,7 +1,11 @@
 .avaliacoes {
   padding: 80px 40px;
   background-color: var(--marsali-tatoo-color-white);
-  border-top: 5px solid var(--marsali-tatoo-color-gold);
+  height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .avaliacoes-container {

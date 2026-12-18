@@ -30,8 +30,6 @@ function Alert({ tipo = 'info', titulo = '', mensagem = '', fechar }) {
     }, []);
 
     useEffect(() => {
-        setVisivel(true);
-
         const temporizador = setTimeout(() => {
             lidarComFechar();
         }, DURACAO_ALERTA_MS);

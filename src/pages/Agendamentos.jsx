@@ -8,10 +8,8 @@ import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
 import AvisoPrivacidadeCurto from '../components/AvisoPrivacidadeCurto';
 import AreaParticulasNeve from '../components/temas/natal/AreaParticulasNeve';
-import {
-  useTemaComemorativo,
-  resolverImagemAgendamentoPorTema,
-} from '../context/TemaComemorativoContext';
+import { useTemaComemorativo } from '../context/TemaComemorativoState';
+import { resolverImagemAgendamentoPorTema } from '../context/TemaComemorativoConfig';
 import BonecoNeve from '../components/temas/natal/BonecoNeve';
 
 

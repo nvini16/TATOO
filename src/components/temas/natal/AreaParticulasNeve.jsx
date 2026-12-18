@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTemaComemorativo } from '../../../context/TemaComemorativoContext';
+import { useTemaComemorativo } from '../../../context/TemaComemorativoState';
 
 const FLOCOS_NEVE = [
   { id: 1, left: '3%', size: 5, duration: '8.5s', delay: '-1.2s', drift: '18px', opacity: 0.56 },

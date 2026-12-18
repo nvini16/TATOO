@@ -173,7 +173,6 @@ function TituloEstudioAnimado({ id }) {
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (reduzMovimento) {
-            setTextoVisivel(FRASES_ESTUDIO[0]);
             return;
         }
 

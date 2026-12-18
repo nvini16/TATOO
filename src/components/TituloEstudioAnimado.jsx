@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 const FRASES_ESTUDIO = ['Meu estúdio', 'Seu estúdio'];
 
 function TituloEstudioAnimado({ id }) {
@@ -11,7 +13,6 @@ function TituloEstudioAnimado({ id }) {
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (reduzMovimento) {
-            setTextoVisivel(FRASES_ESTUDIO[0]);
             return;
         }
 
@@ -47,3 +48,5 @@ function TituloEstudioAnimado({ id }) {
         </h1>
     );
 }
+
+export default TituloEstudioAnimado;

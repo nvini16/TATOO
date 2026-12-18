@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Trash2, X, ArrowUp, ImagePlus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import logoEstudio from '../../assets/logo/marsali-tatoo-logo-fundo-none.png';
@@ -24,7 +24,8 @@ function salvarMensagens(clienteId, listaMensagens) {
     try {
         const serializavel = listaMensagens.map((msg) => {
             if (!msg?.acaoProposta) return msg;
-            const { arquivoImagem, ...acaoLimpa } = msg.acaoProposta;
+            const acaoLimpa = { ...msg.acaoProposta };
+            delete acaoLimpa.arquivoImagem;
             return {
                 ...msg,
                 acaoProposta: acaoLimpa,
@@ -113,7 +114,7 @@ function renderizarMarkdownSimples(texto) {
 }
 
 function FraseDigitandoVazio({ nomeCliente = '', ativo = false }) {
-    const frases = nomeCliente
+    const frases = useMemo(() => nomeCliente
         ? [
               `Peça um resumo do histórico de ${nomeCliente}.`,
               `Analise os agendamentos e sinais de ${nomeCliente}.`,
@@ -123,17 +124,11 @@ function FraseDigitandoVazio({ nomeCliente = '', ativo = false }) {
               'Peça um resumo da agenda e próximos horários.',
               'Confira os sinais pendentes e o status da sessão.',
               'Cadastre clientes ou gerencie trabalhos do portfólio.',
-          ];
+          ], [nomeCliente]);
 
     const [indiceFrase, setIndiceFrase] = useState(0);
     const [quantidadeLetras, setQuantidadeLetras] = useState(0);
     const [apagando, setApagando] = useState(false);
-
-    useEffect(() => {
-        setIndiceFrase(0);
-        setQuantidadeLetras(0);
-        setApagando(false);
-    }, [nomeCliente]);
 
     useEffect(() => {
         if (!ativo || frases.length === 0) return;

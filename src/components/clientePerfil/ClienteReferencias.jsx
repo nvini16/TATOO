@@ -5,8 +5,10 @@ const API_URL = import.meta.env.VITE_API_URL || '';
 
 function ClienteReferencias({ clienteId }) {
     const [referencias, setReferencias] = useState([]);
-    const [carregando, setCarregando] = useState(true);
-    const [erro, setErro] = useState('');
+    const [carregando, setCarregando] = useState(Boolean(clienteId));
+    const [erro, setErro] = useState(
+        clienteId ? '' : 'Identificador do cliente não informado.'
+    );
     const [referenciaAtiva, setReferenciaAtiva] = useState(null);
 
     useEffect(() => {
@@ -70,13 +72,6 @@ function ClienteReferencias({ clienteId }) {
 
         if (clienteId) {
             void carregarReferencias();
-        } else {
-            if (ativo) {
-                setReferencias([]);
-                setReferenciaAtiva(null);
-                setCarregando(false);
-                setErro('Identificador do cliente não informado.');
-            }
         }
 
         return () => {

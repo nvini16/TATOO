@@ -25,7 +25,6 @@ import './styles/clienteReferencias.css'
 import './styles/clienteHistorico.css'
 import './styles/redefinirSenha.css'
 import './styles/marsaliUser.css'
-import './styles/trabalhos.css'
 import './styles/iaAnalise.css';
 import './styles/iaCliente.css';
 import './styles/politicaPrivacidade.css';

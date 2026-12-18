@@ -209,7 +209,10 @@ function AdminTrabalhos() {
     };
 
     useEffect(() => {
-        void carregarTrabalhos();
+        async function iniciarCarga() {
+            await carregarTrabalhos();
+        }
+        void iniciarCarga();
     }, []);
 
     useEffect(() => {

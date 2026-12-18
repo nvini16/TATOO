@@ -131,6 +131,7 @@ function IaClienteAssistente({
   const [semSessao, setSemSessao] = useState(false);
 
   const listaRef = useRef(null);
+  const contadorIdUsuario = useRef(0);
 
   const configuracaoModo =
     MODOS_ASSISTENTE.find((item) => item.id === modoAtivo) || MODOS_ASSISTENTE[0];
@@ -152,7 +153,7 @@ function IaClienteAssistente({
     setEnviando(true);
 
     const msgUsuario = {
-      id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: `u-${++contadorIdUsuario.current}`,
       autor: 'cliente',
       texto: conteudo,
     };

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
-  useTemaComemorativo,
-  resolverImagemHeroPorTema,
-} from '../context/TemaComemorativoContext';
+import { useTemaComemorativo } from '../context/TemaComemorativoState';
+import { resolverImagemHeroPorTema } from '../context/TemaComemorativoConfig';
 import ScrollReveal from './ScrollReveal';
 import BonecoNeve from '../components/temas/natal/BonecoNeve';
 

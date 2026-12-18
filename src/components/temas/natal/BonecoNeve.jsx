@@ -1,4 +1,4 @@
-import { useTemaComemorativo } from '../../../context/TemaComemorativoContext';
+import { useTemaComemorativo } from '../../../context/TemaComemorativoState';
 
 function normalizarMedida(valor, fallback) {
   if (typeof valor === 'number' && !Number.isNaN(valor)) {

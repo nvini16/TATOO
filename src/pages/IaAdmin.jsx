@@ -9,6 +9,11 @@ import '../styles/iaAnalise.css';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 const CHAVE_HISTORICO_ADMIN = 'mt_ia_pagina_admin_v1';
+const FRASES_BOAS_VINDAS = [
+    'Escolha uma sugestão abaixo ou escreva uma pergunta sobre o estúdio.',
+    'Consulte agendamentos da semana, sinais pendentes e clientes recorrentes.',
+    'Peça para cadastrar clientes, atualizar sinais ou criar trabalhos no portfólio.',
+];
 
 const SUGESTOES_RAPIDAS = [
     'Resuma os agendamentos da semana e sinais pendentes.',
@@ -32,7 +37,8 @@ function salvarHistoricoPagina(lista) {
     try {
         const serializavel = lista.map((msg) => {
             if (!msg?.acaoProposta) return msg;
-            const { arquivoImagem: _arquivoImagem, ...acaoLimpa } = msg.acaoProposta;
+            const acaoLimpa = { ...msg.acaoProposta };
+            delete acaoLimpa.arquivoImagem;
             return { ...msg, acaoProposta: acaoLimpa };
         });
         window.localStorage.setItem(
@@ -136,17 +142,10 @@ function IaAdmin() {
     const [imagemArquivo, setImagemArquivo] = useState(null);
     const [imagemPreview, setImagemPreview] = useState(null);
 
-    const FRASES_BOAS_VINDAS = [
-    'Escolha uma sugestão abaixo ou escreva uma pergunta sobre o estúdio.',
-    'Consulte agendamentos da semana, sinais pendentes e clientes recorrentes.',
-    'Peça para cadastrar clientes, atualizar sinais ou criar trabalhos no portfólio.',
-];
-
     const [fraseExibida, setFraseExibida] = useState('');
 
 useEffect(() => {
     if (mensagens.length > 0 || verificandoSessao) {
-        setFraseExibida('');
         return;
     }
 

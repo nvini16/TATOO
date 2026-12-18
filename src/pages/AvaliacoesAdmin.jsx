@@ -262,7 +262,7 @@ function AvaliacoesAdmin() {
         <header className="avaliacoes-admin-header">
           <span className="avaliacoes-admin-eyebrow">Painel administrativo</span>
           <h1>Avaliações</h1>
-          <p>Revise e modere as avaliações enviadas pelas pessoas.</p>
+          <p>Revise e modere as avaliações enviadas pelos clientes.</p>
         </header>
 
         {erro && <p className="avaliacoes-admin-mensagem erro" role="alert">{erro}</p>}

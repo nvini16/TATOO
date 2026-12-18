@@ -52,31 +52,71 @@ function formatarDataHoraCard(isoString) {
 
 function Trabalhos() {
   const [filtro, setFiltro] = useState('Todos');
-  const [trabalhos, setTrabalhos] = useState(TRABALHOS_INICIAIS);
+  const [trabalhos, setTrabalhos] = useState([]);
+  const [estadoCarregamento, setEstadoCarregamento] = useState('carregando');
+  const [imagensComErro, setImagensComErro] = useState(() => new Set());
 
   useEffect(() => {
     let ativo = true;
 
     async function buscarTrabalhosPublicos() {
-      const { data, error } = await supabase
-        .from('trabalhos_admin')
-        .select('id, titulo, categoria, imagem_url, criado_em, atualizado_em, ordem')
-        .order('ordem', { ascending: true })
-        .order('criado_em', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('trabalhos_admin')
+          .select('id, titulo, categoria, imagem_url, criado_em, atualizado_em, ordem')
+          .order('ordem', { ascending: true })
+          .order('criado_em', { ascending: false });
 
-      if (!ativo || error || !Array.isArray(data) || data.length === 0) {
-        return;
-      }
+        if (!ativo) {
+          return;
+        }
 
-      setTrabalhos(
-        data.map((item) => ({
+        if (error) {
+          setTrabalhos(TRABALHOS_INICIAIS);
+          setFiltro('Todos');
+          setEstadoCarregamento('erro');
+          return;
+        }
+
+        if (!Array.isArray(data)) {
+          setTrabalhos(TRABALHOS_INICIAIS);
+          setFiltro('Todos');
+          setEstadoCarregamento('erro');
+          return;
+        }
+
+        if (data.length === 0) {
+          setTrabalhos([]);
+          setFiltro('Todos');
+          setEstadoCarregamento('vazio');
+          return;
+        }
+
+        const trabalhosCarregados = data.map((item) => ({
           id: item.id,
           imagem: item.imagem_url,
           categoria: item.categoria,
           titulo: item.titulo,
           atualizadoEm: item.atualizado_em || item.criado_em,
-        }))
-      );
+        }));
+
+        setTrabalhos(trabalhosCarregados);
+        setFiltro((filtroAtual) =>
+          filtroAtual === 'Todos' ||
+          trabalhosCarregados.some(
+            (trabalho) => trabalho.categoria === filtroAtual
+          )
+            ? filtroAtual
+            : 'Todos'
+        );
+        setEstadoCarregamento('sucesso');
+      } catch {
+        if (ativo) {
+          setTrabalhos(TRABALHOS_INICIAIS);
+          setFiltro('Todos');
+          setEstadoCarregamento('erro');
+        }
+      }
     }
 
     void buscarTrabalhosPublicos();
@@ -99,6 +139,25 @@ function Trabalhos() {
     filtro === 'Todos'
       ? trabalhos
       : trabalhos.filter((trabalho) => trabalho.categoria === filtro);
+
+  function marcarImagemComErro(id) {
+    setImagensComErro((idsAtuais) => {
+      if (idsAtuais.has(id)) return idsAtuais;
+      const idsAtualizados = new Set(idsAtuais);
+      idsAtualizados.add(id);
+      return idsAtualizados;
+    });
+  }
+
+  function gerarTextoAlternativo(trabalho) {
+    if (trabalho.titulo && trabalho.titulo !== 'Tatuagem autoral' && trabalho.categoria) {
+      return `${trabalho.titulo} na categoria ${trabalho.categoria}`;
+    }
+    if (trabalho.categoria) {
+      return `Tatuagem na categoria ${trabalho.categoria}`;
+    }
+    return 'Tatuagem autoral';
+  }
 
   return (
     <section className="trabalhos" id="trabalhos">
@@ -150,36 +209,68 @@ function Trabalhos() {
         ))}
       </div>
 
-      <div className="trabalhos-grid">
-        {trabalhosFiltrados.map((trabalho) => (
-          <ScrollReveal key={trabalho.id}>
-            <article className="trabalho-card">
-              <div className="trabalhos-imagem">
-                <img
-                  src={trabalho.imagem}
-                  alt={`${trabalho.titulo} — ${trabalho.categoria} (${trabalho.id})`}
-                  loading="lazy"
-                />
-              </div>
+      {estadoCarregamento === 'carregando' && (
+        <p className="trabalhos-estado" role="status">
+          Carregando trabalhos...
+        </p>
+      )}
 
-              <div className="trabalhos-info">
-                <span>{trabalho.categoria}</span>
+      {estadoCarregamento === 'erro' && (
+        <p className="trabalhos-estado trabalhos-estado-aviso" role="status">
+          Não foi possível atualizar a galeria agora. Exibindo trabalhos locais.
+        </p>
+      )}
 
-                <h3>{trabalho.titulo}</h3>
+      {estadoCarregamento === 'vazio' && (
+        <p className="trabalhos-estado" role="status">
+          Nenhum trabalho cadastrado no momento.
+        </p>
+      )}
 
-                {trabalho.atualizadoEm && (
-                  <time
-                    className="trabalhos-atualizado"
-                    dateTime={trabalho.atualizadoEm}
-                  >
-                    Atualizado em {formatarDataHoraCard(trabalho.atualizadoEm)}
-                  </time>
-                )}
-              </div>
-            </article>
-          </ScrollReveal>
-        ))}
-      </div>
+      {(estadoCarregamento === 'sucesso' ||
+        estadoCarregamento === 'erro') && (
+        <div className="trabalhos-grid">
+          {trabalhosFiltrados.map((trabalho) => (
+            <ScrollReveal key={trabalho.id}>
+              <article className="trabalho-card">
+                <div className="trabalhos-imagem">
+                  {imagensComErro.has(trabalho.id) ? (
+                    <div
+                      className="trabalho-imagem-indisponivel"
+                      role="img"
+                      aria-label="Imagem do trabalho indisponível"
+                    >
+                      Imagem indisponível
+                    </div>
+                  ) : (
+                    <img
+                      src={trabalho.imagem}
+                      alt={gerarTextoAlternativo(trabalho)}
+                      loading="lazy"
+                      onError={() => marcarImagemComErro(trabalho.id)}
+                    />
+                  )}
+                </div>
+
+                <div className="trabalhos-info">
+                  <span>{trabalho.categoria}</span>
+
+                  <h3>{trabalho.titulo}</h3>
+
+                  {trabalho.atualizadoEm && (
+                    <time
+                      className="trabalhos-atualizado"
+                      dateTime={trabalho.atualizadoEm}
+                    >
+                      Atualizado em {formatarDataHoraCard(trabalho.atualizadoEm)}
+                    </time>
+                  )}
+                </div>
+              </article>
+            </ScrollReveal>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

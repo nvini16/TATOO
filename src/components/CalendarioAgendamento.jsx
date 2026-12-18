@@ -3,8 +3,7 @@ import { DayPicker } from 'react-day-picker';
 import { ptBR } from 'date-fns/locale';
 import 'react-day-picker/src/style.css';
 import '../styles/CalendarioAgendamento.css';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
+import { apiUrl } from '../lib/api';
 
 function converterDataLocal(data) {
     const [ano, mes, dia] = data.split('-').map(Number);
@@ -46,7 +45,7 @@ function CalendarioAgendamento({ dataSelecionada, onSelecionarData }) {
 
             try {
                 const resposta = await fetch(
-                    `${API_URL}/api/agendamentos/datas-ocupadas`,
+                    apiUrl('/agendamentos/datas-ocupadas'),
                     {
                         signal: controlador.signal,
                         cache: 'no-store',

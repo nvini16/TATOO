@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { apiUrl } from '../lib/api';
 import AdminLayout from '../components/AdminLayout';
 import IaAnalisePainel from "../components/ia/IaAnalisePainel";
-
-const API_URL = import.meta.env.VITE_API_URL || '';
 
 function ClientesAdmin() {
   const navigate = useNavigate();
@@ -40,8 +39,8 @@ function ClientesAdmin() {
 
         const [respostaClientes, respostaAgendamentos] =
           await Promise.all([
-            fetch(`${API_URL}/api`, { headers }),
-            fetch(`${API_URL}/api/agendamentos`, { headers }),
+            fetch(apiUrl('/admin/clientes'), { headers }),
+            fetch(apiUrl('/agendamentos'), { headers }),
           ]);
 
         if (

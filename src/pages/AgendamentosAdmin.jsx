@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { apiUrl } from '../lib/api';
 import AdminLayout from '../components/AdminLayout';
 import '../styles/adminAgendamentos.css';
 import IaAnalisePainel from "../components/ia/IaAnalisePainel";
-
-const API_URL = import.meta.env.VITE_API_URL || '';
 
 function formatarData(data) {
     if (!data) return 'Data não informada';
@@ -125,7 +124,7 @@ function AgendamentosAdmin() {
             }
 
             const resposta = await fetch(
-                `${API_URL}/api/agendamentos/${agendamentoSelecionado.id}`,
+                apiUrl(`/agendamentos/${agendamentoSelecionado.id}`),
                 {
                     method: 'PATCH',
                     headers: {
@@ -193,7 +192,7 @@ function AgendamentosAdmin() {
             }
 
             const resposta = await fetch(
-                `${API_URL}/api/agendamentos/${agendamentoSelecionado.id}`,
+                apiUrl(`/agendamentos/${agendamentoSelecionado.id}`),
                 {
                     method: 'DELETE',
                     headers: {
@@ -289,7 +288,7 @@ function AgendamentosAdmin() {
             }
 
             const resposta = await fetch(
-                `${API_URL}/api/agendamentos/${agendamentoChamadaSelecionado.id}/pagamento-sinal`,
+                apiUrl(`/agendamentos/${agendamentoChamadaSelecionado.id}/pagamento-sinal`),
                 {
                     method: 'PATCH',
                     headers: {
@@ -353,7 +352,7 @@ function AgendamentosAdmin() {
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/agendamentos`,
+                    apiUrl('/agendamentos'),
                     {
                         headers: {
                             Authorization: `Bearer ${session.access_token}`,

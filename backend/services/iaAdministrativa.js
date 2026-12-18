@@ -1,4 +1,10 @@
 const supabase = require('../lib/supabase');
+const {
+    obterListaModelos,
+    extrairCodigoErroGemini,
+    deveTentarProximoModelo,
+    dormir,
+} = require('./geminiModels');
 
 const TIPOS_ACAO_PERMITIDOS = [
     'ATUALIZAR_SINAL',
@@ -170,38 +176,6 @@ async function montarContextoLeitura({ clienteId = null }, supabaseClient = supa
         trabalhosPortfolio: resTrabalhos.error ? [] : (resTrabalhos.data || []),
         clienteFoco,
     };
-}
-
-function extrairCodigoErroGemini(error) {
-    const statusDireto = Number(error?.status || error?.statusCode || error?.error?.code);
-    if (statusDireto) return statusDireto;
-
-    const msg = String(error?.message || '');
-    const matchJson = msg.match(/"code"\s*:\s*(\d{3})/);
-    if (matchJson) return Number(matchJson[1]);
-
-    if (/RESOURCE_EXHAUSTED|quota|rate.?limit/i.test(msg)) return 429;
-    if (/UNAVAILABLE|overloaded|high demand/i.test(msg)) return 503;
-
-    return 0;
-}
-
-function deveTentarProximoModelo(codigo) {
-    return codigo === 429 || codigo === 503 || codigo === 500 || codigo === 404;
-}
-
-function dormir(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function obterListaModelos() {
-    const principal = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
-    const extras = String(process.env.GEMINI_FALLBACK_MODELS || 'gemini-2.5-flash-lite')
-        .split(',')
-        .map((m) => m.trim())
-        .filter(Boolean);
-
-    return Array.from(new Set([principal, ...extras]));
 }
 
 async function iaAdministrativa(

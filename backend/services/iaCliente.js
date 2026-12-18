@@ -1,4 +1,10 @@
 const supabase = require('../lib/supabase');
+const {
+    obterListaModelos,
+    extrairCodigoErroGemini,
+    deveTentarProximoModelo,
+    dormir,
+} = require('./geminiModels');
 
 const MODOS_VALIDOS = new Set([
     'agendamentos',
@@ -34,22 +40,15 @@ async function montarContextoCliente(cliente, supabaseClient = supabase) {
         throw criarErroIA(401, 'Cliente não autenticado.');
     }
 
-    const [resAgendamentos, resEstilos] = await Promise.all([
-        supabaseClient
-            .from('agendamentos')
-            .select(
-                'id, arte, estilo, descricao, data, horario, status, pagamento_sinal, valor_sinal, criado_em'
-            )
-            .eq('cliente_id', cliente.id)
-            .order('data', { ascending: true })
-            .order('horario', { ascending: true })
-            .limit(40),
-        supabaseClient
-            .from('trabalhos_admin')
-            .select('titulo, categoria')
-            .order('ordem', { ascending: true })
-            .limit(40),
-    ]);
+    const resAgendamentos = await supabaseClient
+        .from('agendamentos')
+        .select(
+            'id, arte, estilo, descricao, data, horario, status, pagamento_sinal, valor_sinal, criado_em'
+        )
+        .eq('cliente_id', cliente.id)
+        .order('data', { ascending: true })
+        .order('horario', { ascending: true })
+        .limit(40);
 
     if (resAgendamentos.error) {
         throw criarErroIA(
@@ -63,21 +62,44 @@ async function montarContextoCliente(cliente, supabaseClient = supabase) {
     const agendamentos = resAgendamentos.data || [];
     const idsAgendamentos = agendamentos.map((item) => item.id).filter(Boolean);
 
+    let estilos = [];
+    try {
+        const { data, error } = await supabaseClient
+            .from('trabalhos_admin')
+            .select('titulo, categoria')
+            .order('ordem', { ascending: true })
+            .limit(40);
+
+        if (error) {
+            console.error('Erro ao carregar o catálogo para a IA do cliente:', error);
+        } else {
+            estilos = data || [];
+        }
+    } catch (error) {
+        console.error('Erro inesperado ao carregar o catálogo para a IA do cliente:', error);
+    }
+
     let totalReferenciasEnviadas = 0;
     if (idsAgendamentos.length > 0) {
-        const { count, error: erroImagens } = await supabaseClient
-            .from('agendamento_imagens')
-            .select('id', { count: 'exact', head: true })
-            .in('agendamento_id', idsAgendamentos);
+        try {
+            const { count, error: erroImagens } = await supabaseClient
+                .from('agendamento_imagens')
+                .select('id', { count: 'exact', head: true })
+                .in('agendamento_id', idsAgendamentos);
 
-        if (!erroImagens && typeof count === 'number') {
-            totalReferenciasEnviadas = count;
+            if (erroImagens) {
+                console.error('Erro ao contar referências da IA do cliente:', erroImagens);
+            } else if (typeof count === 'number') {
+                totalReferenciasEnviadas = count;
+            }
+        } catch (error) {
+            console.error('Erro inesperado ao contar referências da IA do cliente:', error);
         }
     }
 
     const estilosCatalogo = Array.from(
         new Set(
-            (resEstilos.data || [])
+            estilos
                 .map((item) => item.categoria || item.titulo)
                 .filter(Boolean)
         )
@@ -135,53 +157,93 @@ async function responderIaCliente(
     const modoNormalizado = MODOS_VALIDOS.has(modo) ? modo : 'livre';
     const contexto = await montarContextoCliente(cliente, supabaseClient);
     const ai = await obterClienteGenAI();
-    const modelo = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const modelos = obterListaModelos();
+    let ultimoErro = null;
+    let ultimoCodigo = 0;
 
-    try {
-        const resposta = await ai.models.generateContent({
-            model: modelo,
-            contents: [
-                `Contexto privado do cliente (JSON):\n${JSON.stringify(contexto)}`,
-                `Modo solicitado: ${modoNormalizado}`,
-                `Pergunta do cliente:\n${perguntaLimpa}`,
-            ],
-            config: {
-                systemInstruction: montarSystemInstruction(modoNormalizado),
-            },
-        });
+    for (const nomeModelo of modelos) {
+        for (let tentativa = 0; tentativa < 2; tentativa++) {
+            try {
+                const resposta = await ai.models.generateContent({
+                    model: nomeModelo,
+                    contents: [
+                        `Contexto privado do cliente (JSON):\n${JSON.stringify(contexto)}`,
+                        `Modo solicitado: ${modoNormalizado}`,
+                        `Pergunta do cliente:\n${perguntaLimpa}`,
+                    ],
+                    config: {
+                        systemInstruction: montarSystemInstruction(modoNormalizado),
+                    },
+                });
 
-        const texto = typeof resposta?.text === 'string' ? resposta.text.trim() : '';
-        if (!texto) {
-            throw criarErroIA(
-                502,
-                'A assistente não retornou uma resposta válida no momento.',
-                'Resposta vazia do modelo Gemini para IA do cliente:'
-            );
+                const texto = typeof resposta?.text === 'string' ? resposta.text.trim() : '';
+                if (!texto) {
+                    throw criarErroIA(
+                        502,
+                        'A assistente não retornou uma resposta válida no momento.',
+                        'Resposta vazia do modelo Gemini para IA do cliente:'
+                    );
+                }
+
+                return {
+                    resposta: texto,
+                    contexto: {
+                        modo: modoNormalizado,
+                        totalAgendamentos: contexto.agendamentos.length,
+                        totalReferenciasEnviadas: contexto.totalReferenciasEnviadas,
+                        geradoEm: new Date().toISOString(),
+                    },
+                };
+            } catch (error) {
+                if (error?.statusCode && error.statusCode !== 502) {
+                    throw error;
+                }
+
+                ultimoErro = error;
+                ultimoCodigo = extrairCodigoErroGemini(error);
+                console.error(`Erro ao chamar o modelo Gemini (${nomeModelo}) para IA do cliente:`, error);
+
+                if (ultimoCodigo === 503 && tentativa === 0) {
+                    await dormir(600);
+                    continue;
+                }
+
+                break;
+            }
         }
 
-        return {
-            resposta: texto,
-            contexto: {
-                modo: modoNormalizado,
-                totalAgendamentos: contexto.agendamentos.length,
-                totalReferenciasEnviadas: contexto.totalReferenciasEnviadas,
-                geradoEm: new Date().toISOString(),
-            },
-        };
-    } catch (error) {
-        if (error?.statusCode) {
-            throw error;
+        if (!deveTentarProximoModelo(ultimoCodigo)) {
+            break;
         }
+    }
 
+    if (ultimoCodigo === 429) {
         throw criarErroIA(
-            502,
-            'Não foi possível consultar a assistente no momento.',
-            'Erro ao chamar @google/genai na IA do cliente:',
-            error
+            429,
+            'Limite de requisições da IA atingido no momento. Tente novamente mais tarde.',
+            'Cota do Gemini excedida para IA do cliente',
+            ultimoErro
         );
     }
+
+    if (ultimoCodigo === 503) {
+        throw criarErroIA(
+            503,
+            'A IA está com alta demanda no momento. Tente novamente em instantes.',
+            'Modelo Gemini indisponível para IA do cliente (503)',
+            ultimoErro
+        );
+    }
+
+    throw criarErroIA(
+        502,
+        'Não foi possível consultar a assistente no momento.',
+        'Erro ao chamar o modelo Gemini na IA do cliente',
+        ultimoErro
+    );
 }
 
 module.exports = {
     responderIaCliente,
+    montarContextoCliente,
 };

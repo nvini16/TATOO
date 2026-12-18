@@ -9,6 +9,7 @@ const criarAgendamento = require('../services/criarAgendamento');
 function criarSupabaseSimulado({
     erroUpload = null,
     erroRegistroImagem = null,
+    erroCriacaoAgendamento = null,
     erroExclusaoReferencias = null,
     erroRemocaoStorage = null,
     erroExclusaoAgendamento = null
@@ -53,7 +54,10 @@ function criarSupabaseSimulado({
                 }
 
                 if (tabela === 'agendamentos') {
-                    return Promise.resolve({ data: agendamento, error: null });
+                    return Promise.resolve({
+                        data: erroCriacaoAgendamento ? null : agendamento,
+                        error: erroCriacaoAgendamento,
+                    });
                 }
 
                 return Promise.resolve({ data: null, error: erroRegistroImagem });
@@ -142,6 +146,21 @@ test('cria o agendamento e registra a imagem quando tudo funciona', async () => 
     assert.equal(supabase.chamadas.uploads.length, 1);
     assert.deepEqual(supabase.chamadas.exclusoes, []);
     assert.deepEqual(supabase.chamadas.arquivosRemovidos, []);
+});
+
+test('retorna conflito quando a restrição única rejeita um agendamento concorrente', async () => {
+    const conflito = {
+        code: '23505',
+        message: 'duplicate key value violates unique constraint',
+    };
+    const supabase = criarSupabaseSimulado({
+        erroCriacaoAgendamento: conflito,
+    });
+
+    await assert.rejects(
+        criarAgendamento(dadosAgendamento, supabase),
+        erro => erro.statusCode === 409 && erro.originalError === conflito
+    );
 });
 
 test('exclui o agendamento quando o upload falha', async () => {

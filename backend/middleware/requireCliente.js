@@ -1,10 +1,10 @@
 const supabase = require('../lib/supabase');
 
-async function obterOuCriarCliente(user) {
+async function obterOuCriarCliente(user, supabaseClient) {
     const {
         data: clienteExistente,
         error: erroBusca,
-    } = await supabase
+    } = await supabaseClient
         .from('clientes')
         .select('id, nome, whatsapp, criado_em')
         .eq('auth_user_id', user.id)
@@ -27,7 +27,7 @@ async function obterOuCriarCliente(user) {
     const {
         data: novoCliente,
         error: erroInsercao,
-    } = await supabase
+    } = await supabaseClient
         .from('clientes')
         .insert({
             auth_user_id: user.id,
@@ -38,7 +38,7 @@ async function obterOuCriarCliente(user) {
         .single();
 
     if (erroInsercao) {
-        const { data: reconsulta } = await supabase
+        const { data: reconsulta } = await supabaseClient
             .from('clientes')
             .select('id, nome, whatsapp, criado_em')
             .eq('auth_user_id', user.id)
@@ -54,44 +54,49 @@ async function obterOuCriarCliente(user) {
     return novoCliente;
 }
 
-async function requireCliente(req, res, next) {
-    try {
-        const authorization = req.headers.authorization;
+function createRequireCliente(supabaseClient = supabase) {
+    return async function requireCliente(req, res, next) {
+        try {
+            const authorization = req.headers.authorization;
 
-        if (!authorization || !/^Bearer\s+/i.test(authorization)) {
-            return res.status(401).json({
-                erro: 'Autenticação necessária.',
-            });
+            if (!authorization || !/^Bearer\s+/i.test(authorization)) {
+                return res.status(401).json({
+                    erro: 'Autenticação necessária.',
+                });
+            }
+
+            const token = authorization.replace(/^Bearer\s+/i, '').trim();
+
+            if (!token) {
+                return res.status(401).json({
+                    erro: 'Token de autenticação não informado.',
+                });
+            }
+
+            const {
+                data: { user },
+                error: erroAuth,
+            } = await supabaseClient.auth.getUser(token);
+
+            if (erroAuth || !user) {
+                return res.status(401).json({
+                    erro: 'Sessão inválida ou expirada.',
+                });
+            }
+
+            const cliente = await obterOuCriarCliente(user, supabaseClient);
+
+            req.usuario = user;
+            req.cliente = cliente;
+
+            return next();
+        } catch (erro) {
+            return next(erro);
         }
-
-        const token = authorization.replace(/^Bearer\s+/i, '').trim();
-
-        if (!token) {
-            return res.status(401).json({
-                erro: 'Token de autenticação não informado.',
-            });
-        }
-
-        const {
-            data: { user },
-            error: erroAuth,
-        } = await supabase.auth.getUser(token);
-
-        if (erroAuth || !user) {
-            return res.status(401).json({
-                erro: 'Sessão inválida ou expirada.',
-            });
-        }
-
-        const cliente = await obterOuCriarCliente(user);
-
-        req.usuario = user;
-        req.cliente = cliente;
-
-        return next();
-    } catch (erro) {
-        return next(erro);
-    }
+    };
 }
 
+const requireCliente = createRequireCliente();
+
 module.exports = requireCliente;
+module.exports.createRequireCliente = createRequireCliente;

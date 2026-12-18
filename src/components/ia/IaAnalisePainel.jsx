@@ -1,9 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Trash2, X, ArrowUp, ImagePlus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { apiUrl } from '../../lib/api';
 import logoEstudio from '../../assets/logo/marsali-tatoo-logo-fundo-none.png';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
 
 function obterChaveHistorico(clienteId) {
     return `mt_ia_historico_v1:${clienteId || 'geral'}`;
@@ -299,7 +298,7 @@ function IaAnalisePainel({
                 opcoes.body = JSON.stringify(acao.payload);
             }
 
-            const respostaHttp = await fetch(`${API_URL}${acao.endpoint}`, opcoes);
+            const respostaHttp = await fetch(apiUrl(acao.endpoint), opcoes);
             const dados = await respostaHttp.json().catch(() => ({}));
 
             if (!respostaHttp.ok) {
@@ -401,7 +400,7 @@ function IaAnalisePainel({
                 throw new Error('Sessão inválida ou expirada. Faça login novamente.');
             }
 
-            const respostaHttp = await fetch(`${API_URL}/api/ia/analise`, {
+            const respostaHttp = await fetch(apiUrl('/ia/analise'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

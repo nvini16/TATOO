@@ -1,10 +1,11 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const fs = require('fs');
-const supabase = require('./lib/supabase');
+const supabase = require('../lib/supabase');
 
 async function testarUpload() {
    const arquivo = new Uint8Array(
-    fs.readFileSync('./images.jpg')
+    fs.readFileSync(path.join(__dirname, '..', 'images.jpg'))
 );
 
     const { data, error } = await supabase.storage

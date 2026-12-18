@@ -42,6 +42,12 @@ O projeto utiliza uma arquitetura com frontend e backend integrados ao Supabase,
 > **[Ver diagrama da arquitetura](https://gitdiagram.com/nvini16/tatoo)**
 
 ```text
+
+Os scripts em `backend/sql/` são alterações manuais do Supabase: revise o schema
+do projeto e aplique-os no SQL Editor; eles não são executados pelo deploy.
+
+O frontend usa `VITE_API_URL` como origem do backend (com ou sem o sufixo `/api`).
+Sem essa variável, as chamadas usam `/api`, encaminhado pelo proxy local do Vite.text
 Visitante / Cliente / Studio Admin
         ↓
 Frontend (React) - App.jsx
@@ -130,16 +136,27 @@ TATOO/
 │   ├── routes/
 │   │   └── api.js
 │   ├── services/
-│   │   └── criarAgendamento.js
+│   │   ├── criarAgendamento.js
+│   │   ├── iaAdministrativa.js
+│   │   ├── geminiModels.js
+│   │   └── iaCliente.js
+│   ├── scripts/
+│   │   └── teste-upload.js
+│   ├── sql/
+│   │   ├── auditar_rls.sql
+│   │   ├── excluir_agendamento_admin.sql
+│   │   ├── grant_clientes_indicadores.sql
+│   │   └── trabalhos_admin_updated_at.sql
 │   ├── tests/
-│   │   └── criarAgendamento.test.js
+│   │   ├── criarAgendamento.test.js
+│   │   ├── ia.test.js
+│   │   └── middlewares.test.js
 │   ├── utils/
 │   │   └── normalizarWhatsapp.js
 │   ├── images.jpg
 │   ├── package-lock.json
 │   ├── package.json
 │   ├── server.js
-│   ├── teste-upload.js
 │   └── vercel.json
 │
 ├── scripts/
@@ -230,6 +247,7 @@ TATOO/
 │   │   └── Trabalhos.jsx
 │   │
 │   ├── lib/
+│   │   ├── api.js
 │   │   └── supabase.js
 │   │
 │   ├── pages/
@@ -284,7 +302,6 @@ TATOO/
 ├── index.html
 ├── package-lock.json
 ├── package.json
-├── reference.html
 └── vite.config.js
 ## Executando o projeto
 

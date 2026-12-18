@@ -4,10 +4,10 @@ import { ArrowUp, ImagePlus, Sparkles, Trash2, X } from 'lucide-react';
 import AdminLayout from '../components/AdminLayout';
 import Alert from '../components/Alert';
 import { supabase } from '../lib/supabase';
+import { apiUrl } from '../lib/api';
 import logoEstudio from '../assets/logo/marsali-tatoo-logo-fundo-none.png';
 import '../styles/iaAnalise.css';
 
-const API_URL = import.meta.env.VITE_API_URL || '';
 const CHAVE_HISTORICO_ADMIN = 'mt_ia_pagina_admin_v1';
 const FRASES_BOAS_VINDAS = [
     'Escolha uma sugestão abaixo ou escreva uma pergunta sobre o estúdio.',
@@ -263,7 +263,7 @@ useEffect(() => {
                     return;
                 }
 
-                const resposta = await fetch(`${API_URL}/api/admin/verify`, {
+                const resposta = await fetch(apiUrl('/admin/verify'), {
                     headers: {
                         Authorization: `Bearer ${session.access_token}`,
                     },
@@ -409,7 +409,7 @@ useEffect(() => {
                 throw new Error('Sessão inválida ou expirada. Faça login novamente.');
             }
 
-            const respostaHttp = await fetch(`${API_URL}/api/ia/analise`, {
+            const respostaHttp = await fetch(apiUrl('/ia/analise'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -511,7 +511,7 @@ useEffect(() => {
                 opcoes.body = JSON.stringify(acao.payload);
             }
 
-            const respostaHttp = await fetch(`${API_URL}${acao.endpoint}`, opcoes);
+            const respostaHttp = await fetch(apiUrl(acao.endpoint), opcoes);
 
             if (respostaHttp.status === 401 || respostaHttp.status === 403) {
                 await supabase.auth.signOut();

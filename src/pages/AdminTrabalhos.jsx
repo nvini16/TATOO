@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { API_BASE_URL } from '../lib/api';
 import AdminLayout from '../components/AdminLayout';
 import trabalho1 from '../assets/trabalhos/otimizadas/trabalho-1.webp';
 import trabalho2 from '../assets/trabalhos/otimizadas/trabalho-2.webp';
@@ -17,14 +18,6 @@ import trabalho13 from '../assets/trabalhos/otimizadas/trabalho-13.webp';
 import trabalho14 from '../assets/trabalhos/otimizadas/trabalho-14.webp';
 import '../styles/adminTrabalhos.css';
 import IaAnalisePainel from "../components/ia/IaAnalisePainel";
-
-const rawApiBase = (import.meta.env.VITE_API_URL || '/api')
-  .trim()
-  .replace(/\/+$/, '');
-
-const API_BASE_URL = rawApiBase.endsWith('/api')
-  ? rawApiBase
-  : `${rawApiBase}/api`;
 
 const CATEGORIAS_PADRAO = ['Cybertribal', 'Fine Line', 'Blackwork', 'Anime'];
 const LARGURA_MAXIMA = 1400;

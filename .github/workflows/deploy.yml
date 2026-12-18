@@ -31,6 +31,12 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Executar lint
+        run: npm run lint
+
+      - name: Testar backend
+        run: npm test --prefix backend
+
       - name: Gerar build
         run: npm run build
         env:

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
+import { apiUrl } from '../lib/api';
 
 function obterMensagemErroLogin(error) {
     const detalhe = `${error?.message || ''} ${error?.code || ''}`.toLowerCase();
@@ -51,7 +50,7 @@ function LoginAdmin() {
 
             try {
                 const resposta = await fetch(
-                    `${API_URL}/api/admin/verify`,
+                    apiUrl('/admin/verify'),
                     {
                         headers: {
                             Authorization: `Bearer ${session.access_token}`,

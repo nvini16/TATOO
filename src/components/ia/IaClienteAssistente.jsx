@@ -9,10 +9,9 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { apiUrl } from '../../lib/api';
 import AvisoPrivacidadeCurto from '../AvisoPrivacidadeCurto';
 import BonecoNeve from '../temas/natal/BonecoNeve';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
 
 const MODOS_ASSISTENTE = [
   {
@@ -186,7 +185,7 @@ function IaClienteAssistente({
 
       setSemSessao(false);
 
-      const resposta = await fetch(`${API_URL}/api/cliente/ia`, {
+      const resposta = await fetch(apiUrl('/cliente/ia'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

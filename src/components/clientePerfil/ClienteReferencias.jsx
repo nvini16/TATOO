@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
+import { apiUrl } from '../../lib/api';
 
 function ClienteReferencias({ clienteId }) {
     const [referencias, setReferencias] = useState([]);
@@ -33,7 +32,7 @@ function ClienteReferencias({ clienteId }) {
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/clientes/${clienteId}/referencias`,
+                    apiUrl(`/clientes/${clienteId}/referencias`),
                     {
                         headers: {
                             Authorization: `Bearer ${session.access_token}`,

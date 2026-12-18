@@ -6,14 +6,13 @@ import Alert from '../components/Alert';
 import ScrollReveal from '../components/ScrollReveal';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
+import { apiUrl } from '../lib/api';
 import AvisoPrivacidadeCurto from '../components/AvisoPrivacidadeCurto';
 import AreaParticulasNeve from '../components/temas/natal/AreaParticulasNeve';
 import { useTemaComemorativo } from '../context/TemaComemorativoState';
 import { resolverImagemAgendamentoPorTema } from '../context/TemaComemorativoConfig';
 import BonecoNeve from '../components/temas/natal/BonecoNeve';
 
-
-const API_URL = import.meta.env.VITE_API_URL || '';
 
 const FRASES_PLACEHOLDER = [
     'Descreva sua ideia...', 
@@ -222,7 +221,7 @@ function Agendamento() {
                 data: { session }
             } = await supabase.auth.getSession();
 
-            const resposta = await fetch(`${API_URL}/api/agendamentos`, {
+            const resposta = await fetch(apiUrl('/agendamentos'), {
                 method: 'POST',
                 headers: session
                     ? {

@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { apiUrl } from '../lib/api';
 import AdminLayout from '../components/AdminLayout';
 import ClienteHistorico from '../components/clientePerfil/ClienteHistorico';
 import ClienteReferencias from '../components/clientePerfil/ClienteReferencias';
 // import IaAdminBotaoFlutuante from '../components/ia/IaAdminBotaoFlutuante';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
 
 function ClientePerfil() {
   const { id } = useParams();
@@ -41,52 +40,40 @@ function ClientePerfil() {
           Authorization: `Bearer ${session.access_token}`,
         };
 
-        const [respostaClientes, respostaAgendamentos] =
-          await Promise.all([
-            fetch(`${API_URL}/api`, { headers }),
-            fetch(`${API_URL}/api/agendamentos`, { headers }),
-          ]);
+        const respostaPerfil = await fetch(apiUrl(`/admin/clientes/${id}`), {
+          headers,
+        });
 
         if (
-          [401, 403].includes(respostaClientes.status) ||
-          [401, 403].includes(respostaAgendamentos.status)
+          [401, 403].includes(respostaPerfil.status)
         ) {
           await supabase.auth.signOut();
           if (ativo) navigate('/LoginAdmin', { replace: true });
           return;
         }
 
-        if (!respostaClientes.ok || !respostaAgendamentos.ok) {
+        if (respostaPerfil.status === 404) {
+          throw new Error('Cliente não encontrado.');
+        }
+
+        if (!respostaPerfil.ok) {
           throw new Error('Não foi possível carregar os dados do cliente.');
         }
 
-        const dadosClientes = await respostaClientes.json();
-        const dadosAgendamentos = await respostaAgendamentos.json();
+        const dadosPerfil = await respostaPerfil.json();
 
         if (
-          !Array.isArray(dadosClientes) ||
-          !Array.isArray(dadosAgendamentos)
+          !dadosPerfil ||
+          !dadosPerfil.cliente ||
+          typeof dadosPerfil.cliente !== 'object' ||
+          !Array.isArray(dadosPerfil.agendamentos)
         ) {
           throw new Error('A API retornou dados em formato inválido.');
         }
 
-        const idAlvo = String(id || '');
-
-        const clienteEncontrado = dadosClientes.find(
-          (item) => String(item?.id ?? '') === idAlvo
-        );
-
-        const agendamentosCliente = dadosAgendamentos.filter(
-          (item) => String(item?.cliente_id ?? '') === idAlvo
-        );
-
         if (ativo) {
-          setCliente(clienteEncontrado || null);
-          setAgendamentos(agendamentosCliente);
-
-          if (!clienteEncontrado) {
-            setErro('Cliente não encontrado.');
-          }
+          setCliente(dadosPerfil.cliente);
+          setAgendamentos(dadosPerfil.agendamentos);
         }
       } catch (error) {
         if (ativo) {

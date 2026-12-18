@@ -16,12 +16,11 @@ import {
 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
+import { apiUrl } from '../lib/api';
 import IaClienteAssistente from '../components/ia/IaClienteAssistente';
 import IaClienteBotaoFlutuante from '../components/ia/IaClienteBotaoFlutuante';
 import '../styles/marsaliUser.css';
 import '../styles/iaCliente.css';
-
-const API_URL = import.meta.env.VITE_API_URL || '';
 
 const abas = [
     { id: 'inicio', nome: 'Inicio', Icone: LayoutDashboard },
@@ -334,7 +333,7 @@ function MarsaliUser() {
                     ? { nome: valorLimpo }
                     : { whatsapp: whatsappNormalizado || null };
 
-            const resposta = await fetch(`${API_URL}/api/cliente/perfil`, {
+            const resposta = await fetch(apiUrl('/cliente/perfil'), {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -405,7 +404,7 @@ function MarsaliUser() {
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/cliente/perfil`,
+                    apiUrl('/cliente/perfil'),
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -495,7 +494,7 @@ function MarsaliUser() {
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/cliente/agendamentos`,
+                    apiUrl('/cliente/agendamentos'),
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -559,7 +558,7 @@ function MarsaliUser() {
                 }
 
                 const resposta = await fetch(
-                    `${API_URL}/api/cliente/referencias`,
+                    apiUrl('/cliente/referencias'),
                     {
                         headers: {
                             Authorization: `Bearer ${token}`

@@ -306,7 +306,7 @@ router.get('/admin/verify', requireAdmin, (req, res) => {
     });
 });
 
-router.get('/', requireAdmin, async (req, res) => {
+router.get('/admin/clientes', requireAdmin, async (req, res) => {
     try {
         const { data, error } = await supabase
             .from('clientes')
@@ -326,6 +326,56 @@ router.get('/', requireAdmin, async (req, res) => {
 
         return res.status(500).json({
             erro: 'Ocorreu um erro ao consultar os clientes.',
+        });
+    }
+});
+
+router.get('/admin/clientes/:id', requireAdmin, async (req, res) => {
+    const { id } = req.params;
+
+    if (!UUID_REGEX.test(id)) {
+        return res.status(400).json({
+            erro: 'Identificador do cliente inválido.',
+        });
+    }
+
+    try {
+        const { data: cliente, error: erroCliente } = await supabase
+            .from('clientes')
+            .select('*')
+            .eq('id', id)
+            .maybeSingle();
+
+        if (erroCliente) {
+            throw erroCliente;
+        }
+
+        if (!cliente) {
+            return res.status(404).json({
+                erro: 'Cliente não encontrado.',
+            });
+        }
+
+        const { data: agendamentos, error: erroAgendamentos } = await supabase
+            .from('agendamentos')
+            .select('*')
+            .eq('cliente_id', id)
+            .order('data', { ascending: true })
+            .order('horario', { ascending: true });
+
+        if (erroAgendamentos) {
+            throw erroAgendamentos;
+        }
+
+        return res.status(200).json({
+            cliente,
+            agendamentos: agendamentos || [],
+        });
+    } catch (error) {
+        console.error('Erro ao consultar perfil administrativo do cliente:', error);
+
+        return res.status(500).json({
+            erro: 'Não foi possível carregar o perfil do cliente.',
         });
     }
 });
@@ -1091,7 +1141,7 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
         typeof arte !== 'string' || !arte.trim() ||
         typeof estilo !== 'string' || !estilo.trim() ||
         typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data) ||
-        typeof horario !== 'string' || !/^\d{2}:\d{2}(:\d{2})?$/.test(horario) ||
+        !horarioValido(horario) ||
         !STATUS_PERMITIDOS.includes(status) ||
         typeof pagamento_sinal !== 'boolean' ||
         valorInvalido
@@ -1151,7 +1201,7 @@ router.patch('/agendamentos/:id', requireAdmin, async (req, res) => {
                 error.message?.includes('ID do agendamento inválido')
             ) {
                 return res.status(400).json({
-                    erro: error.message,
+                    erro: 'Dados inválidos. Confira os campos e tente novamente.',
                 });
             }
 

@@ -1,0 +1,276 @@
+.avaliacoes-admin-page {
+  min-height: 100vh;
+  padding: 40px;
+  box-sizing: border-box;
+  background-color: var(--marsali-tatoo-color-white);
+  color: var(--marsali-tatoo-color-dark-green);
+}
+
+.avaliacoes-admin-header {
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--marsali-tatoo-color-gold);
+}
+
+.avaliacoes-admin-eyebrow {
+  color: var(--marsali-tatoo-color-gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.avaliacoes-admin-header h1 {
+  margin: 6px 0;
+  color: var(--marsali-tatoo-color-dark-green);
+  font-size: 2.4rem;
+}
+
+.avaliacoes-admin-header p {
+  margin: 0;
+  color: var(--marsali-tatoo-color-green);
+}
+
+.avaliacoes-admin-mensagem {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.avaliacoes-admin-mensagem.erro {
+  color: #8a1f17;
+  background-color: #fdecea;
+  border: 1px solid #f5c2bd;
+}
+
+.avaliacoes-admin-mensagem.sucesso {
+  color: var(--marsali-tatoo-color-dark-green);
+  background-color: #edf7f0;
+  border: 1px solid var(--marsali-tatoo-color-gold);
+}
+
+.avaliacoes-admin-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.avaliacoes-admin-filtros label {
+  display: flex;
+  min-width: min(100%, 220px);
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.avaliacoes-admin-filtros select {
+  padding: 10px 12px;
+  color: var(--marsali-tatoo-color-dark-green);
+  background-color: var(--marsali-tatoo-color-white);
+  font: inherit;
+  border: 1px solid rgba(7, 90, 43, 0.35);
+  border-radius: 6px;
+}
+
+.avaliacoes-admin-filtros select:focus-visible,
+.avaliacoes-admin-acoes button:focus-visible,
+.avaliacoes-admin-paginacao button:focus-visible {
+  outline: 2px solid var(--marsali-tatoo-color-gold);
+  outline-offset: 3px;
+}
+
+.avaliacoes-admin-filtros > p {
+  margin: 0 0 10px auto;
+  color: var(--marsali-tatoo-color-green);
+}
+
+.avaliacoes-admin-estado {
+  padding: 28px;
+  color: var(--marsali-tatoo-color-green);
+  text-align: center;
+}
+
+.avaliacoes-admin-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.avaliacoes-admin-card {
+  overflow: hidden;
+  background-color: var(--marsali-tatoo-color-white);
+  border: 1px solid rgba(7, 90, 43, 0.18);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.avaliacoes-admin-foto {
+  display: block;
+  max-height: 280px;
+  overflow: hidden;
+  background-color: #f3f3f3;
+}
+
+.avaliacoes-admin-foto img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+}
+
+.avaliacoes-admin-card-conteudo {
+  padding: 18px;
+}
+
+.avaliacoes-admin-card-topo,
+.avaliacoes-admin-identidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.avaliacoes-admin-card-topo {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.avaliacoes-admin-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: rgba(1, 43, 22, 0.25);
+}
+
+.avaliacoes-admin-nota svg.ativo {
+  color: var(--marsali-tatoo-color-gold);
+  fill: rgba(220, 189, 36, 0.18);
+}
+
+.avaliacoes-admin-nota span {
+  margin-left: 5px;
+  color: var(--marsali-tatoo-color-dark-green);
+  font-weight: 700;
+}
+
+.avaliacoes-admin-status,
+.avaliacoes-admin-tag-anonimo,
+.avaliacoes-admin-origem {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.avaliacoes-admin-status {
+  color: var(--marsali-tatoo-color-dark-green);
+  background-color: rgba(7, 90, 43, 0.1);
+  text-transform: capitalize;
+}
+
+.avaliacoes-admin-status.aprovada {
+  color: var(--marsali-tatoo-color-white);
+  background-color: var(--marsali-tatoo-color-green);
+}
+
+.avaliacoes-admin-status.rejeitada {
+  color: #8a1f17;
+  background-color: #fdecea;
+}
+
+.avaliacoes-admin-tag-anonimo {
+  color: var(--marsali-tatoo-color-dark-green);
+  background-color: rgba(220, 189, 36, 0.18);
+}
+
+.avaliacoes-admin-origem {
+  color: var(--marsali-tatoo-color-green);
+  background-color: rgba(7, 90, 43, 0.07);
+}
+
+.avaliacoes-admin-feedback {
+  margin: 16px 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.avaliacoes-admin-sem-feedback {
+  margin: 16px 0;
+  color: #666;
+  font-style: italic;
+}
+
+.avaliacoes-admin-card time {
+  color: #666;
+  font-size: 13px;
+}
+
+.avaliacoes-admin-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.avaliacoes-admin-acoes button,
+.avaliacoes-admin-paginacao button {
+  padding: 9px 14px;
+  color: var(--marsali-tatoo-color-green);
+  background-color: transparent;
+  font: inherit;
+  font-weight: 700;
+  border: 1px solid rgba(7, 90, 43, 0.35);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.avaliacoes-admin-acoes button.aprovar {
+  color: var(--marsali-tatoo-color-white);
+  background-color: var(--marsali-tatoo-color-green);
+  border-color: var(--marsali-tatoo-color-green);
+}
+
+.avaliacoes-admin-acoes button.rejeitar,
+.avaliacoes-admin-acoes button.ocultar {
+  color: #8a1f17;
+  border-color: #d7a29d;
+}
+
+.avaliacoes-admin-acoes button:hover:not(:disabled),
+.avaliacoes-admin-paginacao button:hover:not(:disabled) {
+  border-color: var(--marsali-tatoo-color-gold);
+}
+
+.avaliacoes-admin-acoes button:disabled,
+.avaliacoes-admin-paginacao button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.avaliacoes-admin-paginacao {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin: 28px 0 8px;
+}
+
+@media (max-width: 700px) {
+  .avaliacoes-admin-page {
+    padding: 28px 18px;
+  }
+
+  .avaliacoes-admin-filtros > p {
+    width: 100%;
+    margin: 0;
+  }
+
+  .avaliacoes-admin-paginacao {
+    gap: 10px;
+  }
+}

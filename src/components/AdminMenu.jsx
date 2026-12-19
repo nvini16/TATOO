@@ -6,6 +6,7 @@ import {
     Menu,
     PenTool,
     Sparkles,
+    Star,
     Users,
     X,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ const PAGINAS = [
     { nome: 'Agendamentos', rota: '/AgendamentosAdmin', icone: CalendarClock },
     { nome: 'Clientes', rota: '/ClientesAdmin', icone: Users },
     { nome: 'Trabalhos', rota: '/AdminTrabalhos', icone: PenTool },
+    { nome: 'Avaliações', rota: '/AvaliacoesAdmin', icone: Star },
     { nome: 'MT.IA', rota: '/IaAdmin', icone: Sparkles },
 ];
 

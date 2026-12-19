@@ -5,10 +5,12 @@ const criarAgendamento = require('../services/criarAgendamento');
 const requireAdmin = require('../middleware/requireAdmin');
 const normalizarWhatsapp = require('../utils/normalizarWhatsapp');
 const requireCliente = require('../middleware/requireCliente');
+const rotasAvaliacoes = require('./avaliacoes');
 
 const { iaAdministrativa } = require('../services/iaAdministrativa');
 
 const router = express.Router();
+router.use(rotasAvaliacoes);
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

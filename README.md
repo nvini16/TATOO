@@ -340,6 +340,8 @@ SUPABASE_URL=sua_url_supabase
 SUPABASE_SECRET_KEY=sua_chave_secreta
 Substitua os valores de exemplo pelas credenciais correspondentes ao seu projeto Supabase.
 
+*Avaliações:* antes de publicar o formulário, execute no SQL Editor do Supabase os scripts `backend/sql/avaliacoes_resumo.sql` e `backend/sql/avaliacoes_rate_limit.sql`. O segundo habilita um limite persistente de 3 envios por endereço IP a cada hora; o identificador é armazenado como hash, não como IP em texto.
+
 *Importante:* os arquivos `.env` estão listados no `.gitignore` para evitar que arquivos de configuração não rastreados sejam enviados ao GitHub. Essa regra não remove do controle de versão arquivos que já estejam rastreados.
 
 ### 5. Iniciando o projeto

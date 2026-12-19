@@ -1,6 +1,7 @@
 import Header from '../components/Header';
 import Hero from '../components/Hero';
 import Trabalhos from '../components/Trabalhos';
+import Avaliacoes from '../components/Avaliacoes';
 import Sobre from '../components/Sobre';
 import Cuidados from '../components/Cuidados';
 import Footer from '../components/Footer';
@@ -52,6 +53,8 @@ function Home() {
           <Hero />
 
           <Trabalhos />
+
+          <Avaliacoes />
 
           <Cuidados />
           

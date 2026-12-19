@@ -122,6 +122,12 @@
   object-fit: cover;
 }
 
+.avaliacoes-admin-autorizacao-foto {
+  margin: 10px 18px 0;
+  color: var(--marsali-tatoo-color-green);
+  font-size: 13px;
+}
+
 .avaliacoes-admin-card-conteudo {
   padding: 18px;
 }

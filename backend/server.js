@@ -7,6 +7,8 @@ const apiRoutes = require('./routes/api');
 const PORT = process.env.PORT || 3000;
 const app = express();
 
+app.set('trust proxy', 1);
+
 const origensPermitidas = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map((origem) => origem.trim())

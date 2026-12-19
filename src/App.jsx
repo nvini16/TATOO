@@ -16,6 +16,7 @@ const CadastroCliente = lazy(() => import('./pages/CadastroCliente'));
 const MarsaliUser = lazy(() => import('./pages/MarsaliUser'));
 const AdminTrabalhos = lazy(() => import('./pages/AdminTrabalhos'));
 const AvaliacoesAdmin = lazy(() => import('./pages/AvaliacoesAdmin'));
+const Avaliar = lazy(() => import('./pages/Avaliar'));
 const IaAdmin = lazy(() => import('./pages/IaAdmin'));
 const PoliticaPrivacidade = lazy(() => import('./pages/PoliticaPrivacidade'));
 
@@ -57,6 +58,7 @@ function App() {
             <Route path="/MarsaliUser" element={<MarsaliUser />} />
             <Route path="/AdminTrabalhos" element={<AdminTrabalhos />} />
             <Route path="/AvaliacoesAdmin" element={<AvaliacoesAdmin />} />
+            <Route path="/Avaliar" element={<Avaliar />} />
             <Route path="/IaAdmin" element={<IaAdmin />} />
           </Routes>
         </Suspense>

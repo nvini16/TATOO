@@ -33,7 +33,9 @@ const upload = multer({
 });
 
 upload.validarConteudo = (req, res, next) => {
-    for (const arquivo of req.files || []) {
+    const arquivos = req.files || (req.file ? [req.file] : []);
+
+    for (const arquivo of arquivos) {
         const tipoDetectado = imageType(arquivo.buffer);
 
         if (

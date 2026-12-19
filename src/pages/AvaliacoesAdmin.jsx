@@ -28,15 +28,22 @@ function AvaliacaoCard({ avaliacao, aoAlterarStatus, salvando }) {
   return (
     <article className="avaliacoes-admin-card">
       {avaliacao.foto_url && (
-        <a
-          className="avaliacoes-admin-foto"
-          href={avaliacao.foto_url}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Abrir foto da avaliação em uma nova aba"
-        >
-          <img src={avaliacao.foto_url} alt="Foto enviada com a avaliação" loading="lazy" />
-        </a>
+        <>
+          <a
+            className="avaliacoes-admin-foto"
+            href={avaliacao.foto_url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Abrir foto da avaliação em uma nova aba"
+          >
+            <img src={avaliacao.foto_url} alt="Foto enviada com a avaliação" loading="lazy" />
+          </a>
+          <p className="avaliacoes-admin-autorizacao-foto">
+            {avaliacao.foto_autorizada
+              ? 'Autorização de publicação da foto confirmada'
+              : 'Autorização de publicação da foto não registrada'}
+          </p>
+        </>
       )}
 
       <div className="avaliacoes-admin-card-conteudo">

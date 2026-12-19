@@ -191,6 +191,113 @@
   color: var(--marsali-tatoo-color-dark-green);
 }
 
+.trabalhos-estado-aviso p {
+  margin: 0 0 12px;
+}
+
+.trabalhos-tentar-novamente {
+  padding: 9px 16px;
+  color: var(--marsali-tatoo-color-green);
+  background-color: transparent;
+  font: inherit;
+  font-weight: 700;
+  border: 1px solid rgba(7, 90, 43, 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.trabalhos-tentar-novamente:hover {
+  color: var(--marsali-tatoo-color-gold);
+  background-color: var(--marsali-tatoo-color-green);
+  border-color: var(--marsali-tatoo-color-gold);
+}
+
+.trabalhos-tentar-novamente:focus-visible {
+  outline: 2px solid var(--marsali-tatoo-color-gold);
+  outline-offset: 3px;
+}
+
+.trabalhos-contagem {
+  max-width: 1100px;
+  margin: 0 auto 18px;
+  color: var(--marsali-tatoo-color-dark-green);
+  text-align: center;
+}
+
+.trabalhos-resultados {
+  scroll-margin-top: 24px;
+}
+
+.trabalhos-paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  max-width: 1100px;
+  margin: 32px auto 0;
+}
+
+.trabalhos-paginacao-paginas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.trabalhos-paginacao-pagina,
+.trabalhos-paginacao-controle {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--marsali-tatoo-color-green);
+  background-color: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(7, 90, 43, 0.35);
+  border-radius: 4px;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.trabalhos-paginacao-pagina:hover,
+.trabalhos-paginacao-controle:hover {
+  color: var(--marsali-tatoo-color-gold);
+  background-color: var(--marsali-tatoo-color-green);
+  border-color: var(--marsali-tatoo-color-gold);
+}
+
+.trabalhos-paginacao-pagina.pagina-ativa {
+  color: var(--marsali-tatoo-color-white);
+  background-color: var(--marsali-tatoo-color-green);
+  border-color: var(--marsali-tatoo-color-green);
+}
+
+.trabalhos-paginacao-pagina:focus-visible,
+.trabalhos-paginacao-controle:focus-visible {
+  outline: 2px solid var(--marsali-tatoo-color-gold);
+  outline-offset: 3px;
+}
+
+.trabalhos-paginacao-controle[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trabalhos-paginacao-reticencias {
+  min-width: 20px;
+  color: var(--marsali-tatoo-color-dark-green);
+  text-align: center;
+}
+
 .trabalho-card:hover .trabalhos-imagem img {
   transform: scale(1.04);
 }

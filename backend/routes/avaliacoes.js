@@ -110,6 +110,7 @@ function criarRotasAvaliacoes({
     });
 
     router.get('/avaliacoes', async (req, res) => {
+        res.set('Cache-Control', 'no-store');
         const limite = Number(req.query.limite || 3);
         const inicio = Number(req.query.inicio || 0);
 

@@ -67,11 +67,16 @@ function Avaliacoes() {
 
   useEffect(() => {
     let ativo = true;
+    let carregamentoEmAndamento = false;
 
     async function carregarAvaliacoes() {
+      if (carregamentoEmAndamento) return;
+      carregamentoEmAndamento = true;
+
       try {
         const resposta = await fetch(
-          `${apiUrl('/avaliacoes')}?limite=${ITENS_POR_CARREGAMENTO}&inicio=0`
+          `${apiUrl('/avaliacoes')}?limite=${ITENS_POR_CARREGAMENTO}&inicio=0`,
+          { cache: 'no-store' }
         );
         const corpo = await resposta.json().catch(() => ({}));
         if (!resposta.ok) {
@@ -98,12 +103,22 @@ function Avaliacoes() {
         }
       } finally {
         if (ativo) setCarregando(false);
+        carregamentoEmAndamento = false;
       }
     }
 
+    function atualizarQuandoVisivel() {
+      if (!document.hidden) void carregarAvaliacoes();
+    }
+
     void carregarAvaliacoes();
+    window.addEventListener('focus', atualizarQuandoVisivel);
+    document.addEventListener('visibilitychange', atualizarQuandoVisivel);
+
     return () => {
       ativo = false;
+      window.removeEventListener('focus', atualizarQuandoVisivel);
+      document.removeEventListener('visibilitychange', atualizarQuandoVisivel);
     };
   }, [tentativa]);
 
@@ -113,7 +128,8 @@ function Avaliacoes() {
 
     try {
       const resposta = await fetch(
-        `${apiUrl('/avaliacoes')}?limite=${ITENS_POR_CARREGAMENTO}&inicio=${avaliacoes.length}`
+        `${apiUrl('/avaliacoes')}?limite=${ITENS_POR_CARREGAMENTO}&inicio=${avaliacoes.length}`,
+        { cache: 'no-store' }
       );
       const corpo = await resposta.json().catch(() => ({}));
       if (!resposta.ok) {

@@ -328,6 +328,7 @@ test('endpoint público lista somente a view de aprovadas e retorna média', asy
             const corpo = await resposta.json();
 
             assert.equal(resposta.status, 200);
+            assert.equal(resposta.headers.get('cache-control'), 'no-store');
             assert.deepEqual(corpo.avaliacoes, [avaliacao]);
             assert.equal(corpo.notaMedia, 4.5);
             assert.equal(corpo.total, 4);

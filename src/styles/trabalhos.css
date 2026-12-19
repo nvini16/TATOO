@@ -330,6 +330,13 @@
   line-height: 1.2;
 }
 
+.trabalhos-atualizado {
+  display: block;
+  margin-top: 8px;
+  color: var(--marsali-tatoo-color-dark-green);
+  font-size: 14px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .trabalhos,
   .trabalhos *,

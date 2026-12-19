@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { supabasePublico } from '../lib/supabase';
 import ScrollReveal from './ScrollReveal';
 import BonecoNeve from './temas/natal/BonecoNeve';
 
@@ -106,7 +106,7 @@ function Trabalhos() {
         let inicio = 0;
 
         while (true) {
-          const { data, error } = await supabase
+          const { data, error } = await supabasePublico
             .from('trabalhos_admin')
             .select('id, categoria')
             .not('categoria', 'is', null)
@@ -185,7 +185,7 @@ function Trabalhos() {
           return;
         }
 
-        let consulta = supabase
+        let consulta = supabasePublico
           .from('trabalhos_admin')
           .select(
             'id, titulo, categoria, imagem_url, criado_em, atualizado_em, ordem',

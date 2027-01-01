@@ -6,10 +6,10 @@
   background-color: var(--marsali-tatoo-color-white);
   position: relative;
   border-top: none;
-  border-bottom: var(marsali-tatoo-color-white) 2px solid;
+  border-bottom: var(--marsali-tatoo-color-white) 2px solid;
 }
 
-trabalhos-div{
+trabalhos-div {
   width: 100%;
 
 }
@@ -21,13 +21,11 @@ trabalhos-div{
   left: 0;
   right: 0;
   height: 30px;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--marsali-tatoo-color-transparent-white) 18%, transparent) 18%,
-    color-mix(in srgb, var(--marsali-tatoo-color-white) 82%, transparent) 82%,
-    var(--marsali-tatoo-color-white) 100%
-  );
+  background: linear-gradient(to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--marsali-tatoo-color-transparent-white) 18%, transparent) 18%,
+      color-mix(in srgb, var(--marsali-tatoo-color-white) 82%, transparent) 82%,
+      var(--marsali-tatoo-color-white) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -73,12 +71,10 @@ trabalhos-div{
   width: 64px;
   height: 4px;
   margin: 20px auto 0;
-  background: linear-gradient(
-    90deg,
-    var(--marsali-tatoo-color-transparent-white),
-    var(--marsali-tatoo-color-gold),
-    var(--marsali-tatoo-color-transparent-white)
-  );
+  background: linear-gradient(90deg,
+      var(--marsali-tatoo-color-transparent-white),
+      var(--marsali-tatoo-color-gold),
+      var(--marsali-tatoo-color-transparent-white));
   border-radius: 999px;
 }
 
@@ -134,7 +130,7 @@ trabalhos-div{
   column-gap: 24px;
 }
 
-.trabalhos-grid > .scroll-reveal {
+.trabalhos-grid>.scroll-reveal {
   display: inline-block;
   width: 100%;
   margin-bottom: 24px;
@@ -202,11 +198,9 @@ trabalhos-div{
   place-items: center;
   color: var(--marsali-tatoo-color-green);
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       rgba(7, 90, 43, 0.08),
-      rgba(220, 190, 36, 0.12)
-    );
+      rgba(220, 190, 36, 0.12));
   font-size: 14px;
   font-weight: 700;
   text-align: center;
@@ -363,6 +357,7 @@ trabalhos-div{
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .trabalhos,
   .trabalhos *,
   .trabalhos *::before,

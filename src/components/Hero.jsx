@@ -136,7 +136,7 @@ function Hero() {
                 },
               ]}
             >
-            <p className="hero-label">MARSALI TATTOO</p>
+              <p className="hero-label">MARSALI TATTOO</p>
             </BonecoNeve>
           </div>
 
